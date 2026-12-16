@@ -1397,6 +1397,49 @@ static td_js_node *parse_statement(parser *p) {
     (void)expect(p, "}");
     return cls;
   }
+  if (peek_ident(p, "switch")) {
+    advance(p);
+    td_js_node *n = node_new(TD_JS_SWITCH);
+    node_push(n, parse_paren_expr(p), NULL);
+    if (!expect(p, "{")) {
+      return n;
+    }
+    while (!p->failed && !peek_is(p, "}") && p->cur.type != TK_EOF) {
+      if (peek_ident(p, "case")) {
+        advance(p);
+        td_js_node *value = parse_expression(p);
+        (void)expect(p, ":");
+        td_js_node *body = node_new(TD_JS_BLOCK);
+        while (!p->failed && !peek_is(p, "}") && !peek_ident(p, "case") &&
+               !peek_ident(p, "default")) {
+          td_js_node *stmt = parse_statement(p);
+          if (stmt != NULL) {
+            node_push(body, stmt, NULL);
+          }
+        }
+        td_js_node *entry = node_new(TD_JS_BLOCK);
+        node_push(entry, value, NULL);
+        node_push(entry, body, NULL);
+        node_push(n, entry, strdup("case"));
+      } else if (peek_ident(p, "default")) {
+        advance(p);
+        (void)expect(p, ":");
+        td_js_node *body = node_new(TD_JS_BLOCK);
+        while (!p->failed && !peek_is(p, "}") && !peek_ident(p, "case") &&
+               !peek_ident(p, "default")) {
+          td_js_node *stmt = parse_statement(p);
+          if (stmt != NULL) {
+            node_push(body, stmt, NULL);
+          }
+        }
+        node_push(n, body, strdup("default"));
+      } else {
+        advance(p);
+      }
+    }
+    (void)expect(p, "}");
+    return n;
+  }
   if (peek_ident(p, "try")) {
     advance(p);
     td_js_node *n = node_new(TD_JS_TRY);

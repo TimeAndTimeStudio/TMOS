@@ -118,6 +118,8 @@ typedef struct {
   value ret;
   td_web_node *root;
   char last_receiver[128];
+  td_js_node *retained[64];
+  size_t retained_count;
   value listeners[32];
   size_t listener_count;
 } ctx;
@@ -2751,8 +2753,22 @@ static int exec_source(ctx *c, scope *top, const char *src, size_t len) {
   for (size_t i = 0; i < program->nkids && i < limit && !c->failed; i++) {
     exec_stmt(c, top, program->kids[i]);
   }
-  td_web_js_free(program);
+  /* Keep the AST alive: hoisted functions and classes hold pointers into it
+   * and may run later (callbacks, constructors).  Freed by the caller after
+   * the listener dispatch. */
+  if (c->retained_count < 64) {
+    c->retained[c->retained_count++] = program;
+  } else {
+    td_web_js_free(program);
+  }
   return c->failed ? -1 : 0;
+}
+
+static void release_retained(ctx *c) {
+  for (size_t i = 0; i < c->retained_count; i++) {
+    td_web_js_free(c->retained[i]);
+  }
+  c->retained_count = 0;
 }
 
 static void dispatch_listeners(ctx *c) {
@@ -2784,6 +2800,7 @@ static int run_program(const char *src, size_t len, td_web_node *root,
   if (c.failed && err != NULL) {
     snprintf(err, err_cap, "%s", c.err);
   }
+  release_retained(&c);
   ctx_free(&c);
   return rc;
 }
@@ -2813,6 +2830,7 @@ int td_web_js_run_document(const td_web_document *doc, char *log,
   if (c.failed && err != NULL) {
     snprintf(err, err_cap, "%s", c.err);
   }
+  release_retained(&c);
   ctx_free(&c);
   return rc;
 }

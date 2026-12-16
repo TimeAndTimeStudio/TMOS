@@ -12,8 +12,9 @@ Owner: Time And Time Studio · Repo: `/home/timeandtime/Documents/EDIT/TMOS` · 
   - `engine-tmc-cards` (TMC page via libtd-web: articles=9), `static-tmf..tmg`, negative designed-fail, acceptance qemu=1.
 - libtd-web: HTML/CSS/JS engine (P0–P4 core) + JSON + loopback fetch; `td_web_js_run_document` runs all page scripts in one scope.
 - App servers (C) serve static UI: tmf/tms/tml/tmt `web/`, tmv/tmg `public/`; health 200.
-- Open: class parser landed. TMT advances 394 -> 439 (next edge). TMF now
-  segfaults during JS run (likely class/this or recursion); needs a backtrace.
+- Open: class + switch parsers landed. TMT advances 439 -> 1245 (next edge).
+  TMF still segfaults in JS run (call_function); AST is now retained past
+  listener dispatch, so the crash is elsewhere (next: backtrace with -g).
 - Blocked on user: USB build (`./build.sh` + sudo), AMD RX 6600, Intel N100.
 
 ## Key commands
