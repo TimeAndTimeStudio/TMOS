@@ -35,6 +35,10 @@
 #define STATE_MAX_FILE (1024 * 1024)
 
 static volatile sig_atomic_t g_stop;
+static const char *g_web_root;
+
+static int serve_static(int fd, const char *path);
+static const char *content_type_for(const char *path);
 
 static void on_signal(int sig) {
   (void)sig;
@@ -1556,6 +1560,10 @@ static void handle_client(int fd, const char *apps_dir, const char *state_dir) {
   }
 
   if (!matched) {
+    if (is_get && serve_static(fd, req.path) == TD_OK) {
+      free(req.body);
+      return;
+    }
     send_error(fd, 404, "NOT_FOUND");
   } else if (j.failed) {
     send_error(fd, 500, "RESPONSE_TOO_LARGE");
@@ -1564,6 +1572,141 @@ static void handle_client(int fd, const char *apps_dir, const char *state_dir) {
   }
   free(req.body);
 }
+
+/* --- static web assets --------------------------------------------- */
+
+static const char *content_type_for(const char *path) {
+  const char *dot = strrchr(path, '.');
+  if (dot == NULL) {
+    return "application/octet-stream";
+  }
+  if (strcmp(dot, ".html") == 0 || strcmp(dot, ".htm") == 0) {
+    return "text/html; charset=utf-8";
+  }
+  if (strcmp(dot, ".css") == 0) {
+    return "text/css; charset=utf-8";
+  }
+  if (strcmp(dot, ".js") == 0 || strcmp(dot, ".mjs") == 0) {
+    return "text/javascript; charset=utf-8";
+  }
+  if (strcmp(dot, ".json") == 0) {
+    return "application/json; charset=utf-8";
+  }
+  if (strcmp(dot, ".svg") == 0) {
+    return "image/svg+xml";
+  }
+  if (strcmp(dot, ".png") == 0) {
+    return "image/png";
+  }
+  if (strcmp(dot, ".jpg") == 0 || strcmp(dot, ".jpeg") == 0) {
+    return "image/jpeg";
+  }
+  if (strcmp(dot, ".webp") == 0) {
+    return "image/webp";
+  }
+  if (strcmp(dot, ".ico") == 0) {
+    return "image/x-icon";
+  }
+  if (strcmp(dot, ".woff2") == 0) {
+    return "font/woff2";
+  }
+  if (strcmp(dot, ".woff") == 0) {
+    return "font/woff";
+  }
+  if (strcmp(dot, ".txt") == 0 || strcmp(dot, ".map") == 0) {
+    return "text/plain; charset=utf-8";
+  }
+  return "application/octet-stream";
+}
+
+static int serve_static(int fd, const char *path) {
+  if (g_web_root == NULL || g_web_root[0] == '\0') {
+    return TD_ERR_NOTFOUND;
+  }
+  if (strstr(path, "..") != NULL) {
+    return TD_ERR_NOTFOUND;
+  }
+  const char *rel = path[0] == '/' ? path + 1 : path;
+  char rel_buf[3000];
+  size_t rel_len = strlen(rel);
+  if (rel_len == 0 || rel[rel_len - 1] == '/') {
+    int n = snprintf(rel_buf, sizeof(rel_buf), "%sindex.html", rel);
+    if (n < 0 || (size_t)n >= sizeof(rel_buf)) {
+      return TD_ERR_NOTFOUND;
+    }
+    rel = rel_buf;
+  }
+
+  char root_real[PATH_MAX];
+  if (realpath(g_web_root, root_real) == NULL) {
+    return TD_ERR_NOTFOUND;
+  }
+  char file[PATH_MAX];
+  int n = snprintf(file, sizeof(file), "%s/%s", g_web_root, rel);
+  if (n < 0 || (size_t)n >= sizeof(file)) {
+    return TD_ERR_NOTFOUND;
+  }
+  char file_real[PATH_MAX];
+  if (realpath(file, file_real) == NULL) {
+    return TD_ERR_NOTFOUND;
+  }
+  size_t root_len = strlen(root_real);
+  if (strncmp(file_real, root_real, root_len) != 0 ||
+      file_real[root_len] != '/') {
+    return TD_ERR_NOTFOUND;
+  }
+
+  int in = open(file_real, O_RDONLY | O_CLOEXEC);
+  if (in < 0) {
+    return TD_ERR_NOTFOUND;
+  }
+  struct stat st;
+  if (fstat(in, &st) != 0 || !S_ISREG(st.st_mode) || st.st_size < 0 ||
+      (unsigned long long)st.st_size > 64ull * 1024ull * 1024ull) {
+    close(in);
+    return TD_ERR_NOTFOUND;
+  }
+  size_t len = (size_t)st.st_size;
+  char *body = len > 0 ? malloc(len) : NULL;
+  if (len > 0 && body == NULL) {
+    close(in);
+    return TD_ERR_IO;
+  }
+  size_t got = 0;
+  while (got < len) {
+    ssize_t r = read(in, body + got, len - got);
+    if (r <= 0) {
+      break;
+    }
+    got += (size_t)r;
+  }
+  close(in);
+  if (got != len) {
+    free(body);
+    return TD_ERR_IO;
+  }
+
+  char head[512];
+  int hn = snprintf(head, sizeof(head),
+                    "HTTP/1.1 200 OK\r\n"
+                    "Content-Type: %s\r\n"
+                    "Content-Length: %zu\r\n"
+                    "Cache-Control: no-cache\r\n"
+                    "X-Content-Type-Options: nosniff\r\n"
+                    "Connection: close\r\n\r\n",
+                    content_type_for(file_real), len);
+  int rc = TD_OK;
+  if (hn > 0 && (size_t)hn < sizeof(head)) {
+    rc = write_all(fd, head, (size_t)hn);
+  }
+  if (rc == TD_OK && len > 0) {
+    rc = write_all(fd, body, len);
+  }
+  free(body);
+  return rc;
+}
+
+void td_tmc_http_set_web_root(const char *dir) { g_web_root = dir; }
 
 int td_tmc_http_open(const char *apps_dir, const char *state_dir,
                      unsigned port, unsigned *bound_port) {

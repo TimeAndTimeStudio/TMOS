@@ -153,6 +153,17 @@ int main(void) {
                  ID_A, ID_B) > 0);
   write_file(state, "wallpapers.json", catalog);
 
+  char web[4096];
+  char web_js[4096];
+  CHECK(snprintf(web, sizeof(web), "%s/web", root) > 0);
+  CHECK(snprintf(web_js, sizeof(web_js), "%s/js", web) > 0);
+  CHECK_EQ_INT(mkdir(web, 0755), 0);
+  CHECK_EQ_INT(mkdir(web_js, 0755), 0);
+  write_file(web, "index.html",
+             "<!doctype html><title>TMC native</title>\n");
+  write_file(web_js, "app.js", "console.log('tmc');\n");
+  CHECK_EQ_INT(setenv("TD_TMC_WEB_DIR", web, 1), 0);
+
   tmc_server srv;
   memset(&srv, 0, sizeof(srv));
   srv.pid = -1;
@@ -163,6 +174,11 @@ int main(void) {
   }
 
   expect(&srv, "GET", "/api/health", NULL, NULL, 200, "\"ok\":true");
+  expect(&srv, "GET", "/", NULL, NULL, 200, "<title>TMC native</title>");
+  expect(&srv, "GET", "/js/app.js", NULL, NULL, 200, "console.log('tmc')");
+  expect(&srv, "GET", "/missing.js", NULL, NULL, 404, "NOT_FOUND");
+  expect(&srv, "GET", "/../state/wallpapers.json", NULL, NULL, 404,
+         "NOT_FOUND");
   expect(&srv, "GET", "/api/apps", NULL, NULL, 200, "\"count\":6");
   expect(&srv, "GET", "/api/apps", NULL, NULL, 200, "\"id\":\"a\"");
   expect(&srv, "GET", "/api/apps", NULL, NULL, 200, "\"id\":\"sub/nested\"");

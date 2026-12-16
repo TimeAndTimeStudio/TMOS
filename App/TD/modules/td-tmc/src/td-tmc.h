@@ -227,6 +227,11 @@ int td_tmc_http_open(const char *apps_dir, const char *state_dir,
                      unsigned port, unsigned *bound_port);
 /* Serve until SIGINT/SIGTERM (does not close `fd`). */
 int td_tmc_http_run(int fd, const char *apps_dir, const char *state_dir);
+
+/* Optional static root (the app bundle's web/ directory).  When set, GET
+ * requests outside /api are served from it with traversal-safe resolution;
+ * NULL keeps the JSON-only behaviour. */
+void td_tmc_http_set_web_root(const char *dir);
 int td_tmc_http_serve(const char *apps_dir, const char *state_dir,
                       unsigned port, unsigned *bound_port);
 

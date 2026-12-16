@@ -747,6 +747,7 @@ static int cmd_serve(const char *apps_dir, const char *state_dir,
     return 3;
   }
   unsigned bound = 0;
+  td_tmc_http_set_web_root(getenv("TD_TMC_WEB_DIR"));
   int fd = td_tmc_http_open(apps_dir, state_dir, (unsigned)port, &bound);
   if (fd < 0) {
     fprintf(stderr, "td-tmc: cannot bind 127.0.0.1:%lu\n", port);
