@@ -207,6 +207,9 @@ void td_web_style_init(td_web_style *st, const td_web_node *node) {
   } else {
     st->display = is_block_tag(node->name) ? TD_WEB_DISPLAY_BLOCK
                                            : TD_WEB_DISPLAY_INLINE;
+    if (td_web_node_attr(node, "hidden") != NULL) {
+      st->display = TD_WEB_DISPLAY_NONE;
+    }
     st->font_px = default_font_px(node->name);
     if (is_hidden_tag(node->name)) {
       st->display = TD_WEB_DISPLAY_NONE;

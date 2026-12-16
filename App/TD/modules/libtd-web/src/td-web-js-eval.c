@@ -118,6 +118,8 @@ typedef struct {
   value ret;
   td_web_node *root;
   char last_receiver[128];
+  value listeners[32];
+  size_t listener_count;
 } ctx;
 
 static value make_native_obj(ctx *c, int ok, int status, int json_native,
@@ -1529,6 +1531,34 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
   if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
       callee->nkids == 1 && callee->kids[0]->type == TD_JS_IDENT &&
       callee->kids[0]->name != NULL &&
+      strcmp(callee->kids[0]->name, "Promise") == 0) {
+    value arg = n->nkids > 1 ? eval_expr(c, s, n->kids[1]) : v_undef();
+    if (arg.type == V_OBJ && arg.o != NULL) {
+      func *f1 = calloc(1, sizeof(*f1));
+      func *f2 = calloc(1, sizeof(*f2));
+      func *f3 = calloc(1, sizeof(*f3));
+      if (f1 != NULL && f2 != NULL && f3 != NULL) {
+        f1->native = 6;
+        f1->self_obj = arg.o;
+        f2->native = 6;
+        f2->self_obj = arg.o;
+        f3->native = 6;
+        f3->self_obj = arg.o;
+        value fv = v_undef();
+        fv.type = V_FUNC;
+        fv.fn = f1;
+        obj_set(c, arg, "then", fv);
+        fv.fn = f2;
+        obj_set(c, arg, "catch", fv);
+        fv.fn = f3;
+        obj_set(c, arg, "finally", fv);
+      }
+    }
+    return arg;
+  }
+  if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
+      callee->nkids == 1 && callee->kids[0]->type == TD_JS_IDENT &&
+      callee->kids[0]->name != NULL &&
       strcmp(callee->kids[0]->name, "JSON") == 0 &&
       strcmp(callee->name, "parse") == 0) {
     value arg = n->nkids > 1 ? eval_expr(c, s, n->kids[1]) : v_undef();
@@ -1665,8 +1695,21 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
       callee->kids[0]->name != NULL &&
       (strcmp(callee->kids[0]->name, "document") == 0 ||
        strcmp(callee->kids[0]->name, "window") == 0) &&
-      (strcmp(callee->name, "addEventListener") == 0 ||
-       strcmp(callee->name, "removeEventListener") == 0)) {
+      strcmp(callee->name, "addEventListener") == 0) {
+    if (n->nkids > 2) {
+      value fn = eval_expr(c, s, n->kids[2]);
+      if (fn.type == V_FUNC && c->listener_count < 32) {
+        c->listeners[c->listener_count++] = fn;
+      }
+    }
+    return v_undef();
+  }
+  if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
+      callee->nkids == 1 && callee->kids[0]->type == TD_JS_IDENT &&
+      callee->kids[0]->name != NULL &&
+      (strcmp(callee->kids[0]->name, "document") == 0 ||
+       strcmp(callee->kids[0]->name, "window") == 0) &&
+      strcmp(callee->name, "removeEventListener") == 0) {
     return v_undef();
   }
   if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
@@ -2467,6 +2510,14 @@ static int run_program(const char *src, size_t len, td_web_node *root,
   int rc = c.failed ? -1 : 0;
   if (c.failed && err != NULL) {
     snprintf(err, err_cap, "%s", c.err);
+  }
+  if (!c.failed && root != NULL) {
+    value ev = v_undef();
+    ev.type = V_OBJ;
+    ev.o = obj_new(&c, 0);
+    for (size_t i = 0; i < c.listener_count; i++) {
+      call_function(&c, c.listeners[i], &ev, 1);
+    }
   }
   ctx_free(&c);
   td_web_js_free(program);
