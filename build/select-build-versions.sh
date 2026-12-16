@@ -46,7 +46,7 @@ tmos_fedora_cloud_available() {
   local release=$1 url file
   url="${TMOS_FEDORA_CLOUD_IMAGES_URL:-https://download.fedoraproject.org/pub/fedora/linux/releases}/$release/Cloud/x86_64/images/"
   file=$(mktemp)
-  if ! curl --fail --silent --show-error --location --max-time "${TMOS_UPSTREAM_TIMEOUT_SEC:-30}" "$url" --output "$file" 2>/dev/null; then
+  if ! curl --fail --silent --show-error --location --retry 3 --retry-delay 2 --retry-all-errors --max-time "${TMOS_UPSTREAM_TIMEOUT_SEC:-30}" "$url" --output "$file" 2>/dev/null; then
     rm -f -- "$file"; return 1
   fi
   node -e 'const fs=require("fs"),s=fs.readFileSync(process.argv[1],"utf8"),r=process.argv[2];process.exit([...s.matchAll(/href="([^"]+\.x86_64\.qcow2)"/g)].some(x=>x[1].startsWith(`Fedora-Cloud-Base-Generic-${r}-`))?0:1)' "$file" "$release"
@@ -87,7 +87,7 @@ tmos_supported_fedora_releases() {
   while IFS= read -r release; do
     [[ $release =~ ^[0-9]+$ ]] && ((release >= 44)) || continue
     repo_base="${TMOS_FEDORA_RELEASES_BASE_URL:-https://dl.fedoraproject.org/pub/fedora/linux/releases}/$release/Everything/x86_64/os/repodata/repomd.xml"
-    if curl --fail --silent --show-error --location --max-time "$timeout_sec" "$repo_base" --output /dev/null 2>/dev/null && tmos_fedora_cloud_available "$release"; then
+    if curl --fail --silent --show-error --location --retry 3 --retry-delay 2 --retry-all-errors --max-time "$timeout_sec" "$repo_base" --output /dev/null 2>/dev/null && tmos_fedora_cloud_available "$release"; then
       printf '%s\n' "$release"
     fi
   done <<<"$releases_json"
