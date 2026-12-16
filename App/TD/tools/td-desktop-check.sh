@@ -456,6 +456,30 @@ if [[ -x /usr/bin/tms-kms-client ]]; then
   fi
 fi
 
+# 0j) TMC UI: the native server must serve the real page and the packaged TMA
+# runtime must map its window against it.
+if http_get 8650 / 2>/dev/null | grep -q "<title>TMC"; then
+  pass tmc-ui-page
+else
+  bad tmc-ui-page "td-tmc did not serve index.html on 8650"
+fi
+if [[ -x /opt/tmos/bin/tmc-ui ]]; then
+  say "tmc-ui: launching the TMC UI as the desktop user"
+  setsid /opt/tmos/bin/tmc-ui >/dev/null 2>&1 &
+  tmc_pid=$!
+  for i in {1..600}; do
+    grep -q "window: app=TMC" "$LOG" 2>/dev/null && break
+    sleep 0.1
+  done
+  if grep -q "window: app=TMC" "$LOG" 2>/dev/null; then
+    pass tmc-ui-window
+    say "window: $(grep -o "window: app=TMC.*" "$LOG" | tail -1)"
+  else
+    bad tmc-ui-window "TMC UI did not map a window"
+  fi
+  kill "$tmc_pid" 2>/dev/null || true
+fi
+
 # 0k) GUI app: the packed browser must map a real toplevel window when started
 # as the desktop user (the compositor logs every committed window).
 if [[ -x /opt/tmos/bin/app-run && -x /opt/tmos/apps/tmb/tmb ]]; then
@@ -697,7 +721,7 @@ done
 if wait_active tmos-tmc-server.service; then
   resp=""
   for i in {1..100}; do
-    resp=$(http_get 8250 /api/health 2>/dev/null)
+    resp=$(http_get 8650 /api/health 2>/dev/null)
     [[ "$resp" == *'"ok":true'* ]] && break
     sleep 0.1
   done

@@ -255,6 +255,15 @@ exec setpriv --reuid=1000 --regid=1000 --init-groups \
   "$@"
 APPRUN
 chmod 0755 "$DEST/opt/tmos/bin/app-run"
+# TMC UI: the bundle keeps its TMA runtime under a nested version directory;
+# find it either way and run it as the desktop account.
+cat >"$DEST/opt/tmos/bin/tmc-ui" <<'TMCUI'
+#!/bin/sh
+RUNTIME=/opt/tmos/apps/tmc/tmc-1.0.0/tmc
+[ -x "$RUNTIME" ] || RUNTIME=/opt/tmos/apps/tmc/tmc
+exec /opt/tmos/bin/app-run "$RUNTIME"
+TMCUI
+chmod 0755 "$DEST/opt/tmos/bin/tmc-ui"
 # PAM service for the session helper: only the session stack is needed because
 # the greeter already authenticated the account.
 mkdir -p "$DEST/etc/pam.d"

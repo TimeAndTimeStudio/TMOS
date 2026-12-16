@@ -15,8 +15,10 @@ Type=simple
 # and a ReadWritePaths= entry for a not-yet-existing path aborts the unit.
 RuntimeDirectory=tmos/var/tmc
 ExecStartPre=/usr/bin/mkdir -p /run/tmos/var/tmc/apps /run/tmos/var/tmc/state
-ExecStart=/opt/tmos/bin/td-tmc --serve /run/tmos/var/tmc/apps /run/tmos/var/tmc/state 8250
+ExecStart=/opt/tmos/bin/td-tmc --serve /opt/tmos/apps /run/tmos/var/tmc/state 8650
 Environment=LC_ALL=C
+# Static assets for the TMC web UI (index.html, js/, css/).
+Environment=TD_TMC_WEB_DIR=/opt/tmos/apps/tmc/web
 # The payload links libtd-core.so.1 with no RPATH; the loader path has to be
 # set here because /opt/tmos/lib is not a default library directory.
 Environment=LD_LIBRARY_PATH=/opt/tmos/lib

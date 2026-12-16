@@ -1559,10 +1559,16 @@ static void handle_client(int fd, const char *apps_dir, const char *state_dir) {
     matched = 0;
   }
 
+  (void)0;
   if (!matched) {
-    if (is_get && serve_static(fd, req.path) == TD_OK) {
-      free(req.body);
-      return;
+    if (is_get) {
+      int src = serve_static(fd, req.path);
+      if (src == TD_OK) {
+        fprintf(stderr, "td-tmc: GET %s -> 200 (static)\n", req.path);
+        free(req.body);
+        return;
+      }
+      fprintf(stderr, "td-tmc: GET %s -> 404\n", req.path);
     }
     send_error(fd, 404, "NOT_FOUND");
   } else if (j.failed) {

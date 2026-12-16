@@ -3083,7 +3083,7 @@ int td_shell_run_panel(const char *socket_name, int height, uint32_t rgba,
     }
     if (td_apps_count(g_apps) == 0) {
       /* No desktop catalog in this environment (QEMU initramfs): seed. */
-      (void)td_apps_add(g_apps, "tmc", "TMC", "td-tmc");
+      (void)td_apps_add(g_apps, "tmc", "TMC", "/opt/tmos/bin/tmc-ui");
       (void)td_apps_add(g_apps, "tmc-console", "TMCONSOLE", "td-tmc");
       (void)td_apps_add(g_apps, "tmgit", "TMGIT", "td-tmgit");
       (void)td_apps_add(g_apps, "tmt", "TMTERM", "td-tmt");
