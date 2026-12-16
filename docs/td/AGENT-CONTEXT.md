@@ -1,0 +1,34 @@
+# Agent context (read this first)
+
+Owner: Time And Time Studio · Repo: `/home/timeandtime/Documents/EDIT/TMOS` · Remote: TimeAndTimeStudio/TMOS (GPL-2.0-only)
+
+## Communication rules
+- **Reports: short English** (bullets, evidence, token-efficient).
+- **Questions / discussion: Thai.**
+- Never claim hardware results from QEMU. Hardware stays `NOT RUN` until run.
+
+## Current state (2026-12-16)
+- QEMU chain green: **r35 85/85** (`docs/td/evidence/qemu-chain-2026-12-16-r35.log`)
+  - `engine-tmc-cards` (TMC page via libtd-web: articles=9), `static-tmf..tmg`, negative designed-fail, acceptance qemu=1.
+- libtd-web: HTML/CSS/JS engine (P0–P4 core) + JSON + loopback fetch; `td_web_js_run_document` runs all page scripts in one scope.
+- App servers (C) serve static UI: tmf/tms/tml/tmt `web/`, tmv/tmg `public/`; health 200.
+- Open: class parser landed. TMT advances 394 -> 439 (next edge). TMF now
+  segfaults during JS run (likely class/this or recursion); needs a backtrace.
+- Blocked on user: USB build (`./build.sh` + sudo), AMD RX 6600, Intel N100.
+
+## Key commands
+```
+cd App/TD && make                     # build all modules
+bash tools/module-test.sh modules/libtd-web
+bash tools/qemu-m8-desktop.sh --full --keep
+D=$PWD/../../TMOS-data/output/apps   # bundles
+TD_WEB_RUN=1 TD_WEB_BASE=http://127.0.0.1:8834 \
+  modules/libtd-web/build/td-web-page $D/TMF/tmf-1.0.0/web/index.html 1000
+```
+Host app servers: `TD_<APP>_WEB_DIR=... td-<app> --serve <port>` (tmf 8254, tms 8256, tml 8257, tmv 8255, tmg 8258, tmt 8252, tmc 8650).
+
+## Rules of engagement
+- Do not edit `tools/*.sh` while a QEMU gate is running.
+- Serialize builds with image composition.
+- QEMU-first; hardware after user grants access.
+- Keep `docs/td/STATUS-2026-12-16.md` and this file updated; evidence in `docs/td/evidence/`.

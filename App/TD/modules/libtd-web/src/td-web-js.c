@@ -1325,7 +1325,8 @@ static td_js_node *parse_statement(parser *p) {
       advance(p);
     }
     if (peek_ident(p, "const") || peek_ident(p, "let") ||
-        peek_ident(p, "var") || peek_ident(p, "function")) {
+        peek_ident(p, "var") || peek_ident(p, "function") ||
+        peek_ident(p, "class")) {
       return parse_statement(p);
     }
     while (!p->failed && p->cur.type != TK_EOF && !peek_is(p, ";")) {
@@ -1333,6 +1334,68 @@ static td_js_node *parse_statement(parser *p) {
     }
     accept(p, ";");
     return NULL;
+  }
+  if (peek_ident(p, "class")) {
+    advance(p);
+    td_js_node *cls = node_new(TD_JS_CLASS);
+    if (p->cur.type == TK_IDENT) {
+      cls->name = take_ident(p);
+    }
+    if (!expect(p, "{")) {
+      return cls;
+    }
+    while (!p->failed && !peek_is(p, "}") && p->cur.type != TK_EOF) {
+      if (peek_ident(p, "static")) {
+        advance(p);
+      }
+      if (p->cur.type != TK_IDENT) {
+        advance(p);
+        continue;
+      }
+      char *mname = take_ident(p);
+      if (mname != NULL &&
+          (strcmp(mname, "async") == 0 || strcmp(mname, "get") == 0 ||
+           strcmp(mname, "set") == 0) &&
+          p->cur.type == TK_IDENT) {
+        free(mname);
+        mname = take_ident(p);
+      }
+      if (peek_is(p, "*")) {
+        advance(p);
+      }
+      if (peek_is(p, "(")) {
+        td_js_node *fn = node_new(TD_JS_FUNC_EXPR);
+        (void)expect(p, "(");
+        while (!p->failed && !peek_is(p, ")")) {
+          node_push(fn, parse_one_param(p), NULL);
+          if (!accept(p, ",")) {
+            break;
+          }
+        }
+        (void)expect(p, ")");
+        node_push(fn, parse_block(p), NULL);
+        node_push(cls, fn, mname);
+      } else {
+        free(mname);
+        int field_depth = 0;
+        while (!p->failed && p->cur.type != TK_EOF) {
+          if (peek_is(p, "{")) {
+            field_depth++;
+          } else if (peek_is(p, "}")) {
+            if (field_depth == 0) {
+              break;
+            }
+            field_depth--;
+          } else if (field_depth == 0 && peek_is(p, ";")) {
+            advance(p);
+            break;
+          }
+          advance(p);
+        }
+      }
+    }
+    (void)expect(p, "}");
+    return cls;
   }
   if (peek_ident(p, "try")) {
     advance(p);
