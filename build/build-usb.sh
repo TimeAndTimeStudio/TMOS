@@ -374,10 +374,11 @@ MKSQUASHFS=${MKSQUASHFS:-$TOOLS/usr/bin/mksquashfs}
 rm -rf "$MEDIA_STAGE" "$FAT_STAGE"
 mkdir -p "$MEDIA_STAGE/images/LiveOS" "$FAT_STAGE/images"
 cp -al "$STAGE/repo" "$MEDIA_STAGE/repo"
+steam_archive="$MEDIA_STAGE/repo/install/steam-launcher.tar.gz"
+[[ -s "$steam_archive" ]] || steam_archive=""
 node "$ROOT/build/write-offline-rpm-manifest.cjs" \
   "$MEDIA_STAGE/repo/fedora-rpms" "$MEDIA_STAGE/repo/package-snapshot.json" \
-  "${TMOS_FEDORA_RELEASE:-44}" "$(rpm -E '%{fedora}')" \
-  "$MEDIA_STAGE/repo/install/steam-launcher.tar.gz"
+  "${TMOS_FEDORA_RELEASE:-44}" "$(rpm -E '%{fedora}')" $steam_archive
 cp -al "$STAGE/images/LiveOS/rootfs.squashfs" "$MEDIA_STAGE/images/LiveOS/rootfs.squashfs"
 cp -a "$STAGE/EFI" "$STAGE/boot" "$FAT_STAGE/"
 cp "$STAGE/images/vmlinuz" "$STAGE/images/initramfs.img" "$FAT_STAGE/images/"
