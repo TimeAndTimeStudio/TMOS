@@ -1,0 +1,750 @@
+/* td-web-js.c — JavaScript subset lexer + recursive-descent parser (P3).
+ *
+ * Deliberately small: the grammar mirrors the constructs the app pages use.
+ * The tree-walking interpreter (td-web-js-eval.c) consumes this AST.
+ */
+#include "td-web-js.h"
+
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* ---- lexer ------------------------------------------------------------- */
+
+typedef enum {
+  TK_EOF = 0,
+  TK_IDENT,
+  TK_NUMBER,
+  TK_STRING,
+  TK_PUNCT
+} tk_type;
+
+typedef struct {
+  tk_type type;
+  const char *start;
+  size_t len;
+  char *str; /* decoded string for TK_STRING */
+  double num;
+} token;
+
+typedef struct {
+  const char *src;
+  size_t len;
+  size_t pos;
+  int line;
+  int failed;
+  char err[160];
+} lexer;
+
+static int is_ident_start(char c) {
+  return isalpha((unsigned char)c) != 0 || c == '_' || c == '$';
+}
+
+static int is_ident_ch(char c) {
+  return isalnum((unsigned char)c) != 0 || c == '_' || c == '$';
+}
+
+static void lex_error(lexer *lx, const char *msg) {
+  if (!lx->failed) {
+    snprintf(lx->err, sizeof(lx->err), "line %d: %s", lx->line, msg);
+    lx->failed = 1;
+  }
+}
+
+static char *decode_string(const char *s, size_t n) {
+  char *out = malloc(n + 1);
+  if (out == NULL) {
+    return NULL;
+  }
+  size_t o = 0;
+  for (size_t i = 0; i < n; i++) {
+    char c = s[i];
+    if (c == '\\' && i + 1 < n) {
+      char e = s[++i];
+      switch (e) {
+        case 'n': out[o++] = '\n'; break;
+        case 't': out[o++] = '\t'; break;
+        case 'r': out[o++] = '\r'; break;
+        case 'b': out[o++] = '\b'; break;
+        case 'f': out[o++] = '\f'; break;
+        case '0': out[o++] = '\0'; break;
+        case 'x': {
+          if (i + 2 < n) {
+            int h1 = isxdigit((unsigned char)s[i + 1]) ? s[i + 1] : 0;
+            int h2 = isxdigit((unsigned char)s[i + 2]) ? s[i + 2] : 0;
+            out[o++] = (char)((h1 ? strtol((char[]){s[i + 1], 0}, NULL, 16) : 0)
+                                  << 4 |
+                              (h2 ? strtol((char[]){s[i + 2], 0}, NULL, 16) : 0));
+            i += 2;
+          }
+          break;
+        }
+        case 'u': {
+          /* Keep the code point as UTF-8 when it is valid. */
+          if (i + 4 < n) {
+            char hex[5] = {s[i + 1], s[i + 2], s[i + 3], s[i + 4], 0};
+            unsigned long cp = strtoul(hex, NULL, 16);
+            i += 4;
+            if (cp < 0x80) {
+              out[o++] = (char)cp;
+            } else if (cp < 0x800) {
+              out[o++] = (char)(0xC0 | (cp >> 6));
+              out[o++] = (char)(0x80 | (cp & 0x3F));
+            } else {
+              out[o++] = (char)(0xE0 | (cp >> 12));
+              out[o++] = (char)(0x80 | ((cp >> 6) & 0x3F));
+              out[o++] = (char)(0x80 | (cp & 0x3F));
+            }
+          }
+          break;
+        }
+        default: out[o++] = e; break;
+      }
+    } else {
+      out[o++] = c;
+    }
+  }
+  out[o] = '\0';
+  return out;
+}
+
+static void lex_next(lexer *lx, token *t) {
+  memset(t, 0, sizeof(*t));
+  while (lx->pos < lx->len) {
+    char c = lx->src[lx->pos];
+    if (c == '\n') {
+      lx->line++;
+      lx->pos++;
+      continue;
+    }
+    if (isspace((unsigned char)c) != 0) {
+      lx->pos++;
+      continue;
+    }
+    if (c == '/' && lx->pos + 1 < lx->len && lx->src[lx->pos + 1] == '/') {
+      while (lx->pos < lx->len && lx->src[lx->pos] != '\n') {
+        lx->pos++;
+      }
+      continue;
+    }
+    if (c == '/' && lx->pos + 1 < lx->len && lx->src[lx->pos + 1] == '*') {
+      lx->pos += 2;
+      while (lx->pos + 1 < lx->len &&
+             !(lx->src[lx->pos] == '*' && lx->src[lx->pos + 1] == '/')) {
+        if (lx->src[lx->pos] == '\n') {
+          lx->line++;
+        }
+        lx->pos++;
+      }
+      lx->pos += 2;
+      continue;
+    }
+    break;
+  }
+  if (lx->pos >= lx->len) {
+    t->type = TK_EOF;
+    return;
+  }
+  char c = lx->src[lx->pos];
+  if (is_ident_start(c)) {
+    size_t start = lx->pos;
+    while (lx->pos < lx->len && is_ident_ch(lx->src[lx->pos])) {
+      lx->pos++;
+    }
+    t->type = TK_IDENT;
+    t->start = lx->src + start;
+    t->len = lx->pos - start;
+    return;
+  }
+  if (isdigit((unsigned char)c) != 0 ||
+      (c == '.' && lx->pos + 1 < lx->len &&
+       isdigit((unsigned char)lx->src[lx->pos + 1]) != 0)) {
+    size_t start = lx->pos;
+    char *end = NULL;
+    double v = strtod(lx->src + start, &end);
+    if (end == lx->src + start) {
+      lex_error(lx, "bad number");
+      return;
+    }
+    lx->pos = (size_t)(end - lx->src);
+    t->type = TK_NUMBER;
+    t->start = lx->src + start;
+    t->len = lx->pos - start;
+    t->num = v;
+    return;
+  }
+  if (c == '"' || c == '\'') {
+    char quote = c;
+    size_t start = ++lx->pos;
+    while (lx->pos < lx->len && lx->src[lx->pos] != quote) {
+      if (lx->src[lx->pos] == '\\' && lx->pos + 1 < lx->len) {
+        lx->pos++;
+      }
+      lx->pos++;
+    }
+    if (lx->pos >= lx->len) {
+      lex_error(lx, "unterminated string");
+      return;
+    }
+    t->type = TK_STRING;
+    t->str = decode_string(lx->src + start, lx->pos - start);
+    lx->pos++;
+    return;
+  }
+  static const char *const PUNCTS[] = {
+      "===", "!==", "==", "!=", "<=", ">=", "&&", "||", "+=", "-=", "*=",
+      "/=",  "%=",  "=>", "++", "--",  "+",  "-",  "*",  "/",  "%",  "=",
+      "<",   ">",   "!",  "(",  ")",   "{",  "}",  "[",  "]",  ";",  ",",
+      ".",   ":",   "?",  "&",  "|",   "~",  "^",
+  };
+  for (size_t i = 0; i < sizeof(PUNCTS) / sizeof(PUNCTS[0]); i++) {
+    size_t n = strlen(PUNCTS[i]);
+    if (lx->pos + n <= lx->len &&
+        memcmp(lx->src + lx->pos, PUNCTS[i], n) == 0) {
+      t->type = TK_PUNCT;
+      t->start = lx->src + lx->pos;
+      t->len = n;
+      lx->pos += n;
+      return;
+    }
+  }
+  lex_error(lx, "unexpected character");
+}
+
+/* ---- AST helpers ------------------------------------------------------- */
+
+static td_js_node *node_new(td_js_type type) {
+  td_js_node *n = calloc(1, sizeof(*n));
+  if (n != NULL) {
+    n->type = type;
+  }
+  return n;
+}
+
+static void node_push(td_js_node *n, td_js_node *kid, char *key) {
+  td_js_node **grown =
+      realloc(n->kids, (n->nkids + 1) * sizeof(*grown));
+  if (grown == NULL) {
+    td_web_js_free(kid);
+    free(key);
+    return;
+  }
+  n->kids = grown;
+  n->kids[n->nkids] = kid;
+  if (key != NULL) {
+    char **k = realloc(n->keys, (n->nkids + 1) * sizeof(*k));
+    if (k != NULL) {
+      n->keys = k;
+      n->keys[n->nkids] = key;
+    } else {
+      free(key);
+    }
+  }
+  n->nkids++;
+}
+
+void td_web_js_free(td_js_node *node) {
+  if (node == NULL) {
+    return;
+  }
+  for (size_t i = 0; i < node->nkids; i++) {
+    td_web_js_free(node->kids[i]);
+  }
+  if (node->keys != NULL) {
+    for (size_t i = 0; i < node->nkids; i++) {
+      free(node->keys[i]);
+    }
+    free(node->keys);
+  }
+  free(node->kids);
+  free(node->name);
+  free(node->str);
+  free(node);
+}
+
+/* ---- parser ------------------------------------------------------------ */
+
+typedef struct {
+  lexer lx;
+  token cur;
+  int failed;
+  char err[192];
+} parser;
+
+static int peek_is(parser *p, const char *punct) {
+  size_t n = strlen(punct);
+  return p->cur.type == TK_PUNCT && p->cur.len == n &&
+         memcmp(p->cur.start, punct, n) == 0;
+}
+
+static int peek_ident(parser *p, const char *word) {
+  size_t n = strlen(word);
+  return p->cur.type == TK_IDENT && p->cur.len == n &&
+         memcmp(p->cur.start, word, n) == 0;
+}
+
+static void advance(parser *p) { lex_next(&p->lx, &p->cur); }
+
+static void parse_error(parser *p, const char *msg) {
+  if (!p->failed) {
+    snprintf(p->err, sizeof(p->err), "%s", msg);
+    p->failed = 1;
+  }
+}
+
+static int accept(parser *p, const char *punct) {
+  if (peek_is(p, punct)) {
+    advance(p);
+    return 1;
+  }
+  return 0;
+}
+
+static int expect(parser *p, const char *punct) {
+  if (accept(p, punct)) {
+    return 1;
+  }
+  char msg[64];
+  snprintf(msg, sizeof(msg), "expected '%s'", punct);
+  parse_error(p, msg);
+  return 0;
+}
+
+static char *take_ident(parser *p) {
+  if (p->cur.type != TK_IDENT) {
+    parse_error(p, "expected identifier");
+    return NULL;
+  }
+  char *name = malloc(p->cur.len + 1);
+  if (name != NULL) {
+    memcpy(name, p->cur.start, p->cur.len);
+    name[p->cur.len] = '\0';
+  }
+  advance(p);
+  return name;
+}
+
+static td_js_node *parse_expression(parser *p);
+static td_js_node *parse_statement(parser *p);
+static td_js_node *parse_block(parser *p);
+
+#define MAX_PARSE_DEPTH 200
+
+static int depth = 0;
+
+static td_js_node *parse_primary(parser *p) {
+  if (++depth > MAX_PARSE_DEPTH) {
+    parse_error(p, "expression too deep");
+    depth--;
+    return NULL;
+  }
+  td_js_node *n = NULL;
+  if (p->cur.type == TK_NUMBER) {
+    n = node_new(TD_JS_NUMBER);
+    if (n != NULL) {
+      n->num = p->cur.num;
+    }
+    advance(p);
+  } else if (p->cur.type == TK_STRING) {
+    n = node_new(TD_JS_STRING);
+    if (n != NULL) {
+      n->str = p->cur.str != NULL ? p->cur.str : strdup("");
+      p->cur.str = NULL;
+    }
+    advance(p);
+  } else if (peek_ident(p, "true") || peek_ident(p, "false")) {
+    int v = peek_ident(p, "true");
+    n = node_new(TD_JS_BOOL);
+    if (n != NULL) {
+      n->num = v;
+    }
+    advance(p);
+  } else if (peek_ident(p, "null") || peek_ident(p, "undefined")) {
+    n = node_new(TD_JS_NULL);
+    advance(p);
+  } else if (peek_is(p, "(")) {
+    advance(p);
+    n = parse_expression(p);
+    (void)expect(p, ")");
+  } else if (peek_is(p, "[")) {
+    advance(p);
+    n = node_new(TD_JS_ARRAY);
+    while (!p->failed && !peek_is(p, "]")) {
+      node_push(n, parse_expression(p), NULL);
+      if (!accept(p, ",")) {
+        break;
+      }
+    }
+    (void)expect(p, "]");
+  } else if (peek_is(p, "{")) {
+    advance(p);
+    n = node_new(TD_JS_OBJECT);
+    while (!p->failed && !peek_is(p, "}")) {
+      char *key = NULL;
+      if (p->cur.type == TK_IDENT || p->cur.type == TK_STRING) {
+        if (p->cur.type == TK_STRING) {
+          key = p->cur.str;
+          p->cur.str = NULL;
+        } else {
+          key = take_ident(p);
+        }
+      } else {
+        parse_error(p, "expected object key");
+        break;
+      }
+      if (!expect(p, ":")) {
+        free(key);
+        break;
+      }
+      node_push(n, parse_expression(p), key);
+      if (!accept(p, ",")) {
+        break;
+      }
+    }
+    (void)expect(p, "}");
+  } else if (peek_ident(p, "function")) {
+    advance(p);
+    n = node_new(TD_JS_FUNC_EXPR);
+    if (p->cur.type == TK_IDENT) {
+      n->name = take_ident(p);
+    }
+    (void)expect(p, "(");
+    while (!p->failed && !peek_is(p, ")")) {
+      char *param = take_ident(p);
+      if (param == NULL) {
+        break;
+      }
+      td_js_node *id = node_new(TD_JS_IDENT);
+      if (id != NULL) {
+        id->name = param;
+      } else {
+        free(param);
+      }
+      node_push(n, id, NULL);
+      if (!accept(p, ",")) {
+        break;
+      }
+    }
+    (void)expect(p, ")");
+    node_push(n, parse_block(p), NULL);
+  } else if (p->cur.type == TK_IDENT) {
+    n = node_new(TD_JS_IDENT);
+    if (n != NULL) {
+      n->name = take_ident(p);
+    }
+  } else {
+    char msg[96];
+    if (p->cur.type == TK_EOF) {
+      snprintf(msg, sizeof(msg), "unexpected end of input");
+    } else {
+      snprintf(msg, sizeof(msg), "unexpected token '%.16s' at line %d",
+               p->cur.start != NULL ? p->cur.start : "?", p->lx.line);
+    }
+    parse_error(p, msg);
+  }
+  depth--;
+  return n;
+}
+
+static td_js_node *parse_postfix(parser *p) {
+  td_js_node *n = parse_primary(p);
+  while (!p->failed && n != NULL) {
+    if (accept(p, ".")) {
+      td_js_node *m = node_new(TD_JS_MEMBER);
+      if (m == NULL) {
+        return n;
+      }
+      m->name = take_ident(p);
+      node_push(m, n, NULL);
+      n = m;
+    } else if (accept(p, "[")) {
+      td_js_node *m = node_new(TD_JS_INDEX);
+      node_push(m, n, NULL);
+      node_push(m, parse_expression(p), NULL);
+      (void)expect(p, "]");
+      n = m;
+    } else if (accept(p, "(")) {
+      td_js_node *c = node_new(TD_JS_CALL);
+      node_push(c, n, NULL);
+      while (!p->failed && !peek_is(p, ")")) {
+        node_push(c, parse_expression(p), NULL);
+        if (!accept(p, ",")) {
+          break;
+        }
+      }
+      (void)expect(p, ")");
+      n = c;
+    } else {
+      break;
+    }
+  }
+  return n;
+}
+
+static td_js_node *parse_unary(parser *p) {
+  if (peek_is(p, "!") || peek_is(p, "-") || peek_is(p, "+")) {
+    char op[2] = {p->cur.start[0], 0};
+    advance(p);
+    td_js_node *n = node_new(TD_JS_UNARY);
+    snprintf(n->op, sizeof(n->op), "%s", op);
+    node_push(n, parse_unary(p), NULL);
+    return n;
+  }
+  return parse_postfix(p);
+}
+
+static int bin_prec(const char *op, size_t len) {
+  struct {
+    const char *op;
+    int prec;
+  } const TABLE[] = {
+      {"||", 1}, {"&&", 2}, {"==", 3}, {"===", 3}, {"!=", 3}, {"!==", 3},
+      {"<", 4},  {">", 4},  {"<=", 4}, {">=", 4},  {"+", 5},  {"-", 5},
+      {"*", 6},  {"/", 6},  {"%", 6},
+  };
+  for (size_t i = 0; i < sizeof(TABLE) / sizeof(TABLE[0]); i++) {
+    if (strlen(TABLE[i].op) == len && memcmp(TABLE[i].op, op, len) == 0) {
+      return TABLE[i].prec;
+    }
+  }
+  return 0;
+}
+
+static td_js_node *parse_binary(parser *p, int min_prec) {
+  td_js_node *left = parse_unary(p);
+  while (!p->failed && left != NULL && p->cur.type == TK_PUNCT) {
+    int prec = bin_prec(p->cur.start, p->cur.len);
+    if (prec == 0 || prec < min_prec) {
+      break;
+    }
+    char op[8] = {0};
+    memcpy(op, p->cur.start, p->cur.len);
+    advance(p);
+    td_js_node *right = parse_binary(p, prec + 1);
+    td_js_node *n = node_new(TD_JS_BINARY);
+    if (n == NULL) {
+      return left;
+    }
+    snprintf(n->op, sizeof(n->op), "%s", op);
+    node_push(n, left, NULL);
+    node_push(n, right, NULL);
+    left = n;
+  }
+  return left;
+}
+
+static td_js_node *parse_conditional(parser *p) {
+  td_js_node *test = parse_binary(p, 1);
+  if (accept(p, "?")) {
+    td_js_node *n = node_new(TD_JS_COND);
+    node_push(n, test, NULL);
+    node_push(n, parse_expression(p), NULL);
+    (void)expect(p, ":");
+    node_push(n, parse_expression(p), NULL);
+    return n;
+  }
+  return test;
+}
+
+static td_js_node *parse_expression(parser *p) {
+  td_js_node *left = parse_conditional(p);
+  if (!p->failed && p->cur.type == TK_PUNCT &&
+      ((p->cur.len == 1 && p->cur.start[0] == '=') ||
+       (p->cur.len == 2 && p->cur.start[1] == '=' &&
+        strchr("+-*/%", p->cur.start[0]) != NULL))) {
+    char op[4] = {0};
+    memcpy(op, p->cur.start, p->cur.len);
+    advance(p);
+    td_js_node *n = node_new(TD_JS_ASSIGN);
+    snprintf(n->op, sizeof(n->op), "%s", op);
+    node_push(n, left, NULL);
+    node_push(n, parse_expression(p), NULL);
+    return n;
+  }
+  return left;
+}
+
+static td_js_node *parse_var(parser *p) {
+  advance(p); /* var/let/const */
+  td_js_node *block = node_new(TD_JS_BLOCK);
+  for (;;) {
+    td_js_node *decl = node_new(TD_JS_VAR);
+    decl->name = take_ident(p);
+    if (accept(p, "=")) {
+      node_push(decl, parse_expression(p), NULL);
+    }
+    node_push(block, decl, NULL);
+    if (!accept(p, ",")) {
+      break;
+    }
+  }
+  accept(p, ";");
+  return block;
+}
+
+static td_js_node *parse_block(parser *p) {
+  td_js_node *n = node_new(TD_JS_BLOCK);
+  if (!expect(p, "{")) {
+    return n;
+  }
+  while (!p->failed && !peek_is(p, "}") && p->cur.type != TK_EOF) {
+    td_js_node *stmt = parse_statement(p);
+    if (stmt != NULL) {
+      node_push(n, stmt, NULL);
+    }
+  }
+  (void)expect(p, "}");
+  return n;
+}
+
+static td_js_node *parse_paren_expr(parser *p) {
+  (void)expect(p, "(");
+  td_js_node *e = parse_expression(p);
+  (void)expect(p, ")");
+  return e;
+}
+
+static td_js_node *parse_statement(parser *p) {
+  if (peek_is(p, "{")) {
+    return parse_block(p);
+  }
+  if (peek_is(p, ";")) {
+    advance(p);
+    return NULL;
+  }
+  if (peek_ident(p, "var") || peek_ident(p, "let") || peek_ident(p, "const")) {
+    return parse_var(p);
+  }
+  if (peek_ident(p, "function")) {
+    advance(p);
+    td_js_node *fn = node_new(TD_JS_FUNC);
+    fn->name = take_ident(p);
+    (void)expect(p, "(");
+    while (!p->failed && !peek_is(p, ")")) {
+      char *param = take_ident(p);
+      if (param == NULL) {
+        break;
+      }
+      td_js_node *id = node_new(TD_JS_IDENT);
+      if (id != NULL) {
+        id->name = param;
+      } else {
+        free(param);
+      }
+      node_push(fn, id, NULL);
+      if (!accept(p, ",")) {
+        break;
+      }
+    }
+    (void)expect(p, ")");
+    node_push(fn, parse_block(p), NULL);
+    return fn;
+  }
+  if (peek_ident(p, "if")) {
+    advance(p);
+    td_js_node *n = node_new(TD_JS_IF);
+    node_push(n, parse_paren_expr(p), NULL);
+    node_push(n, parse_statement(p), NULL);
+    if (peek_ident(p, "else")) {
+      advance(p);
+      node_push(n, parse_statement(p), NULL);
+    }
+    return n;
+  }
+  if (peek_ident(p, "while")) {
+    advance(p);
+    td_js_node *n = node_new(TD_JS_WHILE);
+    node_push(n, parse_paren_expr(p), NULL);
+    node_push(n, parse_statement(p), NULL);
+    return n;
+  }
+  if (peek_ident(p, "for")) {
+    advance(p);
+    (void)expect(p, "(");
+    td_js_node *n = node_new(TD_JS_FOR);
+    td_js_node *init = NULL;
+    if (!peek_is(p, ";")) {
+      if (peek_ident(p, "var") || peek_ident(p, "let") ||
+          peek_ident(p, "const")) {
+        init = parse_var(p);
+      } else {
+        init = node_new(TD_JS_EXPR_STMT);
+        node_push(init, parse_expression(p), NULL);
+        accept(p, ";");
+      }
+    } else {
+      advance(p);
+    }
+    node_push(n, init, NULL);
+    td_js_node *cond = NULL;
+    if (!peek_is(p, ";")) {
+      cond = parse_expression(p);
+    }
+    (void)expect(p, ";");
+    node_push(n, cond, NULL);
+    td_js_node *step = NULL;
+    if (!peek_is(p, ")")) {
+      step = parse_expression(p);
+    }
+    (void)expect(p, ")");
+    node_push(n, step, NULL);
+    node_push(n, parse_statement(p), NULL);
+    return n;
+  }
+  if (peek_ident(p, "return")) {
+    advance(p);
+    td_js_node *n = node_new(TD_JS_RETURN);
+    if (!peek_is(p, ";") && !peek_is(p, "}") && p->cur.type != TK_EOF) {
+      node_push(n, parse_expression(p), NULL);
+    }
+    accept(p, ";");
+    return n;
+  }
+  if (peek_ident(p, "break") || peek_ident(p, "continue")) {
+    int brk = peek_ident(p, "break");
+    advance(p);
+    accept(p, ";");
+    return node_new(brk ? TD_JS_BREAK : TD_JS_CONTINUE);
+  }
+  td_js_node *n = node_new(TD_JS_EXPR_STMT);
+  node_push(n, parse_expression(p), NULL);
+  accept(p, ";");
+  return n;
+}
+
+td_js_node *td_web_js_parse(const char *src, size_t len, char *err,
+                            size_t err_cap) {
+  parser p;
+  memset(&p, 0, sizeof(p));
+  p.lx.src = src;
+  p.lx.len = len;
+  p.lx.line = 1;
+  lex_next(&p.lx, &p.cur);
+  if (p.lx.failed) {
+    if (err != NULL) {
+      snprintf(err, err_cap, "%s", p.lx.err);
+    }
+    return NULL;
+  }
+  td_js_node *program = node_new(TD_JS_PROGRAM);
+  if (program == NULL) {
+    return NULL;
+  }
+  depth = 0;
+  while (!p.failed && p.cur.type != TK_EOF) {
+    td_js_node *stmt = parse_statement(&p);
+    if (stmt != NULL) {
+      node_push(program, stmt, NULL);
+    }
+  }
+  if (p.failed || p.lx.failed) {
+    if (err != NULL) {
+      snprintf(err, err_cap, "%s",
+               p.failed ? p.err : p.lx.err);
+    }
+    td_web_js_free(program);
+    return NULL;
+  }
+  return program;
+}

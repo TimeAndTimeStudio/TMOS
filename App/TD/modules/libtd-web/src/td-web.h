@@ -94,6 +94,100 @@ size_t td_web_dom_count(const td_web_node *root, const char *tag);
  * of bytes written. */
 size_t td_web_dom_text(const td_web_node *node, char *out, size_t cap);
 
+/* ---- CSS --------------------------------------------------------------- */
+
+typedef struct {
+  char *property;   /* lowercased, owned by the sheet */
+  char *value;      /* trimmed, owned by the sheet */
+  int important;
+} td_web_decl;
+
+typedef struct {
+  char *selector;        /* one comma-separated selector, trimmed */
+  td_web_decl *decls;
+  size_t decl_count;
+} td_web_css_rule;
+
+typedef struct {
+  td_web_css_rule *rules;
+  size_t count;
+} td_web_stylesheet;
+
+/* Parse a stylesheet.  At-rules are skipped; comments are stripped. */
+td_web_stylesheet *td_web_css_parse(const char *src, size_t len);
+void td_web_css_free(td_web_stylesheet *sheet);
+
+/* Parse a `style="..."` declaration list (owned values, free with
+ * td_web_css_decls_free). */
+size_t td_web_css_parse_decls(const char *src, size_t len, td_web_decl **out);
+void td_web_css_decls_free(td_web_decl *decls, size_t count);
+
+/* 1 when the selector matches node (tag, .class, #id, *, descendant). */
+int td_web_selector_match(const char *selector, const td_web_node *node);
+
+/* Cascade for one node: matching declarations ordered from weakest to
+ * strongest (specificity, then !important).  Pointers are borrowed from the
+ * sheet.  Returns the number written (may exceed cap). */
+size_t td_web_css_cascade(const td_web_stylesheet *sheet,
+                          const td_web_node *node, td_web_decl *out,
+                          size_t cap);
+
+/* Last declaration for `property` in a cascade result, or NULL. */
+const char *td_web_css_lookup(const td_web_decl *decls, size_t count,
+                              const char *property);
+
+/* ---- computed style ---------------------------------------------------- */
+
+typedef enum {
+  TD_WEB_DISPLAY_NONE = 0,
+  TD_WEB_DISPLAY_BLOCK,
+  TD_WEB_DISPLAY_INLINE,
+  TD_WEB_DISPLAY_FLEX
+} td_web_display;
+
+typedef struct {
+  td_web_display display;
+  uint32_t color;        /* 0xAARRGGBB */
+  uint32_t background;   /* 0xAARRGGBB; alpha 0 means transparent */
+  int font_px;
+  int margin[4];         /* top right bottom left */
+  int padding[4];
+  int border[4];
+  int width;             /* -1 = auto */
+  int height;            /* -1 = auto */
+  int line_height;       /* 0 = derived from font_px */
+} td_web_style;
+
+/* Fill defaults for a node (UA display/font-size) then apply declarations. */
+void td_web_style_init(td_web_style *st, const td_web_node *node);
+void td_web_style_apply(td_web_style *st, const td_web_decl *decls,
+                        size_t count);
+
+/* ---- layout + paint ---------------------------------------------------- */
+
+typedef struct {
+  int x;
+  int y;
+  int w;
+  int h;
+} td_web_rect;
+
+typedef struct {
+  /* Fill a rectangle (backgrounds, borders). */
+  void (*fill_rect)(void *user, td_web_rect r, uint32_t argb);
+  /* Draw one line of text at (x, baseline). */
+  void (*draw_text)(void *user, int x, int baseline, const char *text,
+                    size_t len, int font_px, uint32_t argb);
+} td_web_painter;
+
+/* Lay out and paint a document into a viewport of `viewport_w` logical pixels.
+ * Returns 0 on success and stores the content height in *height_out when it is
+ * not NULL.  Block layout plus inline text runs; flex containers are laid out
+ * as blocks (documented limitation until the flex pass lands). */
+int td_web_paint(const td_web_node *root, const td_web_stylesheet *sheet,
+                 int viewport_w, const td_web_painter *painter, void *user,
+                 int *height_out);
+
 #ifdef __cplusplus
 }
 #endif

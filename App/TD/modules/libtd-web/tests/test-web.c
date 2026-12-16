@@ -4,6 +4,7 @@
 
 #include "td-core.h"
 #include "td-web.h"
+#include "td-web-js.h"
 #include "test.h"
 
 struct tok_stats {
@@ -85,6 +86,237 @@ static void test_dom(void) {
   td_web_dom_free(root);
 }
 
+static void test_css(void) {
+  const char *css =
+      "/* theme */\n"
+      "h1, .title { color: red; margin: 4px }\n"
+      "div p { color: blue }\n"
+      "p { color: black !important }\n"
+      "@media (max-width: 10px) { body { color: pink } }\n"
+      ".card:hover { color: gray }\n";
+  td_web_stylesheet *sheet = td_web_css_parse(css, strlen(css));
+  CHECK(sheet != NULL);
+  if (sheet == NULL) {
+    return;
+  }
+
+  const char *doc = "<div id=\"x\" class=\"card\"><p class=\"title\">hi</p>"
+                    "<span>s</span></div>";
+  td_web_node *root = td_web_dom_parse(doc, strlen(doc));
+  CHECK(root != NULL);
+  td_web_node *para = td_web_dom_by_class(root, "title");
+  CHECK(para != NULL);
+  td_web_node *span = td_web_dom_count(root, "span") == 1
+                          ? td_web_dom_by_class(root, "card")->first_child
+                                ->next_sibling
+                          : NULL;
+  CHECK(span != NULL);
+
+  td_web_decl out[32];
+  size_t n = td_web_css_cascade(sheet, para, out, 32);
+  CHECK(n >= 3);
+  CHECK(td_web_css_lookup(out, n, "color") != NULL);
+  CHECK(strcmp(td_web_css_lookup(out, n, "color"), "black") == 0);
+  CHECK(strcmp(td_web_css_lookup(out, n, "margin"), "4px") == 0);
+
+  /* span matches none of the tag/class rules above. */
+  n = td_web_css_cascade(sheet, span, out, 32);
+  CHECK_EQ_INT((int)n, 0);
+  CHECK(td_web_css_lookup(out, n, "color") == NULL);
+
+  /* Unsupported pseudo selectors never match. */
+  CHECK(td_web_selector_match(".card:hover", para) == 0);
+  CHECK(td_web_selector_match("div p", para) == 1);
+  CHECK(td_web_selector_match("div > p", para) == 0);
+  CHECK(td_web_selector_match("#x p", para) == 1);
+
+  /* Inline style declarations parse and win by being applied last. */
+  td_web_decl *inline_decls = NULL;
+  size_t inline_count = td_web_css_parse_decls("color: purple; padding:2px",
+                                               strlen("color: purple; padding:2px"),
+                                               &inline_decls);
+  CHECK_EQ_INT((int)inline_count, 2);
+  CHECK(strcmp(td_web_css_lookup(inline_decls, inline_count, "color"),
+               "purple") == 0);
+  td_web_css_decls_free(inline_decls, inline_count);
+
+  td_web_dom_free(root);
+  td_web_css_free(sheet);
+}
+
+struct rec_paint {
+  int fills;
+  int texts;
+  td_web_rect last_fill;
+  int last_baseline;
+  uint32_t last_argb;
+  char seen[256];
+};
+
+static void rec_fill(void *user, td_web_rect r, uint32_t argb) {
+  struct rec_paint *rec = user;
+  rec->fills++;
+  rec->last_fill = r;
+  (void)argb;
+}
+
+static void rec_text(void *user, int x, int baseline, const char *text,
+                     size_t len, int font_px, uint32_t argb) {
+  struct rec_paint *rec = user;
+  (void)x;
+  (void)font_px;
+  rec->texts++;
+  rec->last_baseline = baseline;
+  rec->last_argb = argb;
+  size_t used = strlen(rec->seen);
+  if (used + len + 2 < sizeof(rec->seen)) {
+    if (used > 0) {
+      rec->seen[used++] = ' ';
+    }
+    memcpy(rec->seen + used, text, len);
+    rec->seen[used + len] = '\0';
+  }
+}
+
+static void test_layout(void) {
+  const char *css =
+      "body { background: #101010 }\n"
+      ".card { background: #202020; padding: 8px; border: 2px }\n"
+      ".title { font-size: 20px; color: #ffffff }\n"
+      ".hidden { display: none }\n";
+  td_web_stylesheet *sheet = td_web_css_parse(css, strlen(css));
+  CHECK(sheet != NULL);
+  const char *doc =
+      "<div class=\"card\"><h1 class=\"title\">Hello</h1>"
+      "<p>World</p><span class=\"hidden\">nope</span></div>";
+  td_web_node *root = td_web_dom_parse(doc, strlen(doc));
+  CHECK(root != NULL);
+  if (sheet == NULL || root == NULL) {
+    td_web_css_free(sheet);
+    td_web_dom_free(root);
+    return;
+  }
+
+  struct rec_paint rec;
+  memset(&rec, 0, sizeof(rec));
+  td_web_painter painter = {rec_fill, rec_text};
+  int height = 0;
+  CHECK_EQ_INT(td_web_paint(root, sheet, 400, &painter, &rec, &height), 0);
+  CHECK(height > 0);
+  CHECK(rec.texts == 2);
+  CHECK(strstr(rec.seen, "Hello") != NULL);
+  CHECK(strstr(rec.seen, "World") != NULL);
+  CHECK(strstr(rec.seen, "nope") == NULL);
+  CHECK(rec.fills >= 5); /* card background + 4 borders */
+  CHECK(rec.last_fill.w <= 400);
+  CHECK(rec.last_baseline > 0);
+  CHECK_EQ_INT((int)(rec.last_argb >> 24), 0xFF);
+
+  /* Narrow viewport must not crash and must still paint both texts. */
+  memset(&rec, 0, sizeof(rec));
+  CHECK_EQ_INT(td_web_paint(root, sheet, 60, &painter, &rec, &height), 0);
+  CHECK(rec.texts >= 2);
+
+  td_web_css_free(sheet);
+  td_web_dom_free(root);
+}
+
+static void test_js_parse(void) {
+  const char *src =
+      "var x = 1 + 2 * 3;\n"
+      "function add(a, b) { return a + b; }\n"
+      "if (x > 5) { console.log('big', x); } else { x = 0; }\n"
+      "for (var i = 0; i < 3; i = i + 1) { x += i; }\n"
+      "var o = { a: 1, b: 2 };\n"
+      "var arr = [1, 2, 3];\n";
+  char err[192] = "";
+  td_js_node *prog = td_web_js_parse(src, strlen(src), err, sizeof(err));
+  CHECK(prog != NULL);
+  if (prog == NULL) {
+    fprintf(stderr, "js parse: %s\n", err);
+    return;
+  }
+  CHECK_EQ_INT((int)prog->type, (int)TD_JS_PROGRAM);
+  CHECK_EQ_INT((int)prog->nkids, 6);
+
+  td_js_node *var = prog->kids[0];
+  CHECK_EQ_INT((int)var->nkids, 1); /* block with one declaration */
+  td_js_node *decl = var->kids[0];
+  CHECK_EQ_INT((int)decl->type, (int)TD_JS_VAR);
+  CHECK(strcmp(decl->name, "x") == 0);
+  td_js_node *init = decl->kids[0];
+  CHECK(strcmp(init->op, "+") == 0);
+  CHECK(strcmp(init->kids[1]->op, "*") == 0);
+
+  td_js_node *fn = prog->kids[1];
+  CHECK_EQ_INT((int)fn->type, (int)TD_JS_FUNC);
+  CHECK(strcmp(fn->name, "add") == 0);
+  CHECK_EQ_INT((int)fn->nkids, 3); /* a, b, body */
+
+  td_js_node *iff = prog->kids[2];
+  CHECK_EQ_INT((int)iff->type, (int)TD_JS_IF);
+  CHECK_EQ_INT((int)iff->nkids, 3);
+
+  td_js_node *loop = prog->kids[3];
+  CHECK_EQ_INT((int)loop->type, (int)TD_JS_FOR);
+  CHECK_EQ_INT((int)loop->nkids, 4);
+
+  td_js_node *obj = prog->kids[4]->kids[0]->kids[0];
+  CHECK_EQ_INT((int)obj->type, (int)TD_JS_OBJECT);
+  CHECK_EQ_INT((int)obj->nkids, 2);
+  CHECK(strcmp(obj->keys[0], "a") == 0);
+  CHECK(strcmp(obj->keys[1], "b") == 0);
+
+  td_js_node *arr = prog->kids[5]->kids[0]->kids[0];
+  CHECK_EQ_INT((int)arr->type, (int)TD_JS_ARRAY);
+  CHECK_EQ_INT((int)arr->nkids, 3);
+
+  td_web_js_free(prog);
+
+  /* Syntax errors are reported, not crashed on. */
+  const char *bad = "var = ;";
+  CHECK(td_web_js_parse(bad, strlen(bad), err, sizeof(err)) == NULL);
+  CHECK(err[0] != '\0');
+}
+
+static void test_js_run(void) {
+  char log[512];
+  char err[192];
+  const char *fact =
+      "function fact(n) { if (n <= 1) { return 1; } return n * fact(n - 1); }"
+      "var r = fact(5);"
+      "console.log('fact', r);";
+  CHECK_EQ_INT(td_web_js_run(fact, strlen(fact), log, sizeof(log), err,
+                             sizeof(err)),
+               0);
+  CHECK(strstr(log, "fact 120") != NULL);
+
+  const char *mixed =
+      "var s = 0;"
+      "for (var i = 0; i < 5; i = i + 1) { s += i; }"
+      "var o = { a: 2, b: 3 };"
+      "var arr = [1, 2, 3];"
+      "console.log(s + o.a + arr.length, 'x' + 1);";
+  CHECK_EQ_INT(td_web_js_run(mixed, strlen(mixed), log, sizeof(log), err,
+                             sizeof(err)),
+               0);
+  CHECK(strstr(log, "15 x1") != NULL);
+
+  const char *loops =
+      "var n = 0;"
+      "while (true) { n = n + 1; if (n >= 3) { break; } }"
+      "console.log(n);";
+  CHECK_EQ_INT(td_web_js_run(loops, strlen(loops), log, sizeof(log), err,
+                             sizeof(err)),
+               0);
+  CHECK(strstr(log, "3") != NULL);
+
+  CHECK_EQ_INT(td_web_js_run("var x = ;", 10, log, sizeof(log), err,
+                             sizeof(err)),
+               -1);
+  CHECK(err[0] != '\0');
+}
+
 int main(void) {
   const td_module_info *info = td_web_module_info();
   CHECK(info != NULL);
@@ -100,6 +332,10 @@ int main(void) {
   test_tokens();
   test_entities();
   test_dom();
+  test_css();
+  test_layout();
+  test_js_parse();
+  test_js_run();
 
   if (g_failures != 0) {
     fprintf(stderr, "test-web: %d failure(s)\n", g_failures);

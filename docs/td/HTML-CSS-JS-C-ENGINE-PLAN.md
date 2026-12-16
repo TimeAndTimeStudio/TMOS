@@ -42,19 +42,29 @@
 - [ ] `<link>`/`<script>` loader จาก asset dir (ไม่ต่อ network)
 - [ ] innerHTML/textContent setter (ต้องมี JS ก่อน)
 
-### P2 — CSS + layout + paint (5–8 วัน)
-- selector: tag/class/id/descendant, pseudo เฉพาะที่ใช้
-- property: display/position/flex ที่จำเป็น, color/background/border/font,
-  width/height/padding/margin, overflow
-- layout block+flex (subset), text ด้วย bitmap font เดิมของ TD
-- paint ลง BGRA buffer + integrate กับ wl_shm/Vulkan compositor ของ TD
+### P2 — CSS + layout + paint (5–8 วัน) — **core เสร็จ**
+- [x] parser: rules/comments/@media skip, comma lists, `!important`
+- [x] selector: tag/class/id/universal + descendant; pseudo/attribute ถือว่าไม่แมตช์
+- [x] cascade (specificity + important + source order) และ inline declarations
+- [x] computed style: display/color/background/font-size/margin/padding/border/
+      width/height/line-height (`px`, `em`, `rem`, `pt`)
+- [x] block layout + text runs + box model + background/border paint ผ่าน
+      `td_web_painter` (callback: fill_rect/draw_text)
+- [x] tests: `test_layout()` (recording painter), narrow viewport
+- [ ] flex จริง (ตอนนี้ treat เป็น block), `position`, `overflow`, `%` widths
+- [ ] ต่อ glyph จริงจาก libtd-text (ตอนนี้ผู้เรียกเป็นคนวาดข้อความ)
 
-### P3 — JS engine (7–12 วัน)
-- lexer/parser/interpreter: var/let/const, function, if/for/while, object/array,
-  string/number, `addEventListener`, `fetch` แบบ local loopback (127.0.0.1)
-- DOM API ที่แอปใช้: `document.querySelector`, `getElementById`, `innerHTML`,
-  `classList`, `style`, `textContent`
-- timer: `setTimeout/setInterval`, `requestAnimationFrame`
+### P3 — JS engine (7–12 วัน) — **core เสร็จ**
+- [x] lexer/parser: var/let/const, function, if/else, while, for, return,
+      break/continue, object/array literals, calls, member/index, `?:`
+- [x] interpreter: scopes, functions + recursion, arithmetic/compare/logical,
+      string concat, assignment (`=`, `+=`, …), `Math.*`, `console.log`
+- [x] tests: factorial, loop sums, objects/arrays/`length`, string concat,
+      syntax-error reporting
+- [ ] DOM API (`document.querySelector`, `textContent`, `classList`,
+      `addEventListener`) — P4 host bridge
+- [ ] `fetch` loopback + `setTimeout`/`setInterval`/`requestAnimationFrame`
+- [ ] arrow functions, template literals, `class`, destructuring
 
 ### P4 — Integration & gates (3–5 วัน)
 - ตัวรัน `tma-c` (C) แทน Chromium สำหรับแอป TM*: เปิด web dir + loopback API
