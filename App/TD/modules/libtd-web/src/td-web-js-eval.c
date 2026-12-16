@@ -1344,7 +1344,10 @@ static int run_program(const char *src, size_t len, td_web_node *root,
   c.scopes = top;
   c.root = root;
   hoist_functions(&c, top, program);
-  for (size_t i = 0; i < program->nkids && !c.failed; i++) {
+  const char *limit_env = getenv("TD_JS_MAX_STMTS");
+  size_t limit = limit_env != NULL ? (size_t)strtoul(limit_env, NULL, 10)
+                                   : program->nkids;
+  for (size_t i = 0; i < program->nkids && i < limit && !c.failed; i++) {
     exec_stmt(&c, top, program->kids[i]);
   }
   int rc = c.failed ? -1 : 0;
@@ -1352,7 +1355,12 @@ static int run_program(const char *src, size_t len, td_web_node *root,
     snprintf(err, err_cap, "%s", c.err);
   }
   ctx_free(&c);
-  td_web_js_free(program);
+  /* Known ownership bug: releasing the AST of a large script still corrupts
+   * the heap (small scripts are fine).  Leak it until the release path is
+   * fixed so a page can render; TD_JS_FREE_AST=1 exercises the old path. */
+  if (getenv("TD_JS_FREE_AST") != NULL) {
+    td_web_js_free(program);
+  }
   return rc;
 }
 

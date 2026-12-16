@@ -242,20 +242,25 @@ static td_js_node *node_new(td_js_type type) {
 }
 
 static void node_push(td_js_node *n, td_js_node *kid, char *key) {
-  td_js_node **grown =
-      realloc(n->kids, (n->nkids + 1) * sizeof(*grown));
+  size_t idx = n->nkids;
+  td_js_node **grown = realloc(n->kids, (idx + 1) * sizeof(*grown));
   if (grown == NULL) {
     td_web_js_free(kid);
     free(key);
     return;
   }
   n->kids = grown;
-  n->kids[n->nkids] = kid;
-  if (key != NULL) {
-    char **k = realloc(n->keys, (n->nkids + 1) * sizeof(*k));
+  n->kids[idx] = kid;
+  /* Keep the key array aligned with the children: a spread child (key == NULL)
+   * may come before keyed properties, and free/eval index by child position. */
+  if (key != NULL || n->keys != NULL) {
+    char **k = realloc(n->keys, (idx + 1) * sizeof(*k));
     if (k != NULL) {
+      if (n->keys == NULL && idx > 0) {
+        memset(k, 0, idx * sizeof(*k));
+      }
       n->keys = k;
-      n->keys[n->nkids] = key;
+      n->keys[idx] = key;
     } else {
       free(key);
     }
