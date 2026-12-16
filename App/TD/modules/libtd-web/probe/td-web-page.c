@@ -80,6 +80,19 @@ int main(int argc, char **argv) {
 
   if (getenv("TD_WEB_RUN") != NULL) {
     char log[2048] = "";
+    const char *only = getenv("TD_WEB_ONLY_SCRIPT");
+    if (only != NULL) {
+      size_t idx = (size_t)atoi(only);
+      char jerr[192] = "";
+      int rc = idx < doc->script_count
+                   ? td_web_js_run_dom(doc, doc->scripts[idx],
+                                       strlen(doc->scripts[idx]), log,
+                                       sizeof(log), jerr, sizeof(jerr))
+                   : -1;
+      printf("only[%zu]: rc=%d err=%s\n", idx, rc, jerr);
+      td_web_document_free(doc);
+      return 0;
+    }
     char jerr[192] = "";
     int rc = td_web_js_run_document(doc, log, sizeof(log), jerr, sizeof(jerr));
     printf("js: rc=%d err=%s scripts=%zu\n", rc, jerr, doc->script_count);

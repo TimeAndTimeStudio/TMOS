@@ -1576,6 +1576,26 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
     return v_num(to_num(arg));
   }
   if (callee->type == TD_JS_IDENT && callee->name != NULL &&
+      (strcmp(callee->name, "Blob") == 0 ||
+       strcmp(callee->name, "File") == 0 ||
+       strcmp(callee->name, "FileReader") == 0)) {
+    obj *o = obj_new(c, 0);
+    value v = v_undef();
+    v.type = V_OBJ;
+    v.o = o;
+    obj_set(c, v, "text", make_native(c, 5, NULL, NULL, NULL));
+    obj_set(c, v, "arrayBuffer", make_native(c, 5, NULL, NULL, NULL));
+    obj_set(c, v, "readAsText", make_native(c, 5, NULL, NULL, NULL));
+    obj_set(c, v, "addEventListener", make_native(c, 5, NULL, NULL, NULL));
+    return v;
+  }
+  if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
+      callee->nkids == 1 && callee->kids[0]->type == TD_JS_IDENT &&
+      callee->kids[0]->name != NULL &&
+      strcmp(callee->kids[0]->name, "URL") == 0) {
+    return v_str("blob:stub");
+  }
+  if (callee->type == TD_JS_IDENT && callee->name != NULL &&
       strcmp(callee->name, "URLSearchParams") == 0) {
     obj *o = obj_new(c, 0);
     value v = v_undef();
@@ -2835,7 +2855,12 @@ int td_web_js_run_document(const td_web_document *doc, char *log,
   }
   scope *top = scope_push(&c, NULL);
   c.scopes = top;
-  for (size_t i = 0; i < doc->script_count && !c.failed; i++) {
+  const char *max_env = getenv("TD_WEB_MAX_SCRIPTS");
+  size_t max_scripts = max_env != NULL
+                           ? (size_t)strtoul(max_env, NULL, 10)
+                           : doc->script_count;
+  for (size_t i = 0; i < doc->script_count && i < max_scripts && !c.failed;
+       i++) {
     (void)exec_source(&c, top, doc->scripts[i], strlen(doc->scripts[i]));
   }
   if (!c.failed) {
