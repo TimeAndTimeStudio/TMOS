@@ -204,7 +204,11 @@ run_step() {
 }
 
 run_step 'Build environment preflight' bash "$ROOT/build/check-host.sh"
-run_step 'Run pre-build checks' bash "$ROOT/build/preflight-tests.sh"
+if [[ ${TMOS_SKIP_PREFLIGHT:-0} == 1 ]]; then
+  echo 'build: pre-build checks skipped (TMOS_SKIP_PREFLIGHT=1)'
+else
+  run_step 'Run pre-build checks' bash "$ROOT/build/preflight-tests.sh"
+fi
 run_step 'Build DRM libva' bash "$ROOT/build/build-libva.sh"
 source "$ROOT/build/libva-sdk-env.sh"
 tmos_prepare_libva_sdk
