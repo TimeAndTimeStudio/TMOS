@@ -148,8 +148,8 @@ struct loader {
 
 static void collect(struct loader *l, const td_web_node *node) {
   for (const td_web_node *n = node; n != NULL; n = n->next_sibling) {
-    if (n->name != NULL && n->attr_count > 0) {
-      if (strcmp(n->name, "link") == 0 &&
+    if (n->name != NULL) {
+      if (strcmp(n->name, "link") == 0 && n->attr_count > 0 &&
           has_token(td_web_node_attr(n, "rel"), "stylesheet")) {
         const char *href = td_web_node_attr(n, "href");
         char path[2048];

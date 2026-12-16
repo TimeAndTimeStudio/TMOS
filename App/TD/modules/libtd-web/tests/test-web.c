@@ -1,3 +1,5 @@
+#include <stdlib.h>
+#include <unistd.h>
 /* test-web.c — tokenizer, entity and DOM tests for libtd-web (P0/P1). */
 #include <stdio.h>
 #include <string.h>
@@ -340,6 +342,62 @@ static void test_js_run(void) {
   CHECK(err[0] != '\0');
 }
 
+static void test_dom_fixture(void) {
+  char tmpl[] = "/tmp/td-web-page.XXXXXX";
+  char *dir = mkdtemp(tmpl);
+  CHECK(dir != NULL);
+  if (dir == NULL) {
+    return;
+  }
+  char html_path[512];
+  snprintf(html_path, sizeof(html_path), "%s/index.html", dir);
+  FILE *f = fopen(html_path, "w");
+  CHECK(f != NULL);
+  if (f != NULL) {
+    fputs("<html><head><style>.loud{color:#ff0000}</style></head><body>"
+          "<div id=\"out\">stale</div>"
+          "<script>document.getElementById('out').textContent = 'fresh ' + "
+          "(2 + 3);</script></body></html>",
+          f);
+    fclose(f);
+  }
+  char err[192] = "";
+  td_web_document *doc = td_web_load(html_path, err, sizeof(err));
+  CHECK(doc != NULL);
+  if (doc == NULL) {
+    remove(html_path);
+    rmdir(dir);
+    return;
+  }
+  char log[128] = "";
+  for (size_t i = 0; i < doc->script_count; i++) {
+    char jerr[128] = "";
+    CHECK_EQ_INT(td_web_js_run_dom(doc, doc->scripts[i],
+                                   strlen(doc->scripts[i]), log, sizeof(log),
+                                   jerr, sizeof(jerr)),
+                 0);
+  }
+  td_web_node *out = td_web_dom_by_id(doc->root, "out");
+  CHECK(out != NULL);
+  char text[64] = "";
+  td_web_dom_text(out, text, sizeof(text));
+  CHECK(strcmp(text, "fresh 5") == 0);
+
+  struct rec_paint rec;
+  memset(&rec, 0, sizeof(rec));
+  td_web_painter painter = {rec_fill, rec_text};
+  int height = 0;
+  CHECK_EQ_INT(td_web_paint(doc->root, doc->sheet, 400, &painter, &rec,
+                            &height),
+               0);
+  CHECK(strstr(rec.seen, "fresh 5") != NULL);
+  CHECK(height > 0);
+
+  td_web_document_free(doc);
+  remove(html_path);
+  rmdir(dir);
+}
+
 int main(void) {
   const td_module_info *info = td_web_module_info();
   CHECK(info != NULL);
@@ -359,6 +417,7 @@ int main(void) {
   test_layout();
   test_js_parse();
   test_js_run();
+  test_dom_fixture();
 
   if (g_failures != 0) {
     fprintf(stderr, "test-web: %d failure(s)\n", g_failures);

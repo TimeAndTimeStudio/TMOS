@@ -6,6 +6,10 @@
  */
 #include "td-web.h"
 #include <ctype.h>
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
 #include "td-web-js.h"
 
 #include <stdio.h>
@@ -340,6 +344,275 @@ static void scope_set(ctx *c, scope *s, const char *name, value v) {
 }
 
 
+
+/* ---- JSON -------------------------------------------------------------- */
+
+static void json_skip_ws(const char **pp, const char *end) {
+  const char *p = *pp;
+  while (p < end && isspace((unsigned char)*p) != 0) {
+    p++;
+  }
+  *pp = p;
+}
+
+static value json_parse_value(ctx *c, const char **pp, const char *end,
+                              int depth);
+
+static value json_parse_string(ctx *c, const char **pp, const char *end) {
+  const char *p = *pp;
+  if (p >= end || *p != '"') {
+    return v_str("");
+  }
+  p++;
+  size_t cap = 32;
+  char *buf = malloc(cap);
+  size_t used = 0;
+  if (buf == NULL) {
+    return v_str("");
+  }
+  while (p < end && *p != '"') {
+    char ch = *p++;
+    if (ch == '\\' && p < end) {
+      char e = *p++;
+      switch (e) {
+        case 'n': ch = '\n'; break;
+        case 't': ch = '\t'; break;
+        case 'r': ch = '\r'; break;
+        case 'b': ch = '\b'; break;
+        case 'f': ch = '\f'; break;
+        case 'u': {
+          unsigned long cp = 0;
+          for (int i = 0; i < 4 && p < end; i++, p++) {
+            char h = *p;
+            int d = h >= '0' && h <= '9' ? h - '0'
+                    : h >= 'a' && h <= 'f' ? h - 'a' + 10
+                    : h >= 'A' && h <= 'F' ? h - 'A' + 10 : 0;
+            cp = cp * 16 + (unsigned long)d;
+          }
+          if (cp < 0x80) {
+            ch = (char)cp;
+          } else if (cp < 0x800) {
+            ch = (char)(0xC0 | (cp >> 6));
+            if (used + 3 < cap) {
+              buf[used++] = ch;
+            }
+            ch = (char)(0x80 | (cp & 0x3F));
+          } else {
+            ch = (char)(0xE0 | (cp >> 12));
+            if (used + 4 < cap) {
+              buf[used++] = ch;
+              buf[used++] = (char)(0x80 | ((cp >> 6) & 0x3F));
+            }
+            ch = (char)(0x80 | (cp & 0x3F));
+          }
+          break;
+        }
+        default: ch = e; break;
+      }
+    }
+    if (used + 2 >= cap) {
+      cap *= 2;
+      char *grown = realloc(buf, cap);
+      if (grown == NULL) {
+        free(buf);
+        return v_str("");
+      }
+      buf = grown;
+    }
+    buf[used++] = ch;
+  }
+  if (p < end && *p == '"') {
+    p++;
+  }
+  buf[used] = '\0';
+  const char *out = arena_str(c, buf);
+  free(buf);
+  *pp = p;
+  return v_str(out);
+}
+
+static value json_parse_value(ctx *c, const char **pp, const char *end,
+                              int depth) {
+  if (depth > 64) {
+    return v_undef();
+  }
+  json_skip_ws(pp, end);
+  const char *p = *pp;
+  if (p >= end) {
+    return v_undef();
+  }
+  if (*p == '{') {
+    p++;
+    obj *o = obj_new(c, 0);
+    value v = v_undef();
+    v.type = V_OBJ;
+    v.o = o;
+    json_skip_ws(&p, end);
+    while (p < end && *p != '}') {
+      value key = json_parse_string(c, &p, end);
+      json_skip_ws(&p, end);
+      if (p < end && *p == ':') {
+        p++;
+      }
+      value item = json_parse_value(c, &p, end, depth + 1);
+      obj_set(c, v, key.str != NULL ? key.str : "", item);
+      json_skip_ws(&p, end);
+      if (p < end && *p == ',') {
+        p++;
+        json_skip_ws(&p, end);
+      }
+    }
+    if (p < end) {
+      p++;
+    }
+    *pp = p;
+    return v;
+  }
+  if (*p == '[') {
+    p++;
+    obj *o = obj_new(c, 1);
+    json_skip_ws(&p, end);
+    while (p < end && *p != ']') {
+      array_push(c, o, json_parse_value(c, &p, end, depth + 1));
+      json_skip_ws(&p, end);
+      if (p < end && *p == ',') {
+        p++;
+        json_skip_ws(&p, end);
+      }
+    }
+    if (p < end) {
+      p++;
+    }
+    value v = v_undef();
+    v.type = V_OBJ;
+    v.o = o;
+    *pp = p;
+    return v;
+  }
+  if (*p == '"') {
+    value str = json_parse_string(c, &p, end);
+    *pp = p;
+    return str;
+  }
+  if (strncmp(p, "true", 4) == 0) {
+    *pp = p + 4;
+    return v_bool(1);
+  }
+  if (strncmp(p, "false", 5) == 0) {
+    *pp = p + 5;
+    return v_bool(0);
+  }
+  if (strncmp(p, "null", 4) == 0) {
+    *pp = p + 4;
+    return v_undef();
+  }
+  char *num_end = NULL;
+  double n = strtod(p, &num_end);
+  if (num_end == p) {
+    *pp = p + 1;
+    return v_undef();
+  }
+  *pp = num_end;
+  return v_num(n);
+}
+
+/* ---- loopback HTTP ----------------------------------------------------- */
+
+static char *http_get_loopback(ctx *c, const char *url, int *status_out) {
+  *status_out = 0;
+  const char *prefix = "http://127.0.0.1:";
+  if (strncmp(url, prefix, strlen(prefix)) != 0) {
+    return NULL;
+  }
+  const char *p = url + strlen(prefix);
+  char *endp = NULL;
+  long port = strtol(p, &endp, 10);
+  if (endp == p || port <= 0 || port > 65535) {
+    return NULL;
+  }
+  const char *path = *endp == '\0' ? "/" : endp;
+
+  int fd = socket(AF_INET, SOCK_STREAM, 0);
+  if (fd < 0) {
+    return NULL;
+  }
+  struct sockaddr_in addr;
+  memset(&addr, 0, sizeof(addr));
+  addr.sin_family = AF_INET;
+  addr.sin_port = htons((uint16_t)port);
+  addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+  if (connect(fd, (struct sockaddr *)&addr, sizeof(addr)) != 0) {
+    close(fd);
+    return NULL;
+  }
+  char req[1024];
+  int n = snprintf(req, sizeof(req),
+                   "GET %s HTTP/1.0\r\nHost: 127.0.0.1\r\n"
+                   "Connection: close\r\n\r\n",
+                   path);
+  if (n <= 0 || (size_t)n >= sizeof(req) ||
+      send(fd, req, (size_t)n, 0) != n) {
+    close(fd);
+    return NULL;
+  }
+  size_t cap = 65536;
+  size_t used = 0;
+  char *buf = malloc(cap);
+  if (buf == NULL) {
+    close(fd);
+    return NULL;
+  }
+  for (;;) {
+    if (used + 8192 + 1 > cap) {
+      cap *= 2;
+      char *grown = realloc(buf, cap);
+      if (grown == NULL) {
+        free(buf);
+        close(fd);
+        return NULL;
+      }
+      buf = grown;
+    }
+    ssize_t r = recv(fd, buf + used, 8192, 0);
+    if (r <= 0) {
+      break;
+    }
+    used += (size_t)r;
+    if (used > (4u << 20)) {
+      break;
+    }
+  }
+  close(fd);
+  buf[used] = '\0';
+  char *head_end = strstr(buf, "\r\n\r\n");
+  if (head_end == NULL) {
+    free(buf);
+    return NULL;
+  }
+  int status = 0;
+  if (sscanf(buf, "HTTP/%*d.%*d %d", &status) == 1) {
+    *status_out = status;
+  }
+  size_t body_off = (size_t)(head_end - buf) + 4;
+  size_t body_len = used - body_off;
+  char *body = malloc(body_len + 1);
+  if (body == NULL) {
+    free(buf);
+    return NULL;
+  }
+  memcpy(body, buf + body_off, body_len);
+  body[body_len] = '\0';
+  free(buf);
+  (void)c;
+  return body;
+}
+
+static value make_fetch_response(ctx *c, int ok, int status, const char *body) {
+  value v = make_native_obj(c, ok, status, 1, 2);
+  obj_set(c, v, "__text", v_str(arena_str(c, body != NULL ? body : "")));
+  return v;
+}
+
 /* ---- DOM host bridge --------------------------------------------------- */
 
 static value v_node(td_web_node *node) {
@@ -636,8 +909,42 @@ static value call_function(ctx *c, value fn, value *args, size_t argc) {
       }
       return self;
     }
+    if (id == 1) {
+      value holder = v_undef();
+      holder.type = V_OBJ;
+      holder.o = fn.fn->self_obj;
+      prop *tp = obj_get(holder, "__text");
+      const char *text = tp != NULL ? to_str(c, tp->val) : "{}";
+      const char *p = text;
+      value out = json_parse_value(c, &p, text + strlen(text), 0);
+      if (out.type == V_OBJ && out.o != NULL) {
+        func *thenf = calloc(1, sizeof(*thenf));
+        func *catchf = calloc(1, sizeof(*catchf));
+        if (thenf != NULL) {
+          thenf->native = 6;
+          thenf->self_obj = out.o;
+          value fv = v_undef();
+          fv.type = V_FUNC;
+          fv.fn = thenf;
+          obj_set(c, out, "then", fv);
+        }
+        if (catchf != NULL) {
+          catchf->native = 6;
+          catchf->self_obj = out.o;
+          value cv = v_undef();
+          cv.type = V_FUNC;
+          cv.fn = catchf;
+          obj_set(c, out, "catch", cv);
+        }
+      }
+      return out;
+    }
     if (id == 2) {
-      return v_str("");
+      value holder = v_undef();
+      holder.type = V_OBJ;
+      holder.o = fn.fn->self_obj;
+      prop *tp = obj_get(holder, "__text");
+      return v_str(tp != NULL ? to_str(c, tp->val) : "");
     }
     return make_native_obj(c, 1, 200, 1, 2);
   }
@@ -1081,6 +1388,16 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
   if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
       callee->nkids == 1 && callee->kids[0]->type == TD_JS_IDENT &&
       callee->kids[0]->name != NULL &&
+      strcmp(callee->kids[0]->name, "JSON") == 0 &&
+      strcmp(callee->name, "parse") == 0) {
+    value arg = n->nkids > 1 ? eval_expr(c, s, n->kids[1]) : v_undef();
+    const char *text = to_str(c, arg);
+    const char *p = text;
+    return json_parse_value(c, &p, text + strlen(text), 0);
+  }
+  if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
+      callee->nkids == 1 && callee->kids[0]->type == TD_JS_IDENT &&
+      callee->kids[0]->name != NULL &&
       strcmp(callee->kids[0]->name, "Object") == 0) {
     value arg = n->nkids > 1 ? eval_expr(c, s, n->kids[1]) : v_undef();
     obj *list = obj_new(c, 1);
@@ -1109,7 +1426,20 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
   }
   if (callee->type == TD_JS_IDENT && callee->name != NULL &&
       strcmp(callee->name, "fetch") == 0) {
-    return make_native_obj(c, 1, 200, 1, 2);
+    value arg = n->nkids > 1 ? eval_expr(c, s, n->kids[1]) : v_undef();
+    const char *url = to_str(c, arg);
+    const char *base = getenv("TD_WEB_BASE");
+    char full[1024];
+    if (url[0] == '/' && base != NULL) {
+      snprintf(full, sizeof(full), "%s%s", base, url);
+      url = full;
+    }
+    int status = 0;
+    char *body = http_get_loopback(c, url, &status);
+    value out = make_fetch_response(c, status >= 200 && status < 300, status,
+                                    body);
+    free(body);
+    return out;
   }
   if (callee->type == TD_JS_IDENT && callee->name != NULL &&
       (strcmp(callee->name, "Set") == 0 ||
