@@ -109,7 +109,7 @@ typedef struct {
   char *log;
   size_t log_cap;
   size_t log_used;
-  char err[192];
+  char err[320];
   int failed;
   int depth;
   int break_flag;
@@ -117,6 +117,7 @@ typedef struct {
   int return_flag;
   value ret;
   td_web_node *root;
+  char last_receiver[128];
 } ctx;
 
 static value make_native_obj(ctx *c, int ok, int status, int json_native,
@@ -125,6 +126,7 @@ static void class_add(td_web_node *node, const char *cls);
 static void class_remove(td_web_node *node, const char *cls);
 static int class_contains(const char *list, const char *cls);
 static void set_node_text(ctx *c, td_web_node *node, const char *text);
+static void set_node_html(ctx *c, td_web_node *node, const char *html);
 
 static value v_undef(void) {
   value v;
@@ -747,6 +749,45 @@ static void set_node_text(ctx *c, td_web_node *node, const char *text) {
   node->last_child = t;
 }
 
+static void set_node_html(ctx *c, td_web_node *node, const char *html) {
+  (void)c;
+  if (node == NULL) {
+    return;
+  }
+  td_web_node *child = node->first_child;
+  while (child != NULL) {
+    td_web_node *next = child->next_sibling;
+    child->next_sibling = NULL;
+    td_web_dom_free(child);
+    child = next;
+  }
+  node->first_child = NULL;
+  node->last_child = NULL;
+  if (html == NULL || html[0] == '\0') {
+    return;
+  }
+  td_web_node *parsed = td_web_dom_parse(html, strlen(html));
+  if (parsed == NULL) {
+    return;
+  }
+  td_web_node *kid = parsed->first_child;
+  parsed->first_child = NULL;
+  parsed->last_child = NULL;
+  td_web_dom_free(parsed);
+  for (; kid != NULL;) {
+    td_web_node *next = kid->next_sibling;
+    kid->next_sibling = NULL;
+    kid->parent = node;
+    if (node->last_child != NULL) {
+      node->last_child->next_sibling = kid;
+    } else {
+      node->first_child = kid;
+    }
+    node->last_child = kid;
+    kid = next;
+  }
+}
+
 static int class_contains(const char *list, const char *cls) {
   if (list == NULL) {
     return 0;
@@ -848,6 +889,26 @@ static value call_function(ctx *c, value fn, value *args, size_t argc) {
       return v_bool(self != NULL && class_contains(self->class_name, cls));
     }
     if (id == 5) {
+      return v_undef();
+    }
+    if ((id == 66 || id == 67) && fn.fn->self_obj != NULL) {
+      value holder = v_undef();
+      holder.type = V_OBJ;
+      holder.o = fn.fn->self_obj;
+      prop *ip = obj_get(holder, "__items");
+      obj *items = ip != NULL && ip->val.type == V_OBJ ? ip->val.o : NULL;
+      if (id == 66 && items != NULL) {
+        items->len = 0;
+      }
+      if (id == 67 && items != NULL && argc > 0 && args[0].type == V_FUNC) {
+        for (size_t i = 0; i < items->len; i++) {
+          value pair = items->items[i];
+          if (pair.type == V_OBJ && pair.o != NULL && pair.o->len > 1) {
+            value cb[2] = {pair.o->items[1], pair.o->items[0]};
+            call_function(c, args[0], cb, 2);
+          }
+        }
+      }
       return v_undef();
     }
     if (id >= 60 && id <= 65 && fn.fn->self_obj != NULL) {
@@ -1097,6 +1158,34 @@ static value str_method(ctx *c, const char *name, const char *s, value *args,
     free(buf);
     return v_str(out);
   }
+  if (strcmp(name, "localeCompare") == 0) {
+    return v_num((double)strcmp(s, a0));
+  }
+  if (strcmp(name, "padStart") == 0) {
+    long width = argc > 0 ? (long)to_num(args[0]) : 0;
+    const char *fill = argc > 1 ? to_str(c, args[1]) : " ";
+    size_t slen = strlen(s);
+    size_t flen = strlen(fill);
+    if (width <= (long)slen || flen == 0) {
+      return v_str(s);
+    }
+    size_t total = (size_t)width;
+    char *buf = malloc(total + 1);
+    if (buf == NULL) {
+      return v_str(s);
+    }
+    size_t pad = total - slen;
+    size_t o = 0;
+    while (o < pad) {
+      buf[o] = fill[o % flen];
+      o++;
+    }
+    memcpy(buf + o, s, slen);
+    buf[total] = '\0';
+    const char *out = arena_str(c, buf);
+    free(buf);
+    return v_str(out);
+  }
   if (strcmp(name, "startsWith") == 0) {
     size_t n = strlen(a0);
     return v_bool(strncmp(s, a0, n) == 0);
@@ -1313,6 +1402,43 @@ static value array_method(ctx *c, const char *name, obj *arr, value *args,
     v.o = out;
     return v;
   }
+  if (strcmp(name, "reverse") == 0) {
+    for (size_t i = 0; i < arr->len / 2; i++) {
+      value tmp = arr->items[i];
+      arr->items[i] = arr->items[arr->len - 1 - i];
+      arr->items[arr->len - 1 - i] = tmp;
+    }
+    value v = v_undef();
+    v.type = V_OBJ;
+    v.o = arr;
+    return v;
+  }
+  if (strcmp(name, "sort") == 0) {
+    value cmp = argc > 0 ? args[0] : v_undef();
+    for (size_t i = 1; i < arr->len; i++) {
+      value key = arr->items[i];
+      size_t j = i;
+      while (j > 0) {
+        int less = 0;
+        if (cmp.type == V_FUNC) {
+          value pair[2] = {key, arr->items[j - 1]};
+          less = to_num(call_function(c, cmp, pair, 2)) < 0;
+        } else {
+          less = strcmp(to_str(c, key), to_str(c, arr->items[j - 1])) < 0;
+        }
+        if (!less) {
+          break;
+        }
+        arr->items[j] = arr->items[j - 1];
+        j--;
+      }
+      arr->items[j] = key;
+    }
+    value v = v_undef();
+    v.type = V_OBJ;
+    v.o = arr;
+    return v;
+  }
   if (strcmp(name, "slice") == 0) {
     long len = (long)arr->len;
     long start = argc > 0 ? (long)to_num(args[0]) : 0;
@@ -1472,6 +1598,8 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
     obj_set(c, v, "keys", make_native(c, 63, NULL, o, NULL));
     obj_set(c, v, "has", make_native(c, 64, NULL, o, NULL));
     obj_set(c, v, "delete", make_native(c, 65, NULL, o, NULL));
+    obj_set(c, v, "clear", make_native(c, 66, NULL, o, NULL));
+    obj_set(c, v, "forEach", make_native(c, 67, NULL, o, NULL));
     if (n->nkids > 1) {
       value msg = eval_expr(c, s, n->kids[1]);
       obj_set(c, v, "message", msg);
@@ -1496,6 +1624,14 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
     if (strcmp(callee->name, "getElementById") == 0 && n->nkids > 1) {
       value idv = eval_expr(c, s, n->kids[1]);
       return v_node(td_web_dom_by_id(c->root, to_str(c, idv)));
+    }
+    if (strcmp(callee->name, "createElement") == 0 && n->nkids > 1) {
+      value name = eval_expr(c, s, n->kids[1]);
+      td_web_node *fresh = calloc(1, sizeof(*fresh));
+      if (fresh != NULL) {
+        fresh->name = strdup(to_str(c, name));
+      }
+      return v_node(fresh);
     }
     if (strcmp(callee->name, "querySelector") == 0 && n->nkids > 1) {
       value sel = eval_expr(c, s, n->kids[1]);
@@ -1523,6 +1659,33 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
   if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
       callee->nkids == 1) {
     value base = eval_expr(c, s, callee->kids[0]);
+    char src_name[64] = "";
+    if (callee->kids[0]->type == TD_JS_IDENT &&
+        callee->kids[0]->name != NULL) {
+      snprintf(src_name, sizeof(src_name), "%s.", callee->kids[0]->name);
+    } else if (callee->kids[0]->type == TD_JS_MEMBER &&
+               callee->kids[0]->name != NULL) {
+      snprintf(src_name, sizeof(src_name), ".%s.", callee->kids[0]->name);
+    }
+    if (base.type == V_OBJ && base.o != NULL) {
+      snprintf(c->last_receiver, sizeof(c->last_receiver),
+               "%sobject:array=%d,len=%zu", src_name, base.o->is_array,
+               base.o->len);
+    } else if (base.type == V_UNDEF) {
+      snprintf(c->last_receiver, sizeof(c->last_receiver), "undefined");
+    } else if (base.type == V_NULL) {
+      snprintf(c->last_receiver, sizeof(c->last_receiver), "null");
+    } else if (base.type == V_STR) {
+      snprintf(c->last_receiver, sizeof(c->last_receiver), "%sstring[%.40s]",
+               src_name, base.str != NULL ? base.str : "");
+    } else if (base.type == V_NUM) {
+      snprintf(c->last_receiver, sizeof(c->last_receiver), "number");
+    } else if (base.type == V_NODE) {
+      snprintf(c->last_receiver, sizeof(c->last_receiver), "node");
+    } else {
+      snprintf(c->last_receiver, sizeof(c->last_receiver), "type=%d",
+               (int)base.type);
+    }
     value margs[8];
     size_t margc_pre = 0;
     for (size_t i = 1; i < n->nkids && margc_pre < 8; i++) {
@@ -1549,6 +1712,41 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
         out.type = V_OBJ;
         out.o = list;
         return out;
+      }
+      if (strcmp(callee->name, "replaceChildren") == 0 ||
+          strcmp(callee->name, "replaceWith") == 0) {
+        set_node_html(c, nd, "");
+        for (size_t i = 0; i < margc_pre; i++) {
+          if (margs[i].type == V_NODE && margs[i].node != NULL) {
+            td_web_node *kid = margs[i].node;
+            kid->parent = nd;
+            kid->next_sibling = NULL;
+            if (nd->last_child != NULL) {
+              nd->last_child->next_sibling = kid;
+            } else {
+              nd->first_child = kid;
+            }
+            nd->last_child = kid;
+          }
+        }
+        return v_undef();
+      }
+      if (strcmp(callee->name, "appendChild") == 0 ||
+          strcmp(callee->name, "append") == 0) {
+        for (size_t i = 0; i < margc_pre; i++) {
+          if (margs[i].type == V_NODE && margs[i].node != NULL) {
+            td_web_node *kid = margs[i].node;
+            kid->parent = nd;
+            kid->next_sibling = NULL;
+            if (nd->last_child != NULL) {
+              nd->last_child->next_sibling = kid;
+            } else {
+              nd->first_child = kid;
+            }
+            nd->last_child = kid;
+          }
+        }
+        return v_undef();
       }
       if (strcmp(callee->name, "getAttribute") == 0) {
         const char *key = margc_pre > 0 ? to_str(c, margs[0]) : "";
@@ -1636,12 +1834,13 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
   }
   value fn = eval_expr(c, s, callee);
   if (fn.type != V_FUNC) {
-    char what[96];
+    char what[256];
     if (callee->type == TD_JS_IDENT && callee->name != NULL) {
       snprintf(what, sizeof(what), "call of undefined: %s", callee->name);
     } else if (callee->type == TD_JS_MEMBER && callee->name != NULL) {
-      snprintf(what, sizeof(what), "call of undefined method: %s",
-               callee->name);
+      snprintf(what, sizeof(what), "call of undefined method: %s (receiver=%s)",
+               callee->name, c->last_receiver[0] != '\0' ? c->last_receiver
+                                                          : "?");
     } else {
       snprintf(what, sizeof(what), "call of a non-function");
     }
@@ -1778,6 +1977,10 @@ static void assign_target(ctx *c, scope *s, td_js_node *t, value v) {
       if (strcmp(t->name, "className") == 0) {
         free(bn->class_name);
         bn->class_name = strdup(to_str(c, v));
+        return;
+      }
+      if (strcmp(t->name, "innerHTML") == 0) {
+        set_node_html(c, bn, to_str(c, v));
         return;
       }
     }
@@ -1989,6 +2192,15 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
         }
         if (strcmp(n->name, "id") == 0) {
           return v_str(node != NULL && node->id != NULL ? node->id : "");
+        }
+        if (strcmp(n->name, "value") == 0 || strcmp(n->name, "placeholder") == 0 ||
+            strcmp(n->name, "title") == 0) {
+          const char *val = node != NULL ? td_web_node_attr(node, n->name) : NULL;
+          return v_str(val != NULL ? val : "");
+        }
+        if (strcmp(n->name, "checked") == 0 ||
+            strcmp(n->name, "disabled") == 0) {
+          return v_bool(node != NULL && td_web_node_attr(node, n->name) != NULL);
         }
         if (strcmp(n->name, "className") == 0) {
           return v_str(node != NULL && node->class_name != NULL

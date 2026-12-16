@@ -1112,9 +1112,38 @@ static void append_app(jbuf *j, const td_tmc_app *app, const char *managed) {
   jb_str(j, app->comment);
   jb_printf(j, ",\"icon\":");
   jb_str(j, app->icon);
-  jb_printf(j, ",\"categories\":");
-  jb_str(j, app->categories);
-  jb_printf(j, ",\"terminal\":%d,\"managedAppId\":", app->terminal);
+  jb_printf(j, ",\"categories\":[");
+  {
+    const char *p = app->categories;
+    int first = 1;
+    while (*p != '\0') {
+      while (*p == ';') {
+        p++;
+      }
+      const char *start = p;
+      while (*p != '\0' && *p != ';') {
+        p++;
+      }
+      if (p == start) {
+        break;
+      }
+      char item[128];
+      size_t n = (size_t)(p - start);
+      if (n >= sizeof(item)) {
+        n = sizeof(item) - 1;
+      }
+      memcpy(item, start, n);
+      item[n] = '\0';
+      if (!first) {
+        jb_printf(j, ",");
+      }
+      jb_str(j, item);
+      first = 0;
+    }
+  }
+  jb_printf(j, "],\"workingDirectory\":\"\",\"iconUrl\":null,"
+               "\"terminal\":%d,\"managedAppId\":",
+            app->terminal);
   if (managed != NULL) {
     jb_str(j, managed);
   } else {
