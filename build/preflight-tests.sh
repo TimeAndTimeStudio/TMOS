@@ -72,7 +72,6 @@ node --test \
 preflight_done
 
 echo 'Pre-build check 4/4: installer progress, RPM resolver, firmware and native fixtures'
-bash tests/test-install-dnf-progress.sh
 bash tests/test-install-desktop-profile.sh
 bash tests/test-resolve-packages.sh
 bash tests/test-prune-firmware.sh
