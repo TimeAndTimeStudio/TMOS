@@ -1,0 +1,25 @@
+# r33 QEMU chain — 2026-12-16
+
+TM=apps from output/apps; native engine renders the TMC page
+
+## build
+build: td-trayd -> modules/td-trayd/build/td-trayd
+build-all: built 30 modules
+
+## full
+qemu-m8-desktop: 79 desktop checks passed on the booted system
+
+## engine
+[desk] PASS tmc-ui-page
+[desk] PASS engine-tmc-cards
+[desk] engine: articles=9 layout: width=1000 height=1253 fills=104 lines=54
+[desk] PASS tmc-ui-window
+
+## acceptance
+bash tools/m9-acceptance.sh --log /tmp/opencode/r16-m1.log \
+  --desktop-log /tmp/opencode/qemu-r33/serial.log
+acceptance: qemu log=/tmp/opencode/r16-m1.log gates=12/12
+acceptance: installed-desktop (systemd image) = pass
+acceptance: fixture = module tests via `make verify` (separate)
+acceptance: hardware = NOT RUN (AMD RX 6600 / Intel N100, DRM content, soak)
+acceptance: qemu = 1
