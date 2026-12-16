@@ -93,12 +93,6 @@ int main(int argc, char **argv) {
     }
   }
 
-  if (getenv("TD_WEB_NO_PAINT") != NULL) {
-    printf("done (no paint)\n");
-    td_web_document_free(doc);
-    return 0;
-  }
-
   if (getenv("TD_WEB_DUMP") != NULL) {
     const td_web_node *g = td_web_dom_by_id(doc->root, "grid");
     printf("grid=%p\n", (const void *)g);
@@ -113,6 +107,12 @@ int main(int argc, char **argv) {
                txt);
       }
     }
+  }
+
+  if (getenv("TD_WEB_NO_PAINT") != NULL) {
+    printf("done (no paint)\n");
+    td_web_document_free(doc);
+    return 0;
   }
 
   struct rec rec;

@@ -1793,8 +1793,26 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
           strcmp(callee->name, "replaceWith") == 0) {
         set_node_html(c, nd, "");
         for (size_t i = 0; i < margc_pre; i++) {
-          if (margs[i].type == V_NODE && margs[i].node != NULL) {
-            td_web_node *kid = margs[i].node;
+          value item = margs[i];
+          if (item.type == V_OBJ && item.o != NULL && item.o->is_array) {
+            for (size_t k = 0; k < item.o->len; k++) {
+              value inner = item.o->items[k];
+              if (inner.type == V_NODE && inner.node != NULL) {
+                td_web_node *kid = inner.node;
+                kid->parent = nd;
+                kid->next_sibling = NULL;
+                if (nd->last_child != NULL) {
+                  nd->last_child->next_sibling = kid;
+                } else {
+                  nd->first_child = kid;
+                }
+                nd->last_child = kid;
+              }
+            }
+            continue;
+          }
+          if (item.type == V_NODE && item.node != NULL) {
+            td_web_node *kid = item.node;
             kid->parent = nd;
             kid->next_sibling = NULL;
             if (nd->last_child != NULL) {
