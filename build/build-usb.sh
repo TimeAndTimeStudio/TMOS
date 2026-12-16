@@ -126,7 +126,7 @@ bash "$ROOT/build/prepare-signed-uefi.sh"
    -s "$PLYMOUTH_SERVER_THEME/tmos-server.plymouth" && -s "$PLYMOUTH_SERVER_THEME/tmos-server.script" && -s "$PLYMOUTH_SERVER_THEME/watermark.png" && \
    -s "$PLYMOUTH_BGRT_THEME/tmos-bgrt.plymouth" && -s "$PLYMOUTH_BGRT_THEME/watermark.png" && \
    -s "$PLYMOUTH_SERVER_BGRT_THEME/tmos-server-bgrt.plymouth" && -s "$PLYMOUTH_SERVER_BGRT_THEME/watermark.png" && \
-   -s "$FEDORA_SIGNING_KEY" && -s "$FEDORA_GNOME_COMPS" ]] || {
+   -s "$FEDORA_SIGNING_KEY" ]] || {
     printf 'build-usb: Fedora Everything repo config, install manifest, Plymouth theme, or Fedora %s signing key is missing.\n' "${TMOS_FEDORA_RELEASE:-44}" >&2
     exit 1
 }
