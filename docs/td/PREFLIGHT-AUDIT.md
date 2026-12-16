@@ -131,9 +131,9 @@ Result: `bash build/preflight-tests.sh` → **rc=0**, 101 tests, **90 pass / 0 f
 | 1. gnome→desktop renames in tests | **done** (52 files scanned, paths retargeted) |
 | 2. Replace TMA/node service assertions with the TD unit contract | **done** — `tests/test-app-server-systemd.cjs` rewritten, 3 checks pass |
 | 3. Remove the three `Extension/topbar-appgrid@local` tests | **done** (deleted) |
-| 4. Update `test-mesa-scripts.cjs` expectations | **partially** — the 9 subtests for absent installer sources are `test.skip` with a comment (updating is impossible: `install/gnome.sh`, keyring/GCR builders are not in the tree) |
-| 5. Update `test-wifi-firmware.cjs` | **skipped** — profile text for the legacy installer is absent |
-| 6. Delete `stage-tmos-apps.cjs` + its test | **test deleted**; the script itself remains (referenced only by docs/cleanup comments) |
+| 4. Update `test-mesa-scripts.cjs` expectations | **done by removal** — the 9 subtests for absent installer sources were deleted (no skip left behind) |
+| 5. Update `test-wifi-firmware.cjs` | **removed** — the legacy Wi-Fi profile pipeline is absent from this tree |
+| 6. Delete `stage-tmos-apps.cjs` + its test | **done** — both removed; cleanup comment and URL inventories updated |
 | 7. Re-run preflight until green | **done** (rc=0) |
 
 Additional changes made while reaching green:

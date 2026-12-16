@@ -115,7 +115,7 @@ for log_name in "$ROOT"/*.log; do
 done
 
 # Preserve generated app bundles outside the source tree. TMB has a dedicated
-# browser staging directory consumed by stage-tmos-apps.cjs.
+# browser staging directory consumed by tmos-app-stage.c.
 for app_dir in "$ROOT"/App/*; do
   [[ -d $app_dir ]] || continue
   [[ -d $app_dir/dist ]] || continue

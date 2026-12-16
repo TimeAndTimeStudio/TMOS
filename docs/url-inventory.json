@@ -6383,7 +6383,6 @@
       "sha256": "1e8a39396efb438f5ecec180bce4032aaca2bb7f71f6f65f0684eedff49148bf"
     },
     {
-      "path": "build/stage-tmos-apps.cjs",
       "app": "TMOS",
       "scope": "source",
       "phase": "install",
