@@ -1254,6 +1254,28 @@ static value str_method(ctx *c, const char *name, const char *s, value *args,
   if (strcmp(name, "localeCompare") == 0) {
     return v_num((double)strcmp(s, a0));
   }
+  if (strcmp(name, "repeat") == 0) {
+    long count = argc > 0 ? (long)to_num(args[0]) : 0;
+    if (count < 0) {
+      count = 0;
+    }
+    size_t slen = strlen(s);
+    if (slen == 0 || count == 0) {
+      return v_str("");
+    }
+    size_t total = slen * (size_t)count;
+    char *buf = malloc(total + 1);
+    if (buf == NULL) {
+      return v_str("");
+    }
+    for (long i = 0; i < count; i++) {
+      memcpy(buf + (size_t)i * slen, s, slen);
+    }
+    buf[total] = '\0';
+    const char *out = arena_str(c, buf);
+    free(buf);
+    return v_str(out);
+  }
   if (strcmp(name, "padStart") == 0) {
     long width = argc > 0 ? (long)to_num(args[0]) : 0;
     const char *fill = argc > 1 ? to_str(c, args[1]) : " ";
@@ -1613,6 +1635,47 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
       callee->kids[0]->name != NULL &&
       strcmp(callee->kids[0]->name, "URL") == 0) {
     return v_str("blob:stub");
+  }
+  if (callee->type == TD_JS_IDENT && callee->name != NULL &&
+      strcmp(callee->name, "Array") == 0) {
+    obj *list = obj_new(c, 1);
+    value v = v_undef();
+    v.type = V_OBJ;
+    v.o = list;
+    if (n->nkids > 1) {
+      value a = eval_expr(c, s, n->kids[1]);
+      if (a.type == V_OBJ && a.o != NULL && a.o->is_array) {
+        for (size_t i = 0; i < a.o->len; i++) {
+          array_push(c, list, a.o->items[i]);
+        }
+      }
+    }
+    return v;
+  }
+  if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
+      callee->nkids == 1 && callee->kids[0]->type == TD_JS_IDENT &&
+      callee->kids[0]->name != NULL &&
+      strcmp(callee->kids[0]->name, "Array") == 0) {
+    value a = n->nkids > 1 ? eval_expr(c, s, n->kids[1]) : v_undef();
+    if (strcmp(callee->name, "isArray") == 0) {
+      return v_bool(a.type == V_OBJ && a.o != NULL && a.o->is_array);
+    }
+    obj *list = obj_new(c, 1);
+    if (a.type == V_OBJ && a.o != NULL) {
+      if (a.o->is_array) {
+        for (size_t i = 0; i < a.o->len; i++) {
+          array_push(c, list, a.o->items[i]);
+        }
+      } else {
+        for (prop *p = a.o->props; p != NULL; p = p->next) {
+          array_push(c, list, p->val);
+        }
+      }
+    }
+    value out = v_undef();
+    out.type = V_OBJ;
+    out.o = list;
+    return out;
   }
   if (callee->type == TD_JS_IDENT && callee->name != NULL &&
       (strcmp(callee->name, "btoa") == 0 || strcmp(callee->name, "atob") == 0 ||
@@ -2018,6 +2081,19 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
         }
         return v_undef();
       }
+      if (strcmp(callee->name, "getBoundingClientRect") == 0) {
+        obj *rect = obj_new(c, 0);
+        value rv = v_undef();
+        rv.type = V_OBJ;
+        rv.o = rect;
+        obj_set(c, rv, "width", v_num(0));
+        obj_set(c, rv, "height", v_num(0));
+        obj_set(c, rv, "top", v_num(0));
+        obj_set(c, rv, "left", v_num(0));
+        obj_set(c, rv, "right", v_num(0));
+        obj_set(c, rv, "bottom", v_num(0));
+        return rv;
+      }
       if (strcmp(callee->name, "getAttribute") == 0) {
         const char *key = margc_pre > 0 ? to_str(c, margs[0]) : "";
         const char *val = td_web_node_attr(nd, key);
@@ -2063,8 +2139,29 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
           strcmp(callee->name, "removeEventListener") == 0 ||
           strcmp(callee->name, "setAttribute") == 0 ||
           strcmp(callee->name, "scrollIntoView") == 0 ||
-          strcmp(callee->name, "dispatchEvent") == 0) {
+          strcmp(callee->name, "dispatchEvent") == 0 ||
+          strcmp(callee->name, "setProperty") == 0 ||
+          strcmp(callee->name, "removeProperty") == 0 ||
+          strcmp(callee->name, "replaceChildren") == 0 ||
+          strcmp(callee->name, "insertBefore") == 0 ||
+          strcmp(callee->name, "scrollTo") == 0 ||
+          strcmp(callee->name, "scrollBy") == 0 ||
+          strcmp(callee->name, "select") == 0 ||
+          strcmp(callee->name, "click") == 0) {
         return v_undef();
+      }
+      if (strcmp(callee->name, "getBoundingClientRect") == 0) {
+        obj *rect = obj_new(c, 0);
+        value rv = v_undef();
+        rv.type = V_OBJ;
+        rv.o = rect;
+        obj_set(c, rv, "width", v_num(0));
+        obj_set(c, rv, "height", v_num(0));
+        obj_set(c, rv, "top", v_num(0));
+        obj_set(c, rv, "left", v_num(0));
+        obj_set(c, rv, "right", v_num(0));
+        obj_set(c, rv, "bottom", v_num(0));
+        return rv;
       }
       if (strcmp(callee->name, "getAttribute") == 0) {
         return v_str("");
@@ -2554,6 +2651,9 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
       if (strcmp(n->op, "!") == 0) {
         return v_bool(!truthy(a));
       }
+      if (strcmp(n->op, "~") == 0) {
+        return v_num((double)(~(long)to_num(a)));
+      }
       if (strcmp(n->op, "-") == 0) {
         return v_num(-to_num(a));
       }
@@ -2623,6 +2723,14 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
         }
         if (strcmp(n->name, "id") == 0) {
           return v_str(node != NULL && node->id != NULL ? node->id : "");
+        }
+        if (strcmp(n->name, "offsetWidth") == 0 ||
+            strcmp(n->name, "offsetHeight") == 0 ||
+            strcmp(n->name, "clientWidth") == 0 ||
+            strcmp(n->name, "clientHeight") == 0 ||
+            strcmp(n->name, "scrollTop") == 0 ||
+            strcmp(n->name, "scrollLeft") == 0) {
+          return v_num(0);
         }
         if (strcmp(n->name, "value") == 0 || strcmp(n->name, "placeholder") == 0 ||
             strcmp(n->name, "title") == 0) {

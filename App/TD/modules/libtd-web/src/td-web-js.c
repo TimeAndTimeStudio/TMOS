@@ -1007,7 +1007,8 @@ static td_js_node *parse_unary(parser *p) {
     node_push(n, parse_unary(p), NULL);
     return n;
   }
-  if (peek_is(p, "!") || peek_is(p, "-") || peek_is(p, "+")) {
+  if (peek_is(p, "!") || peek_is(p, "-") || peek_is(p, "+") ||
+      peek_is(p, "~")) {
     char op[2] = {p->cur.start[0], 0};
     advance(p);
     td_js_node *n = node_new(TD_JS_UNARY);
