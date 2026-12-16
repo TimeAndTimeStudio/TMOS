@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "ownerOnly": true,
+  "comment": "Pinned GPU/media stack for host-side builds. Update only by the owner (tools/media-version-check.sh --update with TMOS_MEDIA_LOCK_UPDATE=1). Builds must reuse these versions and never auto-bump.",
+  "fedora": 45,
+  "mesa": {
+    "tag": "mesa-26.3.2",
+    "repo": "https://gitlab.freedesktop.org/mesa/mesa.git"
+  },
+  "libva": {
+    "version": "2.24.1",
+    "repo": "https://github.com/intel/libva.git"
+  },
+  "intelMediaDriver": {
+    "tag": "intel-media-26.3.5",
+    "repo": "https://github.com/intel/media-driver.git"
+  },
+  "gmmlib": {
+    "tag": "intel-gmmlib-22.10.2",
+    "repo": "https://github.com/intel/gmmlib.git"
+  },
+  "ffmpeg": {
+    "tag": "n9.1",
+    "repo": "https://github.com/FFmpeg/FFmpeg.git"
+  }
+}
