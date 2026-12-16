@@ -90,3 +90,39 @@ ffmpeg             n9.1                 n9.1                 pinned
 3. Move Intel media + Intel Mesa; same verification.
 4. Move FFmpeg; verify `ffmpeg -hwaccels`/VAAPI in the built image.
 5. Delete the guest toolchain install phases; document in `BUILD-STEP-RISKS.md`.
+## Implementation status (2026-12-16)
+
+Landed:
+
+```
+config/media-versions.lock.json      owner lock
+tools/media-version-check.sh         report/--strict/--update
+build/media-lock.sh                  lock -> env vars (lock sha256)
+build/media-cache.sh                 per-component manifest + sha256 verify
+build/host-media-build.sh status     lock + cache overview (runner pending)
+```
+
+Evidence (host):
+
+```
+$ build/host-media-build.sh status
+lock: config/media-versions.lock.json (fedora 45, sha256 a529b5e3e811…)
+mesa mesa-26.3.2 · intel-media intel-media-26.3.5 · gmmlib intel-gmmlib-22.10.2 · libva 2.24.1 · ffmpeg n9.1
+amd-mesa     missing/stale
+intel-media  missing/stale
+intel-mesa   missing/stale
+ffmpeg       missing/stale
+
+$ media_cache_record + media_cache_ok cycle
+verify=ok
+tamper=detected
+```
+
+Still to wire (after the running image build finishes so the build scripts are
+not edited mid-run):
+
+1. `host-media-build.sh build` invoking the existing builders with the lock env
+   and `media_cache_record` on success.
+2. `build.sh`/guest steps 14–17 check `media_cache_ok` first; guest only
+   installs the resulting RPMs.
+3. Drop the guest media toolchain install phase.
