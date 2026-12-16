@@ -25,6 +25,19 @@ Every bundle also ships `managed_app_lifecycle.sh` + `app-process.cjs`
 Health checking in the launchers is Node too:
 `node -e 'fetch(...)'` and `node server/server.js` (see `run-tmg.sh:43,53`).
 
+### 1.1a Why Node came back into the bundles
+
+`build.sh` step 1/21 runs `App/<APP>/update.sh`. For TMG that script does:
+
+```
+rm -rf "$OUT/server" …; cp -a "$ROOT/server" "$OUT/server"   # Node server
+node "$ROOT/../TMA/scripts/prepare_app_bundle.cjs" "$OUT" tmg "$VER"
+```
+
+So every build (and every manual update run) re-copies the Node server and
+re-packs the bundle, undoing `td-app-strip-node.sh`. The strip pass is not part
+of the update path — that is why `tmg-1.0.0/server/*.js` is still present.
+
 ### 1.2 App sources (`App/<APP>/`)
 
 | App | .js/.cjs outside web/public |
@@ -85,6 +98,9 @@ calls (partly legacy installer paths).
    starting the UI through `app-run` (no `node`, no `node -e fetch`).
 3. Delete `src/`, `server/`, `vendor/`, `*.cjs`, `app-process.cjs` from bundles;
    keep `web/`/`public/`, desktop files, C binary.
+   **Also** change every `App/<APP>/update.sh` so it no longer copies
+   `server/` and no longer calls `prepare_app_bundle.cjs` (node); it must call
+   the C packer/stager instead, or the next build re-adds Node.
 4. Parity gate per app: API responses diffed against the old Node server
    (recorded fixtures), UI rendered through `libtd-web` (articles/text), QEMU
    `static-*` + `engine-*` checks still green.
