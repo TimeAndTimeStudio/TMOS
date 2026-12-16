@@ -634,6 +634,7 @@ static value v_node(td_web_node *node) {
 static value make_native(ctx *c, int id, const char *str, obj *o,
                          td_web_node *node) {
   func *f = calloc(1, sizeof(*f));
+  f->magic = FUNC_MAGIC;
   if (f == NULL) {
     ctx_error(c, "out of memory");
     return v_undef();
@@ -896,6 +897,7 @@ static value call_function(ctx *c, value fn, value *args, size_t argc) {
     scope_define(c, ms, "this", inst);
     for (size_t i = 0; i < cls->nkids; i++) {
       func *m = calloc(1, sizeof(*m));
+      m->magic = FUNC_MAGIC;
       if (m == NULL) {
         continue;
       }
@@ -1036,7 +1038,9 @@ static value call_function(ctx *c, value fn, value *args, size_t argc) {
       value out = json_parse_value(c, &p, text + strlen(text), 0);
       if (out.type == V_OBJ && out.o != NULL) {
         func *thenf = calloc(1, sizeof(*thenf));
+        thenf->magic = FUNC_MAGIC;
         func *catchf = calloc(1, sizeof(*catchf));
+        catchf->magic = FUNC_MAGIC;
         if (thenf != NULL) {
           thenf->native = 6;
           thenf->self_obj = out.o;
@@ -1103,6 +1107,7 @@ static value call_function(ctx *c, value fn, value *args, size_t argc) {
     obj_set(c, w, "__result", out);
     for (int i = 0; i < 3; i++) {
       func *f = calloc(1, sizeof(*f));
+      f->magic = FUNC_MAGIC;
       if (f != NULL) {
         f->native = 6;
         f->self_obj = wrap;
@@ -1158,6 +1163,7 @@ static value make_native_obj(ctx *c, int ok, int status, int json_native,
   obj_set(c, v, "ok", v_bool(ok));
   obj_set(c, v, "status", v_num(status));
   func *jf = calloc(1, sizeof(*jf));
+  jf->magic = FUNC_MAGIC;
   if (jf != NULL) {
     jf->native = json_native;
     jf->self_obj = o;
@@ -1167,6 +1173,7 @@ static value make_native_obj(ctx *c, int ok, int status, int json_native,
     obj_set(c, v, "json", fv);
   }
   func *tf = calloc(1, sizeof(*tf));
+  tf->magic = FUNC_MAGIC;
   if (tf != NULL) {
     tf->native = text_native;
     tf->self_obj = o;
@@ -1176,6 +1183,7 @@ static value make_native_obj(ctx *c, int ok, int status, int json_native,
     obj_set(c, v, "text", fv);
   }
   func *thenf = calloc(1, sizeof(*thenf));
+  thenf->magic = FUNC_MAGIC;
   if (thenf != NULL) {
     thenf->native = 6;
     thenf->self_obj = o;
@@ -1184,6 +1192,7 @@ static value make_native_obj(ctx *c, int ok, int status, int json_native,
     fv.fn = thenf;
     obj_set(c, v, "then", fv);
     func *catchf = calloc(1, sizeof(*catchf));
+    catchf->magic = FUNC_MAGIC;
     if (catchf != NULL) {
       catchf->native = 6;
       catchf->self_obj = o;
@@ -1708,6 +1717,7 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
     v.o = o;
     for (int i = 0; i < 3; i++) {
       func *f = calloc(1, sizeof(*f));
+      f->magic = FUNC_MAGIC;
       if (f != NULL) {
         f->magic = FUNC_MAGIC;
         f->native = 6;
@@ -1790,8 +1800,11 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
     value arg = n->nkids > 1 ? eval_expr(c, s, n->kids[1]) : v_undef();
     if (arg.type == V_OBJ && arg.o != NULL) {
       func *f1 = calloc(1, sizeof(*f1));
+      f1->magic = FUNC_MAGIC;
       func *f2 = calloc(1, sizeof(*f2));
+      f2->magic = FUNC_MAGIC;
       func *f3 = calloc(1, sizeof(*f3));
+      f3->magic = FUNC_MAGIC;
       if (f1 != NULL && f2 != NULL && f3 != NULL) {
         f1->magic = FUNC_MAGIC;
         f1->native = 6;
@@ -1881,6 +1894,7 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
     const char *methods[4] = {"add", "set", "has", "get"};
     for (int mi = 0; mi < 4; mi++) {
       func *f = calloc(1, sizeof(*f));
+      f->magic = FUNC_MAGIC;
       if (f == NULL) {
         continue;
       }
@@ -2463,6 +2477,7 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
         v.type = V_OBJ;
         v.o = o;
         func *f = calloc(1, sizeof(*f));
+        f->magic = FUNC_MAGIC;
         if (f != NULL) {
           f->magic = FUNC_MAGIC;
           f->native = 4;
@@ -2528,6 +2543,7 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
     }
     case TD_JS_CLASS: {
       func *f = calloc(1, sizeof(*f));
+      f->magic = FUNC_MAGIC;
       if (f == NULL) {
         ctx_error(c, "out of memory");
         return v_undef();
@@ -2543,6 +2559,7 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
     }
     case TD_JS_FUNC_EXPR: {
       func *f = calloc(1, sizeof(*f));
+      f->magic = FUNC_MAGIC;
       if (f == NULL) {
         ctx_error(c, "out of memory");
         return v_undef();
@@ -2813,11 +2830,11 @@ static void hoist_functions(ctx *c, scope *s, td_js_node *block) {
     td_js_node *n = block->kids[i];
     if (n->type == TD_JS_FUNC && n->name != NULL) {
       func *f = calloc(1, sizeof(*f));
+      f->magic = FUNC_MAGIC;
       if (f == NULL) {
         ctx_error(c, "out of memory");
         return;
       }
-      f->magic = FUNC_MAGIC;
       f->magic = FUNC_MAGIC;
       f->node = n;
       f->closure = s;

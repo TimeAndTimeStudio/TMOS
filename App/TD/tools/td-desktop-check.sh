@@ -744,6 +744,33 @@ else
   bad engine-tmc-cards "td-web-page probe missing from the image"
 fi
 
+# 8c-bis) native engine for TMF and TMT (same probe as TMC).
+engine_run() { # app port dir
+  local app=$1 port=$2 dir=$3
+  LD_LIBRARY_PATH=/opt/tmos/lib TD_WEB_RUN=1 TD_WEB_BASE="http://127.0.0.1:$port" \
+    timeout 60 /opt/tmos/bin/td-web-page "$dir/index.html" 1000 2>/dev/null
+}
+if [[ -x /opt/tmos/bin/td-web-page && -f /opt/tmos/apps/tmf/web/index.html ]]; then
+  tmf_out=$(engine_run tmf 8254 /opt/tmos/apps/tmf/web)
+  if printf '%s' "$tmf_out" | grep -q "js: rc=0" &&
+     printf '%s' "$tmf_out" | grep -Eq "line y=[0-9]+ .*[A-Za-z]{3,}"; then
+    pass engine-tmf
+    say "engine-tmf: $(printf '%s' "$tmf_out" | grep -o 'layout: .*' | head -1)"
+  else
+    bad engine-tmf "TMF did not render through libtd-web"
+  fi
+fi
+if [[ -x /opt/tmos/bin/td-web-page && -f /opt/tmos/apps/tmt/web/index.html ]]; then
+  tmt_out=$(engine_run tmt 8252 /opt/tmos/apps/tmt/web)
+  if printf '%s' "$tmt_out" | grep -q "js: rc=0" &&
+     printf '%s' "$tmt_out" | grep -q "layout:"; then
+    pass engine-tmt
+    say "engine-tmt: $(printf '%s' "$tmt_out" | grep -o 'layout: .*' | head -1)"
+  else
+    bad engine-tmt "TMT did not render through libtd-web"
+  fi
+fi
+
 # 8d) app servers: bundle static UI (GET /) for the apps that ship web/.
 for entry in tmf:8254 tms:8256 tml:8257 tmt:8252 tmv:8255 tmg:8258; do
   app=${entry%%:*}
