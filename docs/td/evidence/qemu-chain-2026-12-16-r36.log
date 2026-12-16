@@ -29,3 +29,7 @@ acceptance: installed-desktop (systemd image) = pass
 acceptance: fixture = module tests via `make verify` (separate)
 acceptance: hardware = NOT RUN (AMD RX 6600 / Intel N100, DRM content, soak)
 acceptance: qemu = 1
+
+## negative control
+qemu-m8-desktop: negative control — desktop input will not be injected
+qemu-m8-desktop: negative control failed as designed (no input -> input checks FAIL)
