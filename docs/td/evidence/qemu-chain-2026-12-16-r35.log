@@ -1,0 +1,35 @@
+# r35 QEMU chain — 2026-12-16
+
+static UI for all six app bundles + native engine cards
+
+## build
+build: td-trayd -> modules/td-trayd/build/td-trayd
+build-all: built 30 modules
+
+## full
+qemu-m8-desktop: 85 desktop checks passed on the booted system
+
+## gates
+[desk] PASS engine-tmc-cards
+[desk] engine: articles=9 layout: width=1000 height=1253 fills=104 lines=54
+[desk] PASS static-tmf
+[desk] PASS static-tms
+[desk] PASS static-tml
+[desk] PASS static-tmt
+[desk] PASS static-tmv
+[desk] PASS static-tmg
+[desk] tmc-ui: launching the TMC UI as the desktop user
+[desk] PASS tmc-ui-window
+
+## negative
+qemu-m8-desktop: negative control — desktop input will not be injected
+qemu-m8-desktop: negative control failed as designed (no input -> input checks FAIL)
+
+## acceptance
+bash tools/m9-acceptance.sh --log /tmp/opencode/r16-m1.log \
+  --desktop-log /tmp/opencode/qemu-r35/serial.log
+acceptance: qemu log=/tmp/opencode/r16-m1.log gates=12/12
+acceptance: installed-desktop (systemd image) = pass
+acceptance: fixture = module tests via `make verify` (separate)
+acceptance: hardware = NOT RUN (AMD RX 6600 / Intel N100, DRM content, soak)
+acceptance: qemu = 1
