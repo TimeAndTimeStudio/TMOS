@@ -19,7 +19,19 @@ const output = execFileSync(binary, ['--version'], {encoding: 'utf8', timeout: 1
 const match = output.match(/\bscrcpy\s+(\d+\.\d+(?:\.\d+)?)(?:\s|$)/);
 if (!match) throw new Error(`Could not read the bundled scrcpy version: ${output.trim()}`);
 
-const result = await updateScrcpy({root, currentVersion: match[1]});
+let result;
+try {
+  result = await updateScrcpy({ root, currentVersion: match[1] });
+} catch (error) {
+  // A newer upstream release can change the video protocol series; the TMS
+  // packet parser only supports the bundled series, so keep what we ship.
+  if (/unsupported video protocol series/.test(String(error?.message ?? ''))) {
+    process.stdout.write(
+      `Keeping bundled scrcpy ${match[1]}: ${error.message}\n`);
+    process.exit(0);
+  }
+  throw error;
+}
 if (!result.updated) {
   const versionFile = path.join(root, 'version.json');
   let saved = null;
