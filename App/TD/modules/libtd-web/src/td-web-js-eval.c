@@ -875,6 +875,36 @@ static value call_function(ctx *c, value fn, value *args, size_t argc) {
     ctx_error(c, "call of a non-function");
     return v_undef();
   }
+  if (fn.fn->native == 70) {
+    /* class: build an instance with per-instance methods bound to `this` */
+    td_js_node *cls = fn.fn->node;
+    obj *o = obj_new(c, 0);
+    value inst = v_undef();
+    inst.type = V_OBJ;
+    inst.o = o;
+    scope *ms = scope_push(c, fn.fn->closure);
+    scope_define(c, ms, "this", inst);
+    for (size_t i = 0; i < cls->nkids; i++) {
+      func *m = calloc(1, sizeof(*m));
+      if (m == NULL) {
+        continue;
+      }
+      m->node = cls->kids[i];
+      m->closure = ms;
+      value mv = v_undef();
+      mv.type = V_FUNC;
+      mv.fn = m;
+      obj_set(c, inst, cls->keys != NULL && cls->keys[i] != NULL
+                           ? cls->keys[i]
+                           : "",
+              mv);
+    }
+    prop *ctor = obj_get(inst, "constructor");
+    if (ctor != NULL && ctor->val.type == V_FUNC) {
+      call_function(c, ctor->val, args, argc);
+    }
+    return inst;
+  }
   if (fn.fn->native != 0) {
     int id = fn.fn->native;
     td_web_node *self = fn.fn->self_node;
@@ -2244,6 +2274,20 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
         }
         obj_set(c, v, n->keys[i], item);
       }
+      return v;
+    }
+    case TD_JS_CLASS: {
+      func *f = calloc(1, sizeof(*f));
+      if (f == NULL) {
+        ctx_error(c, "out of memory");
+        return v_undef();
+      }
+      f->node = n;
+      f->closure = s;
+      f->native = 70;
+      value v = v_undef();
+      v.type = V_FUNC;
+      v.fn = f;
       return v;
     }
     case TD_JS_FUNC_EXPR: {

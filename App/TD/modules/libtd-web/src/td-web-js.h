@@ -43,6 +43,7 @@ typedef enum {
   TD_JS_FUNC_EXPR, /* like TD_JS_FUNC, anonymous when name is NULL */
   TD_JS_TEMPLATE,  /* keys[] = literal chunks, kids[] = interpolations */
   TD_JS_THROW,     /* kids[0] value */
+  TD_JS_CLASS,     /* name, keys = method names, kids = method functions */
   TD_JS_SWITCH,    /* kids[0] discriminant, then case blocks in keys[] */
   TD_JS_TRY,       /* kids: try, catch (opt), finally (opt); name = catch var */
   TD_JS_FOR_OF,    /* kids[0] target, kids[1] iterable, kids[2] body */

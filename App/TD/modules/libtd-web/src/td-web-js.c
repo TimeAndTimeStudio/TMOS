@@ -39,11 +39,11 @@ typedef struct {
 } lexer;
 
 static int is_ident_start(char c) {
-  return isalpha((unsigned char)c) != 0 || c == '_' || c == '$';
+  return isalpha((unsigned char)c) != 0 || c == '_' || c == '$' || c == '#';
 }
 
 static int is_ident_ch(char c) {
-  return isalnum((unsigned char)c) != 0 || c == '_' || c == '$';
+  return isalnum((unsigned char)c) != 0 || c == '_' || c == '$' || c == '#';
 }
 
 static void lex_error(lexer *lx, const char *msg) {
@@ -286,7 +286,13 @@ static void lex_next(lexer *lx, token *t) {
       return;
     }
   }
-  lex_error(lx, "unexpected character");
+  {
+    char msg[96];
+    size_t off = lx->pos > 40 ? lx->pos - 40 : 0;
+    snprintf(msg, sizeof(msg), "unexpected character 0x%02X at line %d near: ...%.40s",
+             (unsigned char)c, lx->line, lx->src + off);
+    lex_error(lx, msg);
+  }
 }
 
 /* ---- AST helpers ------------------------------------------------------- */
@@ -415,7 +421,11 @@ static int expect(parser *p, const char *punct) {
 
 static char *take_ident(parser *p) {
   if (p->cur.type != TK_IDENT) {
-    parse_error(p, "expected identifier");
+    char msg[96];
+    size_t off = p->lx.pos > 50 ? p->lx.pos - 50 : 0;
+    snprintf(msg, sizeof(msg), "expected identifier at line %d near: ...%.40s",
+             p->lx.line, p->lx.src + off);
+    parse_error(p, msg);
     return NULL;
   }
   char *name = malloc(p->cur.len + 1);
@@ -711,10 +721,10 @@ static td_js_node *parse_primary(parser *p) {
     }
   }
   if (peek_ident(p, "async")) {
+    struct parser_state st;
+    save_state(p, &st);
     advance(p);
-    if (peek_ident(p, "function")) {
-      /* async function expression: async is a no-op here */
-    } else if (peek_is(p, "(")) {
+    if (peek_is(p, "(")) {
       td_js_node *arrow = try_arrow_paren(p);
       if (arrow != NULL) {
         snprintf(arrow->op, sizeof(arrow->op), "async");
@@ -722,9 +732,10 @@ static td_js_node *parse_primary(parser *p) {
         return arrow;
       }
     }
-    parse_error(p, "unsupported async expression");
-    depth--;
-    return NULL;
+    if (!peek_ident(p, "function")) {
+      /* plain identifier named async (property, variable, …) */
+      restore_state(p, &st);
+    }
   }
   if (p->cur.type == TK_TEMPLATE) {
     td_js_node *t = parse_template(p);
@@ -787,6 +798,10 @@ static td_js_node *parse_primary(parser *p) {
         continue;
       }
       char *key = NULL;
+      if (peek_ident(p, "async") && p->lx.pos + 1 < p->lx.len) {
+        /* async method: async name(args) { ... } */
+        advance(p);
+      }
       if (p->cur.type == TK_IDENT || p->cur.type == TK_STRING) {
         if (p->cur.type == TK_STRING) {
           key = p->cur.str;
@@ -867,12 +882,13 @@ static td_js_node *parse_primary(parser *p) {
       n = make_arrow(p, params, 1);
     }
   } else {
-    char msg[96];
+    char msg[192];
     if (p->cur.type == TK_EOF) {
       snprintf(msg, sizeof(msg), "unexpected end of input");
     } else {
-      snprintf(msg, sizeof(msg), "unexpected token '%.16s' at line %d",
-               p->cur.start != NULL ? p->cur.start : "?", p->lx.line);
+      size_t off2 = p->lx.pos > 50 ? p->lx.pos - 50 : 0;
+      snprintf(msg, sizeof(msg), "unexpected token at line %d near: ...%.40s",
+               p->lx.line, p->lx.src + off2);
     }
     parse_error(p, msg);
   }
@@ -884,6 +900,16 @@ static td_js_node *parse_postfix(parser *p) {
   td_js_node *n = parse_primary(p);
   while (!p->failed && n != NULL) {
     if (accept(p, ".") || accept(p, "?.")) {
+      if (peek_is(p, "[")) {
+        /* optional index: obj?.[key] */
+        advance(p);
+        td_js_node *idx = node_new(TD_JS_INDEX);
+        node_push(idx, n, NULL);
+        node_push(idx, parse_expression(p), NULL);
+        (void)expect(p, "]");
+        n = idx;
+        continue;
+      }
       if (peek_is(p, "(")) {
         /* optional call: fn?.(args) */
         td_js_node *c = node_new(TD_JS_CALL);
