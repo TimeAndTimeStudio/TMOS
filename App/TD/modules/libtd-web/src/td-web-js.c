@@ -270,7 +270,7 @@ static void lex_next(lexer *lx, token *t) {
     return;
   }
   static const char *const PUNCTS[] = {
-      "...", "?.", "??", ">>>", "<<", ">>", "===", "!==", "==", "!=", "<=", ">=", "&&", "||", "+=", "-=", "*=",
+      "...", "?.", "??", ">>>=", "<<=", ">>=", "|=", "&=", "^=", ">>>", "<<", ">>", "===", "!==", "==", "!=", "<=", ">=", "&&", "||", "+=", "-=", "*=",
       "/=",  "%=",  "=>", "++", "--",  "+",  "-",  "*",  "/",  "%",  "=",
       "<",   ">",   "!",  "(",  ")",   "{",  "}",  "[",  "]",  ";",  ",",
       ".",   ":",   "?",  "&",  "|",   "~",  "^",
@@ -1091,7 +1091,11 @@ static td_js_node *parse_expression(parser *p) {
   if (!p->failed && p->cur.type == TK_PUNCT &&
       ((p->cur.len == 1 && p->cur.start[0] == '=') ||
        (p->cur.len == 2 && p->cur.start[1] == '=' &&
-        strchr("+-*/%", p->cur.start[0]) != NULL))) {
+        strchr("+-*/%|&^", p->cur.start[0]) != NULL) ||
+       (p->cur.len == 3 && p->cur.start[0] == '<' &&
+        p->cur.start[1] == '<' && p->cur.start[2] == '=') ||
+       (p->cur.len == 3 && p->cur.start[0] == '>' &&
+        p->cur.start[1] == '>' && p->cur.start[2] == '='))) {
     char op[4] = {0};
     memcpy(op, p->cur.start, p->cur.len);
     advance(p);

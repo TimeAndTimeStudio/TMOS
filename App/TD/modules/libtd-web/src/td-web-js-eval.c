@@ -2597,6 +2597,16 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
         r = to_num(left) * to_num(right);
       } else if (op[0] == '/') {
         r = to_num(left) / to_num(right);
+      } else if (op[0] == '|') {
+        r = (double)((long)to_num(left) | (long)to_num(right));
+      } else if (op[0] == '&') {
+        r = (double)((long)to_num(left) & (long)to_num(right));
+      } else if (op[0] == '^') {
+        r = (double)((long)to_num(left) ^ (long)to_num(right));
+      } else if (op[0] == '<') {
+        r = (double)((long)to_num(left) << (long)to_num(right));
+      } else if (op[0] == '>') {
+        r = (double)((long)to_num(left) >> (long)to_num(right));
       } else {
         r = js_mod(to_num(left), to_num(right));
       }
