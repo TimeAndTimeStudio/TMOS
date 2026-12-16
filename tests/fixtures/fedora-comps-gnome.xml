@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE comps PUBLIC "-//Red Hat, Inc.//DTD Comps info//EN" "comps.dtd">
+<comps>
+  <group>
+    <id>gnome-desktop</id>
+    <name>GNOME Desktop Environment</name>
+    <default>false</default>
+    <uservisible>true</uservisible>
+    <packagelist>
+      <packagereq type="mandatory">gnome-shell</packagereq>
+      <packagereq type="mandatory">gdm</packagereq>
+      <packagereq type="optional">nautilus</packagereq>
+    </packagelist>
+  </group>
+</comps>

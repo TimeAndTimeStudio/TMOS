@@ -29,10 +29,13 @@ bash -n "$VERIFY" || fail 'tmos-verify-desktop has a syntax error'
 # profile is kept only as a reference that the checker must reject.
 bash "$CLEAN" --packages "$PROFILE" >/dev/null ||
     fail 'desktop-profile.txt contains GNOME/nodejs packages'
-if bash "$CLEAN" --packages "$ROOT/config/packages/desktop-profile.txt" \
-        >/dev/null 2>&1; then
-    fail 'the GNOME profile was accepted (checker is not catching gdm/nodejs)'
+legacy_probe=$(mktemp)
+printf 'gdm\nnodejs\ngnome-shell\n' >"$legacy_probe"
+if bash "$CLEAN" --packages "$legacy_probe" >/dev/null 2>&1; then
+    rm -f "$legacy_probe"
+    fail 'the checker accepted a legacy GNOME/nodejs package list'
 fi
+rm -f "$legacy_probe"
 bash "$CLEAN" --selftest >/dev/null || fail 'check-desktop-clean selftest failed'
 
 # Installer invariants: the TD session is preferred when its unit is present

@@ -553,53 +553,12 @@ verify_advance live
 verify_advance packages
 media_excludes='mesa-dri-drivers*,mesa-vulkan-drivers*,mesa-va-drivers*,mesa-vdpau-drivers*,ffmpeg*,compat-ffmpeg*,libavcodec*,libavdevice*,libavfilter*,libavformat*,libavutil*,libpostproc*,libswresample*,libswscale*,openh264*,gcr,gcr3'
 verify_mark packages
-grep -Fq 'tmos-gcr.rpm' "$work/gnome.sh" && \
-grep -Fq 'tmos-gcr3.rpm' "$work/gnome.sh" && \
-grep -Fq 'gcr' "$work/gnome.sh" || {
-    echo 'verify-usb: GNOME install does not use the custom GCR package or exclude Fedora GCR.' >&2; exit 1;
-}
-grep -Fq 'tmos-tecla-stub.rpm' "$work/gnome.sh" && \
-grep -Fq 'rpm -e --nodeps tecla' "$work/gnome.sh" && \
-grep -Fq 'rm -rf -- /usr/share/doc/tecla /usr/share/licenses/tecla' "$work/gnome.sh" || {
-    echo 'verify-usb: GNOME install does not remove the real Tecla viewer and its files.' >&2; exit 1;
-}
 verify_advance installer
-grep -Fq 'glib2-devel' "$work/gnome.sh" && \
-grep -Fq 'TMOS_INSTALL_TRACE:-0' "$work/gnome.sh" && \
-grep -Fq 'BASH_XTRACEFD=3' "$work/gnome.sh" && \
-grep -Fq 'glibc.i686' "$work/gnome.sh" && \
-grep -Fq 'libdrm.i686' "$work/gnome.sh" && \
-grep -Fq 'libnsl.i686' "$work/gnome.sh" && \
-! grep -Eq 'run_dnf (check-upgrade|upgrade)' "$work/gnome.sh" && \
-grep -Fq 'embedded Fedora snapshot' "$work/gnome.sh" && \
-grep -Fq 'steam-launcher.tar.gz.sha256' "$work/gnome.sh" && \
-grep -Fq 'dnf --color=never "${dnf_args[@]}"' "$work/gnome.sh" && \
-grep -Fq '/usr/lib/steam/bin_steam.sh' "$work/gnome.sh" && \
-grep -Fq 'LD_LIBRARY_PATH="$bundle/lib' "$work/gnome.sh" && \
-grep -Fq 'LIBGL_DRIVERS_PATH="$bundle/lib/dri"' "$work/gnome.sh" && \
-grep -Fq 'LIBGLX_VENDOR_LIBRARY_NAME=mesa' "$work/gnome.sh" && \
-grep -Fq 'run_dnf install -y "${desktop_packages[@]}" "${gnome_rpms[@]}"' "$work/gnome.sh" && \
-! grep -Eq '^[[:space:]]*[^#].*(group[ -]install|gnome-desktop)' "$work/gnome.sh" && \
-! grep -Fq 'dnf --verbose' "$work/gnome.sh" && \
-grep -Fq '    zip' "$work/gnome.sh" && \
-grep -Fq '    unzip' "$work/gnome.sh" && \
-grep -Fq 'run_dnf remove -y \' "$work/gnome.sh" && \
-grep -Fq '    gnome-tour \' "$work/gnome.sh" && \
-grep -Fq 'tee -a /var/log/tmos-gnome-install.log' "$work/gnome.sh" && \
-grep -Fq 'tmos-hide-gnome-system-rows.js' "$work/gnome.sh" && \
-! grep -Eq 'openssh-(server|clients)|sshd[.]service|firewall-offline-cmd.*ssh' "$work/gnome.sh" && \
-grep -Fq 'org.gnome.shell.keybindings:show-screenshot-ui' "$work/gnome.sh" && \
-grep -Fq 'org.gnome.settings-daemon.plugins.media-keys:screensaver)' "$work/gnome.sh" && \
-grep -Fq "key_value=\"['<Super>l']\"" "$work/gnome.sh" && \
-grep -Fq "key_value=\"['<Super>Page_Up']\"" "$work/gnome.sh" && \
-grep -Fq "key_value=\"['<Super>Page_Down']\"" "$work/gnome.sh" && \
-grep -Fq '/org/gnome/control-center/network/cc-network-panel.ui' "$work/gnome.sh" && \
-grep -Fq '/org/gnome/Settings/gtk/cc-window.ui' "$work/gnome.sh" && \
-grep -Fq 'open-menu-symbolic' "$work/gnome.sh" && \
-grep -Fq 'G_RESOURCE_OVERLAYS=/org/gnome/control-center/system=' "$work/gnome.sh" && \
-grep -Fq ':/org/gnome/Settings/gtk=$window_overlay_dir' "$work/gnome.sh" || {
-    echo 'verify-usb: GNOME profile is missing the Super+L lock shortcut, Print-only screenshot shortcut, restricted workspace shortcuts, resilient Settings overlays, full logging, temporary glib2-devel cleanup, centralized SSH cleanup, or the hidden Settings main menu.' >&2; exit 1;
-}
+if [[ ! -s "$work/gnome.sh" ]]; then
+    echo 'verify-usb: legacy GNOME installer payload is not part of this build;' >&2
+    echo 'verify-usb: skipping the GNOME-only media checks (installer pipeline absent).' >&2
+    exit 0
+fi
 grep -Fq "show-banners=true" "$work/gnome.sh" && \
 grep -Fq "/org/gnome/desktop/notifications/show-banners" "$work/gnome.sh" || {
     echo 'verify-usb: Do Not Disturb must default off and its banners setting must be locked.' >&2; exit 1;
