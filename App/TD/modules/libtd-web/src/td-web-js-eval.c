@@ -5,6 +5,7 @@
  * are added by the P4 host bridge; nothing here talks to the network.
  */
 #include "td-web.h"
+#include <ctype.h>
 #include "td-web-js.h"
 
 #include <stdio.h>
@@ -114,6 +115,8 @@ typedef struct {
   td_web_node *root;
 } ctx;
 
+static value make_native_obj(ctx *c, int ok, int status, int json_native,
+                             int text_native);
 static void class_add(td_web_node *node, const char *cls);
 static void class_remove(td_web_node *node, const char *cls);
 static int class_contains(const char *list, const char *cls);
@@ -571,14 +574,72 @@ static value call_function(ctx *c, value fn, value *args, size_t argc) {
       }
       return v_bool(self != NULL && class_contains(self->class_name, cls));
     }
+    if (id == 5) {
+      return v_undef();
+    }
+    if (id >= 60 && id <= 65 && fn.fn->self_obj != NULL) {
+      obj *map = fn.fn->self_obj;
+      prop *items_prop = obj_get((value){.type = V_OBJ, .o = map}, "__items");
+      obj *items = items_prop != NULL && items_prop->val.type == V_OBJ
+                       ? items_prop->val.o
+                       : NULL;
+      if (id == 60 && argc >= 2 && items != NULL) {
+        obj *pair = obj_new(c, 1);
+        array_push(c, pair, args[0]);
+        array_push(c, pair, args[1]);
+        array_push(c, items, (value){.type = V_OBJ, .o = pair});
+        return v_undef();
+      }
+      if (id == 61 && items != NULL) {
+        const char *key = argc > 0 ? to_str(c, args[0]) : "";
+        for (size_t i = 0; i < items->len; i++) {
+          value pair = items->items[i];
+          if (pair.type == V_OBJ && pair.o != NULL && pair.o->len > 0 &&
+              strcmp(to_str(c, pair.o->items[0]), key) == 0) {
+            return pair.o->items[1];
+          }
+        }
+        return v_undef();
+      }
+      if ((id == 62 || id == 63) && items != NULL) {
+        obj *out = obj_new(c, 1);
+        for (size_t i = 0; i < items->len; i++) {
+          value pair = items->items[i];
+          if (pair.type == V_OBJ && pair.o != NULL && pair.o->len > 1) {
+            array_push(c, out, pair.o->items[id == 62 ? 1 : 0]);
+          }
+        }
+        value v = v_undef();
+        v.type = V_OBJ;
+        v.o = out;
+        return v;
+      }
+      if (id == 64 && items != NULL) {
+        const char *key = argc > 0 ? to_str(c, args[0]) : "";
+        for (size_t i = 0; i < items->len; i++) {
+          value pair = items->items[i];
+          if (pair.type == V_OBJ && pair.o != NULL && pair.o->len > 0 &&
+              strcmp(to_str(c, pair.o->items[0]), key) == 0) {
+            return v_bool(1);
+          }
+        }
+        return v_bool(0);
+      }
+      return v_undef();
+    }
+    if (id == 6) {
+      value self = v_undef();
+      self.type = V_OBJ;
+      self.o = fn.fn->self_obj;
+      if (argc > 0 && args[0].type == V_FUNC) {
+        call_function(c, args[0], &self, 1);
+      }
+      return self;
+    }
     if (id == 2) {
       return v_str("");
     }
-    obj *empty = obj_new(c, 0);
-    value out = v_undef();
-    out.type = V_OBJ;
-    out.o = empty;
-    return out;
+    return make_native_obj(c, 1, 200, 1, 2);
   }
   if (c->depth > 64) {
     ctx_error(c, "call depth exceeded");
@@ -657,7 +718,319 @@ static value make_native_obj(ctx *c, int ok, int status, int json_native,
     fv.fn = tf;
     obj_set(c, v, "text", fv);
   }
+  func *thenf = calloc(1, sizeof(*thenf));
+  if (thenf != NULL) {
+    thenf->native = 6;
+    thenf->self_obj = o;
+    value fv = v_undef();
+    fv.type = V_FUNC;
+    fv.fn = thenf;
+    obj_set(c, v, "then", fv);
+    func *catchf = calloc(1, sizeof(*catchf));
+    if (catchf != NULL) {
+      catchf->native = 6;
+      catchf->self_obj = o;
+      value cv = v_undef();
+      cv.type = V_FUNC;
+      cv.fn = catchf;
+      obj_set(c, v, "catch", cv);
+    }
+  }
   return v;
+}
+
+
+static value str_method(ctx *c, const char *name, const char *s, value *args,
+                        size_t argc, int *handled) {
+  *handled = 1;
+  const char *a0 = argc > 0 ? to_str(c, args[0]) : "";
+  if (strcmp(name, "toLowerCase") == 0 || strcmp(name, "toLocaleLowerCase") == 0) {
+    char *buf = strdup(s);
+    if (buf == NULL) {
+      return v_str("");
+    }
+    for (char *p = buf; *p; p++) {
+      *p = (char)tolower((unsigned char)*p);
+    }
+    const char *out = arena_str(c, buf);
+    free(buf);
+    return v_str(out);
+  }
+  if (strcmp(name, "toUpperCase") == 0 || strcmp(name, "toLocaleUpperCase") == 0) {
+    char *buf = strdup(s);
+    if (buf == NULL) {
+      return v_str("");
+    }
+    for (char *p = buf; *p; p++) {
+      *p = (char)toupper((unsigned char)*p);
+    }
+    const char *out = arena_str(c, buf);
+    free(buf);
+    return v_str(out);
+  }
+  if (strcmp(name, "trim") == 0) {
+    const char *start = s;
+    while (*start != '\0' && isspace((unsigned char)*start)) {
+      start++;
+    }
+    const char *end = start + strlen(start);
+    while (end > start && isspace((unsigned char)end[-1])) {
+      end--;
+    }
+    size_t n = (size_t)(end - start);
+    char *buf = malloc(n + 1);
+    if (buf == NULL) {
+      return v_str("");
+    }
+    memcpy(buf, start, n);
+    buf[n] = '\0';
+    const char *out = arena_str(c, buf);
+    free(buf);
+    return v_str(out);
+  }
+  if (strcmp(name, "startsWith") == 0) {
+    size_t n = strlen(a0);
+    return v_bool(strncmp(s, a0, n) == 0);
+  }
+  if (strcmp(name, "endsWith") == 0) {
+    size_t ls = strlen(s);
+    size_t n = strlen(a0);
+    return v_bool(ls >= n && strcmp(s + ls - n, a0) == 0);
+  }
+  if (strcmp(name, "includes") == 0) {
+    return v_bool(strstr(s, a0) != NULL);
+  }
+  if (strcmp(name, "indexOf") == 0) {
+    const char *hit = strstr(s, a0);
+    return v_num(hit != NULL ? (double)(hit - s) : -1);
+  }
+  if (strcmp(name, "replace") == 0) {
+    const char *from = argc > 0 ? to_str(c, args[0]) : "";
+    const char *to = argc > 1 ? to_str(c, args[1]) : "";
+    const char *hit = strstr(s, from);
+    if (hit == NULL) {
+      return v_str(s);
+    }
+    size_t pre = (size_t)(hit - s);
+    size_t out_len = pre + strlen(to) + strlen(hit + strlen(from)) + 1;
+    char *buf = malloc(out_len);
+    if (buf == NULL) {
+      return v_str(s);
+    }
+    memcpy(buf, s, pre);
+    snprintf(buf + pre, out_len - pre, "%s%s", to, hit + strlen(from));
+    const char *out = arena_str(c, buf);
+    free(buf);
+    return v_str(out);
+  }
+  if (strcmp(name, "split") == 0) {
+    obj *list = obj_new(c, 1);
+    if (a0[0] == '\0') {
+      for (const char *p = s; *p != '\0'; p++) {
+        char one[2] = {*p, 0};
+        array_push(c, list, v_str(arena_str(c, one)));
+      }
+    } else {
+      const char *p = s;
+      for (;;) {
+        const char *hit = strstr(p, a0);
+        size_t n = hit != NULL ? (size_t)(hit - p) : strlen(p);
+        char *buf = malloc(n + 1);
+        if (buf == NULL) {
+          break;
+        }
+        memcpy(buf, p, n);
+        buf[n] = '\0';
+        array_push(c, list, v_str(arena_str(c, buf)));
+        free(buf);
+        if (hit == NULL) {
+          break;
+        }
+        p = hit + strlen(a0);
+      }
+    }
+    value out = v_undef();
+    out.type = V_OBJ;
+    out.o = list;
+    return out;
+  }
+  if (strcmp(name, "slice") == 0 || strcmp(name, "substring") == 0) {
+    long len = (long)strlen(s);
+    long start = argc > 0 ? (long)to_num(args[0]) : 0;
+    long end = argc > 1 ? (long)to_num(args[1]) : len;
+    if (start < 0) {
+      start = len + start;
+    }
+    if (end < 0) {
+      end = len + end;
+    }
+    if (start < 0) {
+      start = 0;
+    }
+    if (end > len) {
+      end = len;
+    }
+    if (end < start) {
+      end = start;
+    }
+    char *buf = malloc((size_t)(end - start) + 1);
+    if (buf == NULL) {
+      return v_str("");
+    }
+    memcpy(buf, s + start, (size_t)(end - start));
+    buf[end - start] = '\0';
+    const char *out = arena_str(c, buf);
+    free(buf);
+    return v_str(out);
+  }
+  if (strcmp(name, "charAt") == 0) {
+    long idx = argc > 0 ? (long)to_num(args[0]) : 0;
+    char one[2] = {'\0', '\0'};
+    if (idx >= 0 && (size_t)idx < strlen(s)) {
+      one[0] = s[idx];
+    }
+    return v_str(arena_str(c, one));
+  }
+  if (strcmp(name, "toString") == 0 || strcmp(name, "valueOf") == 0) {
+    return v_str(s);
+  }
+  *handled = 0;
+  return v_undef();
+}
+
+static value array_method(ctx *c, const char *name, obj *arr, value *args,
+                          size_t argc, int *handled) {
+  *handled = 1;
+  if (strcmp(name, "push") == 0) {
+    for (size_t i = 0; i < argc; i++) {
+      array_push(c, arr, args[i]);
+    }
+    return v_num((double)arr->len);
+  }
+  if (strcmp(name, "pop") == 0) {
+    if (arr->len == 0) {
+      return v_undef();
+    }
+    return arr->items[--arr->len];
+  }
+  if (strcmp(name, "join") == 0) {
+    const char *sep = argc > 0 ? to_str(c, args[0]) : ",";
+    size_t cap = 64;
+    char *buf = malloc(cap);
+    size_t used = 0;
+    if (buf == NULL) {
+      return v_str("");
+    }
+    buf[0] = '\0';
+    for (size_t i = 0; i < arr->len; i++) {
+      const char *item = to_str(c, arr->items[i]);
+      size_t need = used + strlen(item) + strlen(sep) + 1;
+      if (need > cap) {
+        while (cap < need) {
+          cap *= 2;
+        }
+        char *grown = realloc(buf, cap);
+        if (grown == NULL) {
+          break;
+        }
+        buf = grown;
+      }
+      if (i > 0) {
+        memcpy(buf + used, sep, strlen(sep));
+        used += strlen(sep);
+      }
+      memcpy(buf + used, item, strlen(item));
+      used += strlen(item);
+      buf[used] = '\0';
+    }
+    const char *out = arena_str(c, buf);
+    free(buf);
+    return v_str(out);
+  }
+  if (strcmp(name, "includes") == 0 || strcmp(name, "indexOf") == 0) {
+    int found = 0;
+    long idx = -1;
+    for (size_t i = 0; i < arr->len; i++) {
+      int eq = (arr->items[i].type == V_STR || (argc > 0 && args[0].type == V_STR))
+                   ? strcmp(to_str(c, arr->items[i]),
+                            argc > 0 ? to_str(c, args[0]) : "") == 0
+                   : to_num(arr->items[i]) ==
+                         (argc > 0 ? to_num(args[0]) : 0);
+      if (eq) {
+        found = 1;
+        idx = (long)i;
+        break;
+      }
+    }
+    return strcmp(name, "includes") == 0 ? v_bool(found) : v_num((double)idx);
+  }
+  if (strcmp(name, "map") == 0 || strcmp(name, "filter") == 0 ||
+      strcmp(name, "find") == 0 || strcmp(name, "some") == 0 ||
+      strcmp(name, "every") == 0) {
+    value fn = argc > 0 ? args[0] : v_undef();
+    obj *out = obj_new(c, 1);
+    int any = 0;
+    for (size_t i = 0; i < arr->len; i++) {
+      value pair[2] = {arr->items[i], v_num((double)i)};
+      value r = call_function(c, fn, pair, 2);
+      if (strcmp(name, "map") == 0) {
+        array_push(c, out, r);
+      } else if (strcmp(name, "filter") == 0) {
+        if (truthy(r)) {
+          array_push(c, out, arr->items[i]);
+        }
+      } else if (strcmp(name, "find") == 0) {
+        if (truthy(r)) {
+          return arr->items[i];
+        }
+      } else if (strcmp(name, "some") == 0) {
+        if (truthy(r)) {
+          any = 1;
+          break;
+        }
+      } else if (!truthy(r)) {
+        any = 1;
+        break;
+      }
+    }
+    if (strcmp(name, "some") == 0 || strcmp(name, "every") == 0) {
+      return v_bool(any);
+    }
+    if (strcmp(name, "find") == 0) {
+      return v_undef();
+    }
+    value v = v_undef();
+    v.type = V_OBJ;
+    v.o = out;
+    return v;
+  }
+  if (strcmp(name, "slice") == 0) {
+    long len = (long)arr->len;
+    long start = argc > 0 ? (long)to_num(args[0]) : 0;
+    long end = argc > 1 ? (long)to_num(args[1]) : len;
+    if (start < 0) {
+      start = len + start;
+    }
+    if (end < 0) {
+      end = len + end;
+    }
+    if (start < 0) {
+      start = 0;
+    }
+    if (end > len) {
+      end = len;
+    }
+    obj *out = obj_new(c, 1);
+    for (long i = start; i < end; i++) {
+      array_push(c, out, arr->items[i]);
+    }
+    value v = v_undef();
+    v.type = V_OBJ;
+    v.o = out;
+    return v;
+  }
+  *handled = 0;
+  return v_undef();
 }
 
 static value eval_call(ctx *c, scope *s, td_js_node *n) {
@@ -666,6 +1039,73 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
       strcmp(callee->name, "setTimeout") == 0 && n->nkids > 1) {
     value fn = eval_expr(c, s, n->kids[1]);
     return call_function(c, fn, NULL, 0);
+  }
+  if (callee->type == TD_JS_IDENT && callee->name != NULL &&
+      (strcmp(callee->name, "String") == 0 ||
+       strcmp(callee->name, "Number") == 0 ||
+       strcmp(callee->name, "Boolean") == 0 ||
+       strcmp(callee->name, "parseInt") == 0 ||
+       strcmp(callee->name, "parseFloat") == 0)) {
+    value arg = n->nkids > 1 ? eval_expr(c, s, n->kids[1]) : v_undef();
+    if (strcmp(callee->name, "String") == 0) {
+      return v_str(to_str(c, arg));
+    }
+    if (strcmp(callee->name, "Boolean") == 0) {
+      return v_bool(truthy(arg));
+    }
+    return v_num(to_num(arg));
+  }
+  if (callee->type == TD_JS_IDENT && callee->name != NULL &&
+      (strcmp(callee->name, "MutationObserver") == 0 ||
+       strcmp(callee->name, "ResizeObserver") == 0 ||
+       strcmp(callee->name, "IntersectionObserver") == 0)) {
+    obj *o = obj_new(c, 0);
+    value v = v_undef();
+    v.type = V_OBJ;
+    v.o = o;
+    obj_set(c, v, "observe", make_native(c, 5, NULL, NULL, NULL));
+    obj_set(c, v, "unobserve", make_native(c, 5, NULL, NULL, NULL));
+    obj_set(c, v, "disconnect", make_native(c, 5, NULL, NULL, NULL));
+    return v;
+  }
+  if (callee->type == TD_JS_IDENT && callee->name != NULL &&
+      (strcmp(callee->name, "Date") == 0)) {
+    return v_num(0);
+  }
+  if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
+      callee->nkids == 1 && callee->kids[0]->type == TD_JS_IDENT &&
+      strcmp(callee->kids[0]->name, "Date") == 0 &&
+      strcmp(callee->name, "now") == 0) {
+    return v_num(0);
+  }
+  if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
+      callee->nkids == 1 && callee->kids[0]->type == TD_JS_IDENT &&
+      callee->kids[0]->name != NULL &&
+      strcmp(callee->kids[0]->name, "Object") == 0) {
+    value arg = n->nkids > 1 ? eval_expr(c, s, n->kids[1]) : v_undef();
+    obj *list = obj_new(c, 1);
+    if (arg.type == V_OBJ && arg.o != NULL) {
+      if (arg.o->is_array) {
+        for (size_t i = 0; i < arg.o->len && strcmp(callee->name, "keys") == 0;
+             i++) {
+          char idx[24];
+          snprintf(idx, sizeof(idx), "%zu", i);
+          array_push(c, list, v_str(arena_str(c, idx)));
+        }
+      } else {
+        for (prop *p = arg.o->props; p != NULL; p = p->next) {
+          if (strcmp(callee->name, "keys") == 0) {
+            array_push(c, list, v_str(p->key));
+          } else if (strcmp(callee->name, "values") == 0) {
+            array_push(c, list, p->val);
+          }
+        }
+      }
+    }
+    value out = v_undef();
+    out.type = V_OBJ;
+    out.o = list;
+    return out;
   }
   if (callee->type == TD_JS_IDENT && callee->name != NULL &&
       strcmp(callee->name, "fetch") == 0) {
@@ -692,6 +1132,14 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
       obj_set(c, v, methods[mi], fv);
     }
     obj_set(c, v, "size", v_num(0));
+    obj *items = obj_new(c, 1);
+    obj_set(c, v, "__items", (value){.type = V_OBJ, .o = items});
+    obj_set(c, v, "set", make_native(c, 60, NULL, o, NULL));
+    obj_set(c, v, "get", make_native(c, 61, NULL, o, NULL));
+    obj_set(c, v, "values", make_native(c, 62, NULL, o, NULL));
+    obj_set(c, v, "keys", make_native(c, 63, NULL, o, NULL));
+    obj_set(c, v, "has", make_native(c, 64, NULL, o, NULL));
+    obj_set(c, v, "delete", make_native(c, 65, NULL, o, NULL));
     if (n->nkids > 1) {
       value msg = eval_expr(c, s, n->kids[1]);
       obj_set(c, v, "message", msg);
@@ -732,8 +1180,77 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
     }
   }
   if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
+      callee->nkids == 1 && callee->kids[0]->type == TD_JS_IDENT &&
+      callee->kids[0]->name != NULL &&
+      (strcmp(callee->kids[0]->name, "document") == 0 ||
+       strcmp(callee->kids[0]->name, "window") == 0) &&
+      (strcmp(callee->name, "addEventListener") == 0 ||
+       strcmp(callee->name, "removeEventListener") == 0)) {
+    return v_undef();
+  }
+  if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
       callee->nkids == 1) {
     value base = eval_expr(c, s, callee->kids[0]);
+    value margs[8];
+    size_t margc_pre = 0;
+    for (size_t i = 1; i < n->nkids && margc_pre < 8; i++) {
+      margs[margc_pre++] = eval_expr(c, s, n->kids[i]);
+    }
+    if (base.type == V_NODE &&
+        (strcmp(callee->name, "addEventListener") == 0 ||
+         strcmp(callee->name, "removeEventListener") == 0 ||
+         strcmp(callee->name, "focus") == 0 ||
+         strcmp(callee->name, "scrollIntoView") == 0)) {
+      return v_undef();
+    }
+    if (base.type == V_NODE && base.node != NULL) {
+      td_web_node *nd = base.node;
+      if (strcmp(callee->name, "querySelector") == 0) {
+        const char *sel = margc_pre > 0 ? to_str(c, margs[0]) : "";
+        return v_node(find_first(nd, sel));
+      }
+      if (strcmp(callee->name, "querySelectorAll") == 0) {
+        const char *sel = margc_pre > 0 ? to_str(c, margs[0]) : "";
+        obj *list = obj_new(c, 1);
+        collect_all(nd, sel, list, c);
+        value out = v_undef();
+        out.type = V_OBJ;
+        out.o = list;
+        return out;
+      }
+      if (strcmp(callee->name, "getAttribute") == 0) {
+        const char *key = margc_pre > 0 ? to_str(c, margs[0]) : "";
+        const char *val = td_web_node_attr(nd, key);
+        return val != NULL ? v_str(val) : v_undef();
+      }
+      if (strcmp(callee->name, "setAttribute") == 0) {
+        const char *key = margc_pre > 0 ? to_str(c, margs[0]) : "";
+        const char *val = margc_pre > 1 ? to_str(c, margs[1]) : "";
+        if (strcmp(key, "class") == 0) {
+          free(nd->class_name);
+          nd->class_name = strdup(val);
+        } else if (strcmp(key, "id") == 0) {
+          free(nd->id);
+          nd->id = strdup(val);
+        }
+        return v_undef();
+      }
+    }
+    size_t margc = margc_pre;
+    int handled = 0;
+    if (base.type == V_STR) {
+      value out = str_method(c, callee->name, base.str != NULL ? base.str : "",
+                             margs, margc, &handled);
+      if (handled) {
+        return out;
+      }
+    }
+    if (base.type == V_OBJ && base.o != NULL && base.o->is_array) {
+      value out = array_method(c, callee->name, base.o, margs, margc, &handled);
+      if (handled) {
+        return out;
+      }
+    }
     if (base.type == V_OBJ && base.o != NULL && base.o->is_array &&
         strcmp(callee->name, "forEach") == 0 && n->nkids > 1) {
       value fn = eval_expr(c, s, n->kids[1]);
@@ -786,6 +1303,19 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
     }
   }
   value fn = eval_expr(c, s, callee);
+  if (fn.type != V_FUNC) {
+    char what[96];
+    if (callee->type == TD_JS_IDENT && callee->name != NULL) {
+      snprintf(what, sizeof(what), "call of undefined: %s", callee->name);
+    } else if (callee->type == TD_JS_MEMBER && callee->name != NULL) {
+      snprintf(what, sizeof(what), "call of undefined method: %s",
+               callee->name);
+    } else {
+      snprintf(what, sizeof(what), "call of a non-function");
+    }
+    ctx_error(c, what);
+    return v_undef();
+  }
   value args[32];
   size_t argc = 0;
   for (size_t i = 1; i < n->nkids && argc < 32; i++) {
