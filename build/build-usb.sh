@@ -242,6 +242,7 @@ if [[ -s $patched_plugin && -s $patched_plugin.sha256 ]]; then
         echo 'build-usb: patched Plymouth script plugin failed its checksum check.' >&2
         exit 1
     }
+    mkdir -p "$STAGE/repo/install"
     install -m 0644 "$patched_plugin" "$STAGE/repo/install/plymouth-script.so"
     (cd "$STAGE/repo/install" && sha256sum plymouth-script.so >plymouth-script.so.sha256)
     echo 'build-usb: staged the patched Plymouth script plugin for the installer.'
