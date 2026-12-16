@@ -967,6 +967,13 @@ static td_js_node *parse_unary(parser *p) {
     advance(p);
     return parse_postfix(p);
   }
+  if (peek_ident(p, "typeof")) {
+    advance(p);
+    td_js_node *n = node_new(TD_JS_UNARY);
+    snprintf(n->op, sizeof(n->op), "typeof");
+    node_push(n, parse_unary(p), NULL);
+    return n;
+  }
   if (peek_ident(p, "await")) {
     advance(p);
     td_js_node *n = node_new(TD_JS_UNARY);
@@ -1008,13 +1015,17 @@ static td_js_node *parse_binary(parser *p, int min_prec) {
   td_js_node *left = parse_unary(p);
   while (!p->failed && left != NULL) {
     int prec = 0;
-    char op[8] = {0};
+    char op[16] = {0};
     if (p->cur.type == TK_PUNCT) {
       prec = bin_prec(p->cur.start, p->cur.len);
     } else if (p->cur.type == TK_IDENT && p->cur.len == 2 &&
                memcmp(p->cur.start, "in", 2) == 0) {
       prec = 7;
       snprintf(op, sizeof(op), "in");
+    } else if (p->cur.type == TK_IDENT && p->cur.len == 10 &&
+               memcmp(p->cur.start, "instanceof", 10) == 0) {
+      prec = 7;
+      snprintf(op, sizeof(op), "instanceof");
     }
     if (prec == 0 || prec < min_prec) {
       break;
@@ -1287,68 +1298,15 @@ static td_js_node *parse_statement(parser *p) {
     if (peek_ident(p, "default")) {
       advance(p);
     }
-    if (peek_ident(p, "const") || peek_ident(p, "let") || peek_ident(p, "var")) {
-      return parse_var(p);
+    if (peek_ident(p, "const") || peek_ident(p, "let") ||
+        peek_ident(p, "var") || peek_ident(p, "function")) {
+      return parse_statement(p);
     }
-    if (peek_ident(p, "function")) {
-      /* fall through to the function branch below */
-    } else {
-      while (!p->failed && p->cur.type != TK_EOF && !peek_is(p, ";")) {
-        advance(p);
-      }
-      accept(p, ";");
-      return NULL;
+    while (!p->failed && p->cur.type != TK_EOF && !peek_is(p, ";")) {
+      advance(p);
     }
-  }
-  if (peek_ident(p, "switch")) {
-    advance(p);
-    td_js_node *n = node_new(TD_JS_SWITCH);
-    node_push(n, parse_paren_expr(p), NULL);
-    if (!expect(p, "{")) {
-      return n;
-    }
-    while (!p->failed && !peek_is(p, "}") && p->cur.type != TK_EOF) {
-      char *label = NULL;
-      if (peek_ident(p, "case")) {
-        advance(p);
-        td_js_node *value = parse_expression(p);
-        (void)expect(p, ":");
-        label = malloc(strlen("case") + 1);
-        if (label != NULL) {
-          snprintf(label, strlen("case") + 1, "%s", "case");
-        }
-        td_js_node *body = node_new(TD_JS_BLOCK);
-        while (!p->failed && !peek_is(p, "}") && !peek_ident(p, "case") &&
-               !peek_ident(p, "default")) {
-          td_js_node *stmt = parse_statement(p);
-          if (stmt != NULL) {
-            node_push(body, stmt, NULL);
-          }
-        }
-        td_js_node *entry = node_new(TD_JS_BLOCK);
-        node_push(entry, value, NULL);
-        node_push(entry, body, NULL);
-        node_push(n, entry, label);
-      } else if (peek_ident(p, "default")) {
-        advance(p);
-        (void)expect(p, ":");
-        td_js_node *body = node_new(TD_JS_BLOCK);
-        while (!p->failed && !peek_is(p, "}") && !peek_ident(p, "case") &&
-               !peek_ident(p, "default")) {
-          td_js_node *stmt = parse_statement(p);
-          if (stmt != NULL) {
-            node_push(body, stmt, NULL);
-          }
-        }
-        char *label = strdup("default");
-        node_push(n, body, label);
-      } else {
-        parse_error(p, "bad switch body");
-        break;
-      }
-    }
-    (void)expect(p, "}");
-    return n;
+    accept(p, ";");
+    return NULL;
   }
   if (peek_ident(p, "try")) {
     advance(p);

@@ -1538,6 +1538,18 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
     return v_num(to_num(arg));
   }
   if (callee->type == TD_JS_IDENT && callee->name != NULL &&
+      strcmp(callee->name, "URLSearchParams") == 0) {
+    obj *o = obj_new(c, 0);
+    value v = v_undef();
+    v.type = V_OBJ;
+    v.o = o;
+    obj_set(c, v, "get", make_native(c, 5, NULL, NULL, NULL));
+    obj_set(c, v, "getAll", make_native(c, 5, NULL, NULL, NULL));
+    obj_set(c, v, "has", make_native(c, 4, NULL, NULL, NULL));
+    obj_set(c, v, "toString", make_native(c, 5, NULL, NULL, NULL));
+    return v;
+  }
+  if (callee->type == TD_JS_IDENT && callee->name != NULL &&
       strcmp(callee->name, "Promise") == 0) {
     obj *o = obj_new(c, 0);
     value v = v_undef();
@@ -2086,6 +2098,9 @@ static value eval_binary(ctx *c, scope *s, td_js_node *n) {
     }
     return v_bool(to_num(a) != to_num(b));
   }
+  if (strcmp(op, "instanceof") == 0) {
+    return v_bool(0);
+  }
   if (strcmp(op, "in") == 0) {
     if (b.type != V_OBJ || b.o == NULL) {
       return v_bool(0);
@@ -2179,7 +2194,18 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
     case TD_JS_STRING: return v_str(n->str);
     case TD_JS_BOOL: return v_bool(n->num != 0);
     case TD_JS_NULL: return v_undef();
-    case TD_JS_IDENT: return scope_get(s, n->name);
+    case TD_JS_IDENT:
+      if (n->name != NULL && strcmp(n->name, "location") == 0) {
+        obj *o = obj_new(c, 0);
+        value v = v_undef();
+        v.type = V_OBJ;
+        v.o = o;
+        obj_set(c, v, "search", v_str(""));
+        obj_set(c, v, "href", v_str(""));
+        obj_set(c, v, "pathname", v_str("/"));
+        return v;
+      }
+      return scope_get(s, n->name);
     case TD_JS_ARRAY: {
       obj *o = obj_new(c, 1);
       for (size_t i = 0; i < n->nkids; i++) {
@@ -2306,6 +2332,17 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
         return eval_expr(c, s, n->kids[0]);
       }
       value a = eval_expr(c, s, n->kids[0]);
+      if (strcmp(n->op, "typeof") == 0) {
+        switch (a.type) {
+          case V_UNDEF: return v_str("undefined");
+          case V_NULL: return v_str("object");
+          case V_BOOL: return v_str("boolean");
+          case V_NUM: return v_str("number");
+          case V_STR: return v_str("string");
+          case V_FUNC: return v_str("function");
+          default: return v_str("object");
+        }
+      }
       if (strcmp(n->op, "await") == 0) {
         if (a.type == V_OBJ && a.o != NULL) {
           prop *res = obj_get(a, "__result");
