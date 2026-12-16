@@ -75,6 +75,7 @@ echo 'Pre-build check 4/4: installer progress, RPM resolver, firmware and native
 bash tests/test-install-desktop-profile.sh
 bash tests/test-resolve-packages.sh
 bash tests/test-prune-firmware.sh
+bash tests/test-media-lock.sh
 bash App/TMS/tests/media/run-capture-mask-reader-fixture.sh
 bash App/TMS/tests/media/run-capture-mask-gpu-fixture.sh
 preflight_done

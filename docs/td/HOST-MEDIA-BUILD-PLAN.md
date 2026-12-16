@@ -118,11 +118,18 @@ verify=ok
 tamper=detected
 ```
 
-Still to wire (after the running image build finishes so the build scripts are
-not edited mid-run):
+Landed since:
 
-1. `host-media-build.sh build` invoking the existing builders with the lock env
-   and `media_cache_record` on success.
-2. `build.sh`/guest steps 14–17 check `media_cache_ok` first; guest only
-   installs the resulting RPMs.
-3. Drop the guest media toolchain install phase.
+- `host-media-build.sh build` runs the AMD Mesa / Intel media / Intel Mesa /
+  FFmpeg builders with the lock env and records each RPM into the cache
+  (skips any component whose manifest still matches the lock).
+- `build/media-prepare.sh` verifies/creates the cache and copies the RPMs into
+  `TMOS-data/output/TMOS/packages` for the image build.
+- `tests/test-media-lock.sh` (wired into preflight) checks lock parsing, cache
+  verify, tamper detection and the owner-only `--update` guard.
+
+Still to wire (after the running image build finishes):
+
+1. Call `build/media-prepare.sh` from `build.sh` before steps 14–17 and make the
+   guest skip its compile phases when the cache is present.
+2. Drop the guest media toolchain install phase.
