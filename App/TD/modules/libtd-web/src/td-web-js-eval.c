@@ -1039,10 +1039,17 @@ static value call_function(ctx *c, value fn, value *args, size_t argc) {
 
 /* Builtins: console.log, String(), Number(), Math.* */
 static int is_builtin_console(td_js_node *callee) {
-  return callee->type == TD_JS_MEMBER && callee->name != NULL &&
-         strcmp(callee->name, "log") == 0 && callee->nkids == 1 &&
-         callee->kids[0]->type == TD_JS_IDENT && callee->kids[0]->name != NULL &&
-         strcmp(callee->kids[0]->name, "console") == 0;
+  if (callee->type != TD_JS_MEMBER || callee->name == NULL ||
+      callee->nkids != 1 || callee->kids[0]->type != TD_JS_IDENT ||
+      callee->kids[0]->name == NULL ||
+      strcmp(callee->kids[0]->name, "console") != 0) {
+    return 0;
+  }
+  return strcmp(callee->name, "log") == 0 ||
+         strcmp(callee->name, "error") == 0 ||
+         strcmp(callee->name, "warn") == 0 ||
+         strcmp(callee->name, "info") == 0 ||
+         strcmp(callee->name, "debug") == 0;
 }
 
 static void log_value(ctx *c, value v) {
@@ -1470,6 +1477,12 @@ static value array_method(ctx *c, const char *name, obj *arr, value *args,
 
 static value eval_call(ctx *c, scope *s, td_js_node *n) {
   td_js_node *callee = n->kids[0];
+  if (callee->type == TD_JS_IDENT && callee->name != NULL &&
+      (strcmp(callee->name, "setInterval") == 0 ||
+       strcmp(callee->name, "clearInterval") == 0 ||
+       strcmp(callee->name, "clearTimeout") == 0)) {
+    return v_num(0);
+  }
   if (callee->type == TD_JS_IDENT && callee->name != NULL &&
       strcmp(callee->name, "setTimeout") == 0 && n->nkids > 1) {
     value fn = eval_expr(c, s, n->kids[1]);
@@ -2345,6 +2358,33 @@ static void exec_stmt(ctx *c, scope *s, td_js_node *n) {
       }
       c->break_flag = 0;
       c->continue_flag = 0;
+      break;
+    }
+    case TD_JS_TRY: {
+      int outer_failed = c->failed;
+      c->failed = 0;
+      exec_stmt(c, s, n->kids[0]);
+      if (c->failed) {
+        char msg[320];
+        snprintf(msg, sizeof(msg), "%s", c->err);
+        c->failed = 0;
+        if (n->nkids > 1) {
+          scope *catch_scope = scope_push(c, s);
+          if (n->name != NULL) {
+            scope_define(c, catch_scope, n->name, v_str(msg));
+          }
+          exec_stmt(c, catch_scope, n->kids[1]);
+        } else {
+          c->failed = 1;
+          snprintf(c->err, sizeof(c->err), "%s", msg);
+        }
+      }
+      if (n->nkids > 2) {
+        exec_stmt(c, s, n->kids[n->nkids - 1]);
+      }
+      if (outer_failed && !c->failed) {
+        c->failed = 1;
+      }
       break;
     }
     case TD_JS_THROW: {

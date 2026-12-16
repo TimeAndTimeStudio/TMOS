@@ -1111,6 +1111,24 @@ static td_js_node *parse_statement(parser *p) {
     node_push(n, parse_statement(p), NULL);
     return n;
   }
+  if (peek_ident(p, "try")) {
+    advance(p);
+    td_js_node *n = node_new(TD_JS_TRY);
+    node_push(n, parse_block(p), NULL);
+    if (peek_ident(p, "catch")) {
+      advance(p);
+      if (accept(p, "(")) {
+        n->name = take_ident(p);
+        (void)expect(p, ")");
+      }
+      node_push(n, parse_block(p), NULL);
+    }
+    if (peek_ident(p, "finally")) {
+      advance(p);
+      node_push(n, parse_block(p), NULL);
+    }
+    return n;
+  }
   if (peek_ident(p, "throw")) {
     advance(p);
     td_js_node *n = node_new(TD_JS_THROW);
