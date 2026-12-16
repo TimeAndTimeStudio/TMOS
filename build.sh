@@ -99,8 +99,16 @@ printf 'build: mirror lock = %s (official, huawei, freedif)\n' "$locked_mirror" 
 if [[ ${TMOS_BUILD_GUEST:-0} != 1 ]]; then
   # Prompt for sudo upfront on the user's live terminal before the TUI opens
   # so Step 1/21 (Update all TMOS apps, including TMF) runs non-interactively.
+  # Only ask for sudo when it is actually needed: installing the QEMU tools
+  # or when /dev/kvm is not accessible to this user. With the tools installed
+  # and KVM available the whole host pipeline runs unprivileged (the guest has
+  # its own scoped NOPASSWD rule).
   if command -v sudo >/dev/null 2>&1; then
-    sudo -v || { printf 'build: sudo authentication failed.\n' >&2; exit 1; }
+    if ! command -v qemu-system-x86_64 >/dev/null 2>&1 ||
+       ! command -v qemu-img >/dev/null 2>&1 ||
+       [[ ! -r /dev/kvm ]]; then
+      sudo -v || { printf 'build: sudo authentication failed.\n' >&2; exit 1; }
+    fi
   fi
   # The host needs a QEMU system emulator to drive the build VM, so check for
   # it here before the pipeline starts. Install qemu-system-x86 when the
