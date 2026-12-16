@@ -727,6 +727,23 @@ if wait_active tmos-tmc-server.service; then
 else
   bad tmc-ui-page "tmos-tmc-server.service is not active"
 fi
+# 8c) native engine: render the TMC page through libtd-web (no Chromium) and
+#     require catalog cards in the resulting DOM/layout.
+if [[ -x /opt/tmos/bin/td-web-page ]]; then
+  engine_out=$(LD_LIBRARY_PATH=/opt/tmos/lib TD_WEB_RUN=1 TD_WEB_DUMP=1 TD_WEB_BASE=http://127.0.0.1:8650     timeout 60 /opt/tmos/bin/td-web-page /opt/tmos/apps/tmc/web/index.html     1000 2>/dev/null)
+  articles=$(printf '%s' "$engine_out" | grep -o 'count(article)=[0-9]*' |
+    head -1 | cut -d= -f2)
+  engine_layout=$(printf '%s' "$engine_out" | grep -o 'layout: .*' | head -1)
+  if [[ -n "$articles" && "$articles" -gt 0 ]]; then
+    pass engine-tmc-cards
+    say "engine: articles=$articles ${engine_layout}"
+  else
+    bad engine-tmc-cards "no cards via libtd-web (${engine_layout:-no layout})"
+  fi
+else
+  bad engine-tmc-cards "td-web-page probe missing from the image"
+fi
+
 if [[ -x /opt/tmos/bin/tmc-ui ]]; then
   say "tmc-ui: launching the TMC UI as the desktop user"
   setsid /opt/tmos/bin/tmc-ui >/dev/null 2>&1 &

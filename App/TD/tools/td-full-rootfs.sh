@@ -227,6 +227,10 @@ for app in "${APPS[@]}"; do
   cp -a "$TD_ROOT/modules/$app/build/$app" "$DEST/opt/tmos/bin/"
 done
 cp -a "$TD_ROOT"/modules/*/build/libtd-*.so* "$DEST/opt/tmos/lib/"
+# Native web engine probe: renders a real app page through libtd-web.
+if [[ -x "$TD_ROOT/modules/libtd-web/build/td-web-page" ]]; then
+  cp -a "$TD_ROOT/modules/libtd-web/build/td-web-page" "$DEST/opt/tmos/bin/"
+fi
 install -m 0755 "$TD_ROOT/tools/td-desktop-login.sh" \
   "$DEST/opt/tmos/bin/td-desktop-login"
 # Open the native TMC web UI (td-tmc serves it) in the shipped TMB browser.
