@@ -420,7 +420,8 @@ static int layout_node(const td_web_node *node, struct paint_ctx *ctx, int x,
     /* Flex containers are treated as blocks (documented limitation). */
     if (st->display == TD_WEB_DISPLAY_INLINE && node->name != NULL &&
         !is_block_tag(node->name)) {
-      int h = layout_text(node, ctx, inner_x, inner_y, content_w, st);
+      /* Inline containers hold their text in children (span, b, small, …). */
+      int h = layout_children(node, ctx, inner_x, inner_y, content_w, st);
       return st->margin[0] + h + st->margin[2];
     }
   }

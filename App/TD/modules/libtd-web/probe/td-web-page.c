@@ -99,6 +99,22 @@ int main(int argc, char **argv) {
     return 0;
   }
 
+  if (getenv("TD_WEB_DUMP") != NULL) {
+    const td_web_node *g = td_web_dom_by_id(doc->root, "grid");
+    printf("grid=%p\n", (const void *)g);
+    if (g != NULL) {
+      printf("grid children=%zu count(article)=%zu\n",
+             (size_t)(g->first_child != NULL), td_web_dom_count(g, "article"));
+      for (const td_web_node *c = g->first_child; c != NULL;
+           c = c->next_sibling) {
+        char txt[128] = "";
+        td_web_dom_text(c, txt, sizeof(txt));
+        printf("child tag=%s text=[%.80s]\n", c->name != NULL ? c->name : "?",
+               txt);
+      }
+    }
+  }
+
   struct rec rec;
   memset(&rec, 0, sizeof(rec));
   td_web_painter painter = {on_fill, on_text};
