@@ -80,7 +80,10 @@ struct obj {
   size_t cap;
 };
 
+#define FUNC_MAGIC 0x46554e43u
+
 struct func {
+  unsigned magic;
   td_js_node *node; /* TD_JS_FUNC / TD_JS_FUNC_EXPR */
   scope *closure;
   int native;       /* 0 = script function; >0 = host method id */
@@ -635,6 +638,7 @@ static value make_native(ctx *c, int id, const char *str, obj *o,
     ctx_error(c, "out of memory");
     return v_undef();
   }
+  f->magic = FUNC_MAGIC;
   f->native = id;
   f->self_str = str;
   f->self_obj = o;
@@ -877,6 +881,10 @@ static value call_function(ctx *c, value fn, value *args, size_t argc) {
     ctx_error(c, "call of a non-function");
     return v_undef();
   }
+  if (fn.fn->magic != FUNC_MAGIC) {
+    ctx_error(c, "call of a corrupt function value");
+    return v_undef();
+  }
   if (fn.fn->native == 70) {
     /* class: build an instance with per-instance methods bound to `this` */
     td_js_node *cls = fn.fn->node;
@@ -891,6 +899,7 @@ static value call_function(ctx *c, value fn, value *args, size_t argc) {
       if (m == NULL) {
         continue;
       }
+      m->magic = FUNC_MAGIC;
       m->node = cls->kids[i];
       m->closure = ms;
       value mv = v_undef();
@@ -1538,13 +1547,6 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
   if (callee->type == TD_JS_IDENT && callee->name != NULL &&
       (strcmp(callee->name, "requestAnimationFrame") == 0 ||
        strcmp(callee->name, "cancelAnimationFrame") == 0)) {
-    if (strcmp(callee->name, "requestAnimationFrame") == 0 && n->nkids > 1) {
-      value fn = eval_expr(c, s, n->kids[1]);
-      if (fn.type == V_FUNC) {
-        value ts = v_num(0);
-        call_function(c, fn, &ts, 1);
-      }
-    }
     return v_num(0);
   }
   if (callee->type == TD_JS_IDENT && callee->name != NULL &&
@@ -1594,6 +1596,7 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
     for (int i = 0; i < 3; i++) {
       func *f = calloc(1, sizeof(*f));
       if (f != NULL) {
+        f->magic = FUNC_MAGIC;
         f->native = 6;
         f->self_obj = o;
         value fv = v_undef();
@@ -1677,10 +1680,13 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
       func *f2 = calloc(1, sizeof(*f2));
       func *f3 = calloc(1, sizeof(*f3));
       if (f1 != NULL && f2 != NULL && f3 != NULL) {
+        f1->magic = FUNC_MAGIC;
         f1->native = 6;
         f1->self_obj = arg.o;
+        f2->magic = FUNC_MAGIC;
         f2->native = 6;
         f2->self_obj = arg.o;
+        f3->magic = FUNC_MAGIC;
         f3->native = 6;
         f3->self_obj = arg.o;
         value fv = v_undef();
@@ -1765,6 +1771,7 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
       if (f == NULL) {
         continue;
       }
+      f->magic = FUNC_MAGIC;
       f->native = (mi == 2) ? 4 : (mi == 3 ? 3 : 3);
       value fv = v_undef();
       fv.type = V_FUNC;
@@ -2288,6 +2295,7 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
         ctx_error(c, "out of memory");
         return v_undef();
       }
+      f->magic = FUNC_MAGIC;
       f->node = n;
       f->closure = s;
       f->native = 70;
@@ -2302,6 +2310,7 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
         ctx_error(c, "out of memory");
         return v_undef();
       }
+      f->magic = FUNC_MAGIC;
       f->node = n;
       f->closure = s;
       value v = v_undef();
@@ -2539,6 +2548,8 @@ static void hoist_functions(ctx *c, scope *s, td_js_node *block) {
         ctx_error(c, "out of memory");
         return;
       }
+      f->magic = FUNC_MAGIC;
+      f->magic = FUNC_MAGIC;
       f->node = n;
       f->closure = s;
       value v = v_undef();

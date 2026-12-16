@@ -15,7 +15,9 @@ Owner: Time And Time Studio · Repo: `/home/timeandtime/Documents/EDIT/TMOS` · 
 - Open: class + switch parsers landed. TMT advances 439 -> 1245 (next edge).
   TMF segfaults in call_function: node->kids invalid (call_function ~line 1063
   of td-web-js-eval.c) -> a V_FUNC value holds a bad node/pointer. Next:
-  audit V_FUNC producers (class methods, then/catch, executor) for stale fn.
+  func values now carry a magic word (corrupt values error instead of crashing);
+  requestAnimationFrame no longer recurses immediately. TMF still dumps core.
+  Next: run the -g lib under gdb if installable, else bisect TMF scripts.
 - Blocked on user: USB build (`./build.sh` + sudo), AMD RX 6600, Intel N100.
 
 ## Key commands
