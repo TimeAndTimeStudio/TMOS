@@ -168,10 +168,13 @@ static void collect(struct loader *l, const td_web_node *node) {
         const char *src = td_web_node_attr(n, "src");
         char *text = NULL;
         size_t len = 0;
+        char script_dir[2048];
+        snprintf(script_dir, sizeof(script_dir), "%s", l->dir);
         if (src != NULL) {
           char path[2048];
           if (resolve_rel(l->dir, src, path, sizeof(path))) {
             text = read_text(path, &len);
+            dir_of(path, script_dir, sizeof(script_dir));
           }
         }
         if (text == NULL && n->first_child != NULL && n->first_child->text) {
@@ -206,7 +209,8 @@ static void collect(struct loader *l, const td_web_node *node) {
             }
             spec[n] = '\0';
             char dep[2048];
-            if (spec[0] == '.' && resolve_rel(l->dir, spec, dep, sizeof(dep))) {
+            if (spec[0] == '.' &&
+                resolve_rel(script_dir, spec, dep, sizeof(dep))) {
               size_t dlen = 0;
               char *dtext = read_text(dep, &dlen);
               if (dtext != NULL && l->doc->script_count < MAX_SCRIPTS) {

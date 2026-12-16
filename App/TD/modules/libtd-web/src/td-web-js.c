@@ -1067,6 +1067,18 @@ static td_js_node *parse_expression(parser *p) {
   return left;
 }
 
+static td_js_node *parse_comma(parser *p) {
+  td_js_node *left = parse_expression(p);
+  while (!p->failed && accept(p, ",")) {
+    td_js_node *n = node_new(TD_JS_BINARY);
+    snprintf(n->op, sizeof(n->op), ",");
+    node_push(n, left, NULL);
+    node_push(n, parse_expression(p), NULL);
+    left = n;
+  }
+  return left;
+}
+
 static td_js_node *parse_var(parser *p) {
   advance(p); /* var/let/const */
   td_js_node *block = node_new(TD_JS_BLOCK);
@@ -1199,7 +1211,7 @@ static td_js_node *parse_statement(parser *p) {
         init = parse_var(p);
       } else {
         init = node_new(TD_JS_EXPR_STMT);
-        node_push(init, parse_expression(p), NULL);
+        node_push(init, parse_comma(p), NULL);
         accept(p, ";");
       }
     } else {
@@ -1239,7 +1251,7 @@ static td_js_node *parse_statement(parser *p) {
     node_push(n, cond, NULL);
     td_js_node *step = NULL;
     if (!peek_is(p, ")")) {
-      step = parse_expression(p);
+      step = parse_comma(p);
     }
     (void)expect(p, ")");
     node_push(n, step, NULL);

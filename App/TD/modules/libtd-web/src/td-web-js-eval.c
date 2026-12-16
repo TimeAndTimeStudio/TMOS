@@ -1583,6 +1583,19 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
       strcmp(callee->kids[0]->name, "performance") == 0) {
     return v_num(0);
   }
+  if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
+      strcmp(callee->name, "randomUUID") == 0) {
+    return v_str("00000000-0000-4000-8000-000000000000");
+  }
+  if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
+      callee->nkids == 1 && callee->kids[0]->type == TD_JS_IDENT &&
+      callee->kids[0]->name != NULL &&
+      strcmp(callee->kids[0]->name, "crypto") == 0) {
+    if (strcmp(callee->name, "randomUUID") == 0) {
+      return v_str("00000000-0000-4000-8000-000000000000");
+    }
+    return v_num(0);
+  }
   if (callee->type == TD_JS_IDENT && callee->name != NULL &&
       (strcmp(callee->name, "MutationObserver") == 0 ||
        strcmp(callee->name, "ResizeObserver") == 0 ||
