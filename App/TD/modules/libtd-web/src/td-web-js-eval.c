@@ -513,10 +513,20 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
     }
   }
   value fn = eval_expr(c, s, callee);
-  value args[16];
+  value args[32];
   size_t argc = 0;
-  for (size_t i = 1; i < n->nkids && argc < 16; i++) {
-    args[argc++] = eval_expr(c, s, n->kids[i]);
+  for (size_t i = 1; i < n->nkids && argc < 32; i++) {
+    td_js_node *kid = n->kids[i];
+    if (kid->type == TD_JS_UNARY && strcmp(kid->op, "spread") == 0) {
+      value src = eval_expr(c, s, kid->kids[0]);
+      if (src.type == V_OBJ && src.o != NULL && src.o->is_array) {
+        for (size_t k = 0; k < src.o->len && argc < 32; k++) {
+          args[argc++] = src.o->items[k];
+        }
+      }
+      continue;
+    }
+    args[argc++] = eval_expr(c, s, kid);
   }
   return call_function(c, fn, args, argc);
 }
@@ -576,6 +586,16 @@ static value eval_binary(ctx *c, scope *s, td_js_node *n) {
       return v_bool(strcmp(to_str(c, a), to_str(c, b)) != 0);
     }
     return v_bool(to_num(a) != to_num(b));
+  }
+  if (strcmp(op, "in") == 0) {
+    if (b.type != V_OBJ || b.o == NULL) {
+      return v_bool(0);
+    }
+    if (b.o->is_array) {
+      long idx = (long)to_num(a);
+      return v_bool(idx >= 0 && (size_t)idx < b.o->len);
+    }
+    return v_bool(obj_get(b, to_str(c, a)) != NULL);
   }
   if (strcmp(op, "<") == 0) {
     return v_bool(to_num(a) < to_num(b));
@@ -648,7 +668,17 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
     case TD_JS_ARRAY: {
       obj *o = obj_new(c, 1);
       for (size_t i = 0; i < n->nkids; i++) {
-        array_push(c, o, eval_expr(c, s, n->kids[i]));
+        td_js_node *kid = n->kids[i];
+        if (kid->type == TD_JS_UNARY && strcmp(kid->op, "spread") == 0) {
+          value src = eval_expr(c, s, kid->kids[0]);
+          if (src.type == V_OBJ && src.o != NULL && src.o->is_array) {
+            for (size_t k = 0; k < src.o->len; k++) {
+              array_push(c, o, src.o->items[k]);
+            }
+          }
+          continue;
+        }
+        array_push(c, o, eval_expr(c, s, kid));
       }
       value v = v_undef();
       v.type = V_OBJ;

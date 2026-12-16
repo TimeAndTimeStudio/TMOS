@@ -580,6 +580,45 @@ static td_js_node *parse_primary(parser *p) {
     return NULL;
   }
   td_js_node *n = NULL;
+  if (peek_is(p, "/")) {
+    /* Regular expression literal: kept as its source text; the engine has no
+     * RegExp object yet, so callers pass it through untouched. */
+    const char *src = p->lx.src;
+    size_t i = (size_t)(p->cur.start - src) + 1;
+    int in_class = 0;
+    for (; i < p->lx.len; i++) {
+      char c = src[i];
+      if (c == '\\') {
+        i++;
+        continue;
+      }
+      if (c == '[') {
+        in_class = 1;
+      } else if (c == ']') {
+        in_class = 0;
+      } else if (c == '/' && !in_class) {
+        break;
+      }
+    }
+    size_t start = (size_t)(p->cur.start - src);
+    size_t endpos = i < p->lx.len ? i + 1 : p->lx.len;
+    while (endpos < p->lx.len && isalpha((unsigned char)src[endpos]) != 0) {
+      endpos++;
+    }
+    n = node_new(TD_JS_STRING);
+    if (n != NULL) {
+      size_t n_len = endpos - start;
+      n->str = malloc(n_len + 1);
+      if (n->str != NULL) {
+        memcpy(n->str, src + start, n_len);
+        n->str[n_len] = '\0';
+      }
+    }
+    p->lx.pos = endpos;
+    lex_next(&p->lx, &p->cur);
+    depth--;
+    return n;
+  }
   if (peek_is(p, "(")) {
     td_js_node *arrow = try_arrow_paren(p);
     if (arrow != NULL) {
@@ -638,7 +677,14 @@ static td_js_node *parse_primary(parser *p) {
     advance(p);
     n = node_new(TD_JS_ARRAY);
     while (!p->failed && !peek_is(p, "]")) {
-      node_push(n, parse_expression(p), NULL);
+      if (accept(p, "...")) {
+        td_js_node *sp = node_new(TD_JS_UNARY);
+        snprintf(sp->op, sizeof(sp->op), "spread");
+        node_push(sp, parse_expression(p), NULL);
+        node_push(n, sp, NULL);
+      } else {
+        node_push(n, parse_expression(p), NULL);
+      }
       if (!accept(p, ",")) {
         break;
       }
@@ -660,6 +706,7 @@ static td_js_node *parse_primary(parser *p) {
         if (p->cur.type == TK_STRING) {
           key = p->cur.str;
           p->cur.str = NULL;
+          advance(p);
         } else {
           key = take_ident(p);
         }
@@ -750,7 +797,14 @@ static td_js_node *parse_postfix(parser *p) {
       td_js_node *c = node_new(TD_JS_CALL);
       node_push(c, n, NULL);
       while (!p->failed && !peek_is(p, ")")) {
-        node_push(c, parse_expression(p), NULL);
+        if (accept(p, "...")) {
+          td_js_node *sp = node_new(TD_JS_UNARY);
+          snprintf(sp->op, sizeof(sp->op), "spread");
+          node_push(sp, parse_expression(p), NULL);
+          node_push(c, sp, NULL);
+        } else {
+          node_push(c, parse_expression(p), NULL);
+        }
         if (!accept(p, ",")) {
           break;
         }
@@ -806,13 +860,22 @@ static int bin_prec(const char *op, size_t len) {
 
 static td_js_node *parse_binary(parser *p, int min_prec) {
   td_js_node *left = parse_unary(p);
-  while (!p->failed && left != NULL && p->cur.type == TK_PUNCT) {
-    int prec = bin_prec(p->cur.start, p->cur.len);
+  while (!p->failed && left != NULL) {
+    int prec = 0;
+    char op[8] = {0};
+    if (p->cur.type == TK_PUNCT) {
+      prec = bin_prec(p->cur.start, p->cur.len);
+    } else if (p->cur.type == TK_IDENT && p->cur.len == 2 &&
+               memcmp(p->cur.start, "in", 2) == 0) {
+      prec = 4;
+      snprintf(op, sizeof(op), "in");
+    }
     if (prec == 0 || prec < min_prec) {
       break;
     }
-    char op[8] = {0};
-    memcpy(op, p->cur.start, p->cur.len);
+    if (op[0] == '\0') {
+      memcpy(op, p->cur.start, p->cur.len);
+    }
     advance(p);
     td_js_node *right = parse_binary(p, prec + 1);
     td_js_node *n = node_new(TD_JS_BINARY);

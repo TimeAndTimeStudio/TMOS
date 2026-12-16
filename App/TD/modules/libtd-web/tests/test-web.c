@@ -273,6 +273,20 @@ static void test_js_parse(void) {
 
   td_web_js_free(prog);
 
+  /* Modern syntax the app pages use: arrows, templates, spread, string keys,
+   * async/await and the fetch response shape. */
+  const char *modern =
+      "async function api(url, options = {}) {"
+      "  const response = await fetch(url, { ...options, headers: {"
+      "    ...(options.body ? { 'Content-Type': 'application/json' } : {}),"
+      "    ...(options.headers || {}) } });"
+      "  return response;"
+      "}"
+      "const twice = (a) => a * 2;"
+      "const name = 'x';"
+      "api('/api/apps');";
+  CHECK(td_web_js_parse(modern, strlen(modern), err, sizeof(err)) != NULL);
+
   /* Syntax errors are reported, not crashed on. */
   const char *bad = "var = ;";
   CHECK(td_web_js_parse(bad, strlen(bad), err, sizeof(err)) == NULL);
@@ -310,6 +324,15 @@ static void test_js_run(void) {
                              sizeof(err)),
                0);
   CHECK(strstr(log, "3") != NULL);
+
+  const char *tmpl =
+      "const twice = (a) => a * 2;"
+      "const name = 'x';"
+      "console.log(`${name}=${twice(3)}`);";
+  CHECK_EQ_INT(td_web_js_run(tmpl, strlen(tmpl), log, sizeof(log), err,
+                             sizeof(err)),
+               0);
+  CHECK(strstr(log, "x=6") != NULL);
 
   CHECK_EQ_INT(td_web_js_run("var x = ;", 10, log, sizeof(log), err,
                              sizeof(err)),
