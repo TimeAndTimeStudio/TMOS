@@ -13,9 +13,9 @@ Rules:
 
 | Node feature | C module | Status |
 |---|---|---|
-| HTTP server on 127.0.0.1:8250 + web assets | `td-tmc-http.c` | done (server + static) |
+| HTTP server + static web assets | `td-tmc-http.c` | done (JSON API + path-safe static; unit serves 8650 = the TMA startup URL) |
 | `/api/health` | `td-tmc-http.c` | done |
-| `/api/apps` catalog | `td-tmc` apps model + desktop scan | done |
+| `/api/apps` catalog | `td-tmc` apps model + desktop scan | done (crash on .desktop without trailing newline fixed; regression test) |
 | `/api/launch` (spawn, terminal/managed) | `td-tmc-http.c` + `td-apps-spawn` | done |
 | `/api/blacklist` get/set | `td-tmc-http.c` | done |
 | `/api/mirrors` + `/api/mirrors/plan` | `td-tmc-http.c` + mirrors model | done |
@@ -26,8 +26,17 @@ Rules:
 | DNF mirror selection UX quirks | C plan model | **gap**: verify the web UI against C responses |
 | process identity / close plan | C process identity | **gap**: verify TMB launch hand-off |
 
-Next concrete work: finish the three “gap” rows above, then run the TMC web UI
-against `td-tmc` in QEMU and diff behaviour before deleting `App/TMC`.
+Verified on the host (2026-12-16): `td-tmc --serve /usr/share/applications`
+with `TD_TMC_WEB_DIR=<bundle>/web` answers `/` 200 (2718 B,
+`<title>TMC · App Center</title>`), `/js/app.js` 200 (12692 B),
+`/css/style.css` 200, `/wallpaper.html` `/dnf.html` `/servers.html` 200,
+`/api/health|apps|blacklist|mirrors|wallpapers|services` 200, and
+`/../state/...` 404 (traversal blocked). Remaining parity gap: the Node API
+also returns `iconUrl` + `workingDirectory` and serves `/api/icons/<id>`
+(native C returns 404 there, so the UI simply renders without icons).
+
+Next concrete work: finish the three “gap” rows above, then diff the C
+responses against Node field-by-field (icons/working directory first).
 
 ## Remaining apps (checklists to be written after TMC)
 
