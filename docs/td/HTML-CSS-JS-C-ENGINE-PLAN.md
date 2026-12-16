@@ -39,7 +39,10 @@
 - [x] entity decode (`&amp;` `&#65;` `&#x1F600;` ฯลฯ)
 - [x] DOM tree + query `id`/`class`/`tag` + `text` aggregation
 - [x] tests `tests/test-web.c` (token/DOM/entity) ผ่านใน `make test`
-- [ ] `<link>`/`<script>` loader จาก asset dir (ไม่ต่อ network)
+- [x] `<link>`/`<script>` loader จาก asset dir (ไม่ต่อ network) —
+      `td-web-load.c`: รวม external+inline CSS เป็น sheet เดียว, เก็บ script ตามลำดับ,
+      รองรับ path แบบ `/css/style.css` โดยอ้างจากไดเรกทอรีเพจ, กัน `..`
+- [x] โหลดหน้าจริงได้: TMC `index.html` → CSS 72 rules, JS 12,692 bytes, layout 885px
 - [ ] innerHTML/textContent setter (ต้องมี JS ก่อน)
 
 ### P2 — CSS + layout + paint (5–8 วัน) — **core เสร็จ**

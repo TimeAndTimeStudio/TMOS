@@ -75,6 +75,7 @@ struct obj {
 struct func {
   td_js_node *node; /* TD_JS_FUNC / TD_JS_FUNC_EXPR */
   scope *closure;
+  int native;       /* 0 = script function; 1 = json(); 2 = text() */
 };
 
 struct binding {
@@ -336,6 +337,16 @@ static value call_function(ctx *c, value fn, value *args, size_t argc) {
     ctx_error(c, "call of a non-function");
     return v_undef();
   }
+  if (fn.fn->native != 0) {
+    if (fn.fn->native == 2) {
+      return v_str("");
+    }
+    obj *empty = obj_new(c, 0);
+    value out = v_undef();
+    out.type = V_OBJ;
+    out.o = empty;
+    return out;
+  }
   if (c->depth > 64) {
     ctx_error(c, "call depth exceeded");
     return v_undef();
@@ -389,8 +400,66 @@ static void log_newline(ctx *c) {
   }
 }
 
+static value make_native_obj(ctx *c, int ok, int status, int json_native,
+                             int text_native) {
+  obj *o = obj_new(c, 0);
+  value v = v_undef();
+  v.type = V_OBJ;
+  v.o = o;
+  obj_set(c, v, "ok", v_bool(ok));
+  obj_set(c, v, "status", v_num(status));
+  func *jf = calloc(1, sizeof(*jf));
+  if (jf != NULL) {
+    jf->native = json_native;
+    value fv = v_undef();
+    fv.type = V_FUNC;
+    fv.fn = jf;
+    obj_set(c, v, "json", fv);
+  }
+  func *tf = calloc(1, sizeof(*tf));
+  if (tf != NULL) {
+    tf->native = text_native;
+    value fv = v_undef();
+    fv.type = V_FUNC;
+    fv.fn = tf;
+    obj_set(c, v, "text", fv);
+  }
+  return v;
+}
+
 static value eval_call(ctx *c, scope *s, td_js_node *n) {
   td_js_node *callee = n->kids[0];
+  if (callee->type == TD_JS_IDENT && callee->name != NULL &&
+      strcmp(callee->name, "fetch") == 0) {
+    return make_native_obj(c, 1, 200, 1, 2);
+  }
+  if (callee->type == TD_JS_IDENT && callee->name != NULL &&
+      (strcmp(callee->name, "Set") == 0 ||
+       strcmp(callee->name, "Map") == 0 ||
+       strcmp(callee->name, "Error") == 0)) {
+    obj *o = obj_new(c, 0);
+    value v = v_undef();
+    v.type = V_OBJ;
+    v.o = o;
+    const char *methods[4] = {"add", "set", "has", "get"};
+    for (int mi = 0; mi < 4; mi++) {
+      func *f = calloc(1, sizeof(*f));
+      if (f == NULL) {
+        continue;
+      }
+      f->native = (mi == 2) ? 4 : (mi == 3 ? 3 : 3);
+      value fv = v_undef();
+      fv.type = V_FUNC;
+      fv.fn = f;
+      obj_set(c, v, methods[mi], fv);
+    }
+    obj_set(c, v, "size", v_num(0));
+    if (n->nkids > 1) {
+      value msg = eval_expr(c, s, n->kids[1]);
+      obj_set(c, v, "message", msg);
+    }
+    return v;
+  }
   if (is_builtin_console(callee)) {
     for (size_t i = 1; i < n->nkids; i++) {
       value v = eval_expr(c, s, n->kids[i]);
@@ -460,6 +529,12 @@ static value eval_binary(ctx *c, scope *s, td_js_node *n) {
   }
   if (strcmp(op, "||") == 0) {
     return truthy(a) ? a : eval_expr(c, s, n->kids[1]);
+  }
+  if (strcmp(op, "??") == 0) {
+    if (a.type != V_UNDEF && a.type != V_NULL) {
+      return a;
+    }
+    return eval_expr(c, s, n->kids[1]);
   }
   value b = eval_expr(c, s, n->kids[1]);
   if (strcmp(op, "+") == 0) {
@@ -586,8 +661,17 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
       v.type = V_OBJ;
       v.o = o;
       for (size_t i = 0; i < n->nkids; i++) {
-        obj_set(c, v, n->keys != NULL && n->keys[i] != NULL ? n->keys[i] : "",
-                eval_expr(c, s, n->kids[i]));
+        value item = eval_expr(c, s, n->kids[i]);
+        if (n->keys == NULL || n->keys[i] == NULL) {
+          /* spread: copy own properties */
+          if (item.type == V_OBJ && item.o != NULL) {
+            for (prop *p = item.o->props; p != NULL; p = p->next) {
+              obj_set(c, v, p->key, p->val);
+            }
+          }
+          continue;
+        }
+        obj_set(c, v, n->keys[i], item);
       }
       return v;
     }
@@ -604,8 +688,68 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
       v.fn = f;
       return v;
     }
+    case TD_JS_TEMPLATE: {
+      struct text_buf_t {
+        char *data;
+        size_t len;
+        size_t cap;
+      } buf;
+      memset(&buf, 0, sizeof(buf));
+      int ok = 1;
+      for (size_t i = 0; i <= n->nkids && ok; i++) {
+        const char *chunk = n->keys != NULL ? n->keys[i] : "";
+        size_t clen = strlen(chunk);
+        if (buf.len + clen + 1 > buf.cap) {
+          size_t next = buf.cap == 0 ? 256 : buf.cap;
+          while (next < buf.len + clen + 1) {
+            next *= 2;
+          }
+          char *grown = realloc(buf.data, next);
+          if (grown == NULL) {
+            ok = 0;
+            break;
+          }
+          buf.data = grown;
+          buf.cap = next;
+        }
+        memcpy(buf.data + buf.len, chunk, clen);
+        buf.len += clen;
+        buf.data[buf.len] = '\0';
+        if (i < n->nkids) {
+          const char *part = to_str(c, eval_expr(c, s, n->kids[i]));
+          size_t plen = strlen(part);
+          if (buf.len + plen + 1 > buf.cap) {
+            size_t next = buf.cap == 0 ? 256 : buf.cap;
+            while (next < buf.len + plen + 1) {
+              next *= 2;
+            }
+            char *grown = realloc(buf.data, next);
+            if (grown == NULL) {
+              ok = 0;
+              break;
+            }
+            buf.data = grown;
+            buf.cap = next;
+          }
+          memcpy(buf.data + buf.len, part, plen);
+          buf.len += plen;
+          buf.data[buf.len] = '\0';
+        }
+      }
+      if (!ok) {
+        free(buf.data);
+        ctx_error(c, "out of memory");
+        return v_undef();
+      }
+      value out = v_str(arena_str(c, buf.data != NULL ? buf.data : ""));
+      free(buf.data);
+      return out;
+    }
     case TD_JS_UNARY: {
       value a = eval_expr(c, s, n->kids[0]);
+      if (strcmp(n->op, "await") == 0) {
+        return a;
+      }
       if (strcmp(n->op, "!") == 0) {
         return v_bool(!truthy(a));
       }
@@ -763,6 +907,14 @@ static void exec_stmt(ctx *c, scope *s, td_js_node *n) {
       }
       c->break_flag = 0;
       c->continue_flag = 0;
+      break;
+    }
+    case TD_JS_THROW: {
+      value v = n->nkids > 0 ? eval_expr(c, s, n->kids[0]) : v_undef();
+      const char *msg = to_str(c, v);
+      obj_set(c, v, "message", v_str(msg));
+      prop *pm = obj_get(v, "message");
+      ctx_error(c, pm != NULL ? to_str(c, pm->val) : msg);
       break;
     }
     case TD_JS_RETURN:

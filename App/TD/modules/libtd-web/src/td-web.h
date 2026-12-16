@@ -75,6 +75,9 @@ struct td_web_node {
   char *text;          /* text for text nodes, NULL for elements */
   char *id;            /* decoded id attribute, or NULL */
   char *class_name;    /* decoded class attribute, or NULL */
+  char **attr_names;   /* all attributes, lowercase names */
+  char **attr_values;
+  size_t attr_count;
   td_web_node *parent;
   td_web_node *first_child;
   td_web_node *last_child;
@@ -85,6 +88,9 @@ struct td_web_node {
  * only when allocation fails).  Free with td_web_dom_free. */
 td_web_node *td_web_dom_parse(const char *src, size_t len);
 void td_web_dom_free(td_web_node *node);
+
+/* Attribute lookup (case-sensitive names as stored, lowercase). */
+const char *td_web_node_attr(const td_web_node *node, const char *name);
 
 td_web_node *td_web_dom_by_id(const td_web_node *root, const char *id);
 td_web_node *td_web_dom_by_class(const td_web_node *root, const char *cls);
@@ -187,6 +193,21 @@ typedef struct {
 int td_web_paint(const td_web_node *root, const td_web_stylesheet *sheet,
                  int viewport_w, const td_web_painter *painter, void *user,
                  int *height_out);
+
+/* ---- document loader (P1) --------------------------------------------- */
+
+typedef struct {
+  td_web_node *root;
+  td_web_stylesheet *sheet;
+  char **scripts;      /* concatenated external + inline script sources */
+  size_t script_count;
+} td_web_document;
+
+/* Load an HTML file, its <link rel=stylesheet> files, <style> blocks and
+ * <script src> files (same directory only; no network).  Returns NULL and
+ * fills err on failure. */
+td_web_document *td_web_load(const char *html_path, char *err, size_t err_cap);
+void td_web_document_free(td_web_document *doc);
 
 #ifdef __cplusplus
 }

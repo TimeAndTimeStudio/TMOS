@@ -40,7 +40,9 @@ typedef enum {
   TD_JS_NULL,
   TD_JS_OBJECT,    /* pairs: name[i] + kids[i] */
   TD_JS_ARRAY,     /* kids = elements */
-  TD_JS_FUNC_EXPR  /* like TD_JS_FUNC, anonymous when name is NULL */
+  TD_JS_FUNC_EXPR, /* like TD_JS_FUNC, anonymous when name is NULL */
+  TD_JS_TEMPLATE,  /* keys[] = literal chunks, kids[] = interpolations */
+  TD_JS_THROW      /* kids[0] value */
 } td_js_type;
 
 typedef struct td_js_node td_js_node;

@@ -465,6 +465,20 @@ static int on_token(const td_web_token *tok, void *user) {
       return 1;
     }
     size_t vlen = 0;
+    if (tok->attr_count > 0) {
+      n->attr_names = calloc(tok->attr_count, sizeof(*n->attr_names));
+      n->attr_values = calloc(tok->attr_count, sizeof(*n->attr_values));
+      if (n->attr_names != NULL && n->attr_values != NULL) {
+        for (size_t ai = 0; ai < tok->attr_count; ai++) {
+          n->attr_names[ai] = strdup(tok->attrs[ai].name);
+          n->attr_values[ai] =
+              decode_dup(tok->attrs[ai].value, tok->attrs[ai].value_len);
+          if (n->attr_names[ai] != NULL && n->attr_values[ai] != NULL) {
+            n->attr_count++;
+          }
+        }
+      }
+    }
     const char *id = attr_value(tok, "id", &vlen);
     if (id != NULL && vlen > 0) {
       n->id = decode_dup(id, vlen);
@@ -521,6 +535,18 @@ td_web_node *td_web_dom_parse(const char *src, size_t len) {
   return b.root;
 }
 
+const char *td_web_node_attr(const td_web_node *node, const char *name) {
+  if (node == NULL || name == NULL) {
+    return NULL;
+  }
+  for (size_t i = 0; i < node->attr_count; i++) {
+    if (node->attr_names[i] != NULL && strcmp(node->attr_names[i], name) == 0) {
+      return node->attr_values[i];
+    }
+  }
+  return NULL;
+}
+
 void td_web_dom_free(td_web_node *node) {
   while (node != NULL) {
     td_web_node *next = node->next_sibling;
@@ -532,6 +558,12 @@ void td_web_dom_free(td_web_node *node) {
     free(node->text);
     free(node->id);
     free(node->class_name);
+    for (size_t i = 0; i < node->attr_count; i++) {
+      free(node->attr_names[i]);
+      free(node->attr_values[i]);
+    }
+    free(node->attr_names);
+    free(node->attr_values);
     free(node);
     node = next;
   }
