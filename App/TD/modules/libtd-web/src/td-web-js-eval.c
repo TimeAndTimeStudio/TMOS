@@ -1012,6 +1012,7 @@ static value make_native_obj(ctx *c, int ok, int status, int json_native,
   func *jf = calloc(1, sizeof(*jf));
   if (jf != NULL) {
     jf->native = json_native;
+    jf->self_obj = o;
     value fv = v_undef();
     fv.type = V_FUNC;
     fv.fn = jf;
@@ -1020,6 +1021,7 @@ static value make_native_obj(ctx *c, int ok, int status, int json_native,
   func *tf = calloc(1, sizeof(*tf));
   if (tf != NULL) {
     tf->native = text_native;
+    tf->self_obj = o;
     value fv = v_undef();
     fv.type = V_FUNC;
     fv.fn = tf;
