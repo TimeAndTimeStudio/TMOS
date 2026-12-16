@@ -1,0 +1,12 @@
+[Unit]
+Description=TMOS first-boot hardware check (single log)
+Documentation=file:/var/log/tmos-first-boot-check.log
+ConditionPathExists=!/var/lib/tmos/first-boot-check/complete
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/tmos-first-boot-check
+TimeoutStartSec=900
+Nice=10
+IOSchedulingClass=idle
+UMask=0022

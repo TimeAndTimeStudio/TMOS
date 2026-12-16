@@ -1,0 +1,44 @@
+# td-session.service — the TMOS desktop session (M6: greeter-less session,
+# M8: the installed image boots straight into it).
+#
+# One supervisor owns the compositor and the shell panel, so the panel can only
+# map after the Wayland socket exists and a crash tears both down in reverse
+# order instead of leaving a half-desktop behind.  The compositor runs
+# `--auto`: it drives the first drivable DRM/KMS output (page-flips through
+# libtd-render) and attaches /dev/input when present, but still brings the
+# session up on machines where another display server holds DRM master.
+#
+# XDG_RUNTIME_DIR is created by RuntimeDirectory with mode 0700 because
+# libwayland-server refuses a shared socket directory.
+[Unit]
+Description=TMOS desktop session (compositor + shell panel)
+After=local-fs.target systemd-modules-load.service
+Before=multi-user.target
+# The headless compositor unit is an alternative entry point; both would try to
+# become DRM master and own the same socket name.
+Conflicts=td-compositor.service
+
+[Service]
+Type=simple
+RuntimeDirectory=tmos/session
+RuntimeDirectoryMode=0700
+Environment=XDG_RUNTIME_DIR=/run/tmos/session
+Environment=XDG_CURRENT_DESKTOP=TD
+Environment=XDG_SESSION_TYPE=wayland
+Environment=LC_ALL=C
+# The payload links the libtd-* libraries with no RPATH and td-session spawns
+# the other components by name.
+Environment=LD_LIBRARY_PATH=/opt/tmos/lib
+Environment=PATH=/opt/tmos/bin:/usr/bin:/bin:/usr/sbin:/sbin
+ExecStart=/opt/tmos/bin/td-session --desktop
+# The installed desktop check reads these markers back; journald is not part of
+# the minimal image, so the session log is a plain file on the run tmpfs.
+StandardOutput=append:/run/tmos-session.log
+StandardError=append:/run/tmos-session.log
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

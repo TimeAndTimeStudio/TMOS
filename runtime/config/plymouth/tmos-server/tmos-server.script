@@ -1,0 +1,21 @@
+# Static TMOS Server splash.
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+
+logo.image = Image("watermark.png");
+logo.sprite = Sprite(logo.image);
+caption.image = Image.Text("SERVER", 1, 1, 1, 1, "Sans Bold 26");
+caption.sprite = Sprite(caption.image);
+
+fun refresh_callback()
+  {
+    center_x = Window.GetX() + Window.GetWidth() / 2;
+    center_y = Window.GetY() + Window.GetHeight() / 2;
+    logo.sprite.SetPosition(center_x - logo.image.GetWidth() / 2,
+                            center_y - logo.image.GetHeight() / 2 - 18, 10);
+    caption.sprite.SetPosition(center_x - caption.image.GetWidth() / 2,
+                               center_y + logo.image.GetHeight() / 2 + 6, 20);
+    caption.sprite.SetOpacity(1);
+  }
+
+Plymouth.SetRefreshFunction(refresh_callback);

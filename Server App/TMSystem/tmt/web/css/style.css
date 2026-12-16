@@ -1,0 +1,433 @@
+/* Owner: Time And Time Studio — Date: 2026-10-15 15:40 +0700 */
+
+/* The terminal font is locked: these two files ship with TMT, so metrics —
+   and therefore the character grid — never depend on the host system.
+   Noto Sans Mono covers Latin/box-drawing/blocks, Noto Sans Thai covers Thai;
+   anything else falls through to `monospace`. */
+@font-face {
+  font-family: "TMT Noto Mono";
+  src: url("/fonts/NotoSansMono.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "TMT Noto Thai";
+  src: url("/fonts/NotoSansThai-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: block;
+}
+
+:root {
+  /* TMT profile: angular orange on near-black. */
+  --term-bg: #08090b;
+  --term-fg: #ffffff;
+  --term-font: 15px;
+  --col-w: 9px;
+  --row-h: 22px;
+  --accent: #ff9100;
+
+  /* 16-colour palette — names match ANSI indices (var(--t0) … var(--t15)) */
+  --t0: #111214;
+  --t1: #ff642d;
+  --t2: #a3b554;
+  --t3: #ff9f1c;
+  --t4: #5686b8;
+  --t5: #b9739f;
+  --t6: #d9824c;
+  --t7: #ece2d6;
+  --t8: #6e635a;
+  --t9: #ff8c5a;
+  --t10: #c3d57b;
+  --t11: #ffc45e;
+  --t12: #8fb4e0;
+  --t13: #dfa3c8;
+  --t14: #f0a878;
+  --t15: #fff6ec;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--term-bg);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#app {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--vv-top, 0px);
+  height: var(--vv-height, 100dvh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--term-bg);
+}
+
+#screen{
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  background: var(--term-bg);
+  color: var(--term-fg);
+  font-family: "TMT Noto Mono", "TMT Noto Thai", monospace;
+  font-size: var(--term-font);
+  line-height: var(--row-h);
+  font-variant-ligatures: none;
+  cursor: text;
+}
+
+#screen.select-mode {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#screen .row .c.link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+#screen .row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: nowrap;
+  height: var(--row-h);
+  line-height: var(--row-h);
+  font-size: 0;
+  white-space: pre;
+  overflow: hidden;
+  min-height: var(--row-h);
+}
+
+#screen .row span {
+  line-height: inherit;
+}
+
+/* Foreground runs use a fixed grid; backgrounds are painted beneath them. */
+#screen .row > span[style] {
+  display: inline-flex;
+  flex: none;
+  height: var(--row-h);
+  vertical-align: top;
+}
+
+/* Every cell is its own fixed-width block: glyph advance can never drift
+   off the grid, whatever font a character falls back to (Thai, CJK, …).
+   Wide cells span two columns. */
+#screen .row .c {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--col-w);
+  height: var(--row-h);
+  font-size: var(--term-font);
+  text-align: left;
+  white-space: pre;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+#screen .row .c.w2 {
+  width: calc(var(--col-w) * 2);
+}
+
+#screen .row .c.selected {
+  background: rgba(255, 145, 0, 0.38);
+}
+
+#screen .row .backgrounds {
+  position: absolute;
+  inset: 0;
+  display: block;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+}
+
+#screen .row .bg {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+
+#screen::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+#screen.tui {
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+#scrollback[hidden] {
+  display: none;
+}
+
+/* Block elements and box drawing fill their cell, without font line gaps. */
+.c .glyph-source {
+  opacity: 0;
+}
+
+.c svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+#viewport {
+  position: relative;
+  width: 100%;
+  /* Whole terminal rows can leave a fraction of a row below the grid. Keep
+     that space inside the live viewport so bottom-follow never exposes the
+     last scrollback line above a freshly cleared screen. */
+  min-height: 100%;
+}
+
+#cursor {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--col-w);
+  height: var(--row-h);
+  background: var(--accent);
+  color: var(--term-bg);
+  font-size: var(--term-font);
+  line-height: var(--row-h);
+  white-space: pre;
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: none;
+  animation: cursor-blink 1.1s step-end infinite;
+}
+
+#cursor.solid {
+  animation: none;
+  opacity: 1;
+}
+
+@keyframes cursor-blink {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+
+#probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  white-space: pre;
+  font: inherit;
+}
+
+#screen ::selection {
+  background: rgba(255, 145, 0, 0.35);
+  color: inherit;
+}
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.68);
+  color: #ffe9d6;
+  font: 500 14px/1.5 "TMT Noto Mono", "TMT Noto Thai", monospace;
+  z-index: 5;
+  cursor: pointer;
+}
+
+#overlay.hidden {
+  display: none;
+}
+
+#overlay-text {
+  padding: 10px 18px;
+  border: 1px solid var(--accent);
+  border-left-width: 4px;
+  border-radius: 0;
+  background: rgba(20, 14, 9, 0.94);
+  box-shadow: 4px 4px 0 rgba(255, 145, 0, 0.18);
+  user-select: none;
+}
+
+#input {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  font-size: 16px;
+  opacity: 0;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  pointer-events: none;
+  z-index: 1;
+}
+
+#clip-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.72);
+  z-index: 10;
+}
+
+#clip-modal.hidden {
+  display: none;
+}
+
+#clip-card {
+  width: 100%;
+  max-width: 560px;
+  background: #111111;
+  border: 1px solid #2e2e2e;
+  border-top: 2px solid var(--accent);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  color: #f2f2f2;
+  font-family: "TMT Noto Mono", "TMT Noto Thai", monospace;
+}
+
+#clip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#clip-text {
+  width: 100%;
+  height: 40vh;
+  min-height: 140px;
+  background: #08090b;
+  color: #ffffff;
+  border: 1px solid #2a2a2a;
+  padding: 8px;
+  font: 14px/1.4 "TMT Noto Mono", "TMT Noto Thai", monospace;
+  resize: none;
+}
+
+#clip-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+#clip-card button {
+  min-width: 64px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid #2a2a2a;
+  background: #181818;
+  color: #f2f2f2;
+  font: 600 12px/1 "TMT Noto Mono", monospace;
+  cursor: pointer;
+}
+
+#clip-primary {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #0a0a0a !important;
+}
+
+#mobile-bar {
+  display: none;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  :root {
+    --term-font: 13px;
+    --row-h: 19px;
+    --bar-h: calc(44px + env(safe-area-inset-bottom));
+  }
+
+  #screen {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #mobile-bar {
+    position: relative;
+    flex: 0 0 auto;
+    width: 100%;
+    height: var(--bar-h);
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+    background: #111111;
+    border-top: 1px solid #232323;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    z-index: 4;
+    touch-action: manipulation;
+  }
+
+  #mobile-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  #mobile-bar button {
+    flex: 0 0 auto;
+    min-width: 44px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #2a2a2a;
+    background: #181818;
+    color: #f2f2f2;
+    font: 600 12px/1 "TMT Noto Mono", monospace;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #mobile-bar button:active {
+    background: #262626;
+    border-color: #ff4d00;
+  }
+
+  #mobile-bar button[aria-pressed="true"] {
+    background: #ff4d00;
+    border-color: #ff4d00;
+    color: #0a0a0a;
+  }
+}

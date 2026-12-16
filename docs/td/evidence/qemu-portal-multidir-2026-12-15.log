@@ -1,0 +1,51 @@
+# M7 portal multi-directory browsing (full image, QEMU) — 2026-12-15
+[desk] PASS systemd-pid1
+[desk] PASS greeter-unit
+[desk] PASS greeter-up
+[desk] PASS greeter-login
+[desk] PASS greeter-handoff
+[desk] PASS session-after-login
+[desk] PASS session-settingsd
+[desk] PASS session-trayd
+[desk] PASS session-portal
+[desk] PASS session-bus-names
+[desk] PASS tray-state
+[desk] PASS tray-activate
+[desk] PASS tray-menu
+[desk] PASS tray-menu-close
+td-portal: dlg request /org/freedesktop/portal/desktop/request/1_7/t multiple=0
+td-shell: dlg open /org/freedesktop/portal/desktop/request/1_7/t files=2 multiple=0
+[desk] PASS portal-dialog
+[desk] PASS portal-select
+[desk] portal: portal: select path=/run/tmos/portal/files/td-open-target.txt
+[desk] PASS portal-response
+td-portal: dlg request /org/freedesktop/portal/desktop/request/1_8/t multiple=1
+[desk] portal: multi reply=o "/org/freedesktop/portal/desktop/request/1_8/t"
+td-shell: dlg open /org/freedesktop/portal/desktop/request/1_8/t files=3 multiple=1
+[desk] PASS portal-multi
+[desk] portal: td-portal: dialog select request=/org/freedesktop/portal/desktop/request/1_8/t uris=2
+td-portal: dlg request /org/freedesktop/portal/desktop/request/1_9/t multiple=0
+[!p]104\[?7htd-shell: dlg open /org/freedesktop/portal/desktop/request/1_9/t files=4 multiple=0
+[desk] PASS portal-navigate
+[desk] PASS portal-nested
+[desk] portal: td-portal: dialog select request=/org/freedesktop/portal/desktop/request/1_9/t uris=1 first=/run/tmos/portal/files/sub/nested.txt
+[desk] PASS drm-card0
+[desk] PASS scanout-flip
+[desk] PASS scanout-pixels
+[desk] PASS panel-up
+[desk] PASS evdev-open
+[desk] PASS input-motion
+[desk] PASS input-button
+[desk] PASS input-key
+[desk] PASS overview-open
+[desk] PASS input-search
+[desk] PASS app-launch
+[desk] PASS shortcut-overview
+[desk] PASS shortcut-control-center
+[desk] PASS settings-window
+[desk] PASS settings-persist
+[desk] PASS settings-config-file
+[desk] PASS logout-greeter
+[desk] PASS relogin-panel
+[desk] PASS dbus-socket
+[desk] PASS logind-active

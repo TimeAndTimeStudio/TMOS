@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <style>html{background:#0e0e11;color-scheme:dark}</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>TMF Viewer</title>
+  <link rel="stylesheet" href="/css/style.css?v=22" />
+</head>
+<body class="viewer-page">
+  <div class="viewer-shell">
+    <header class="viewer-bar">
+      
+      <span class="viewer-name" id="viewerName">—</span>
+      <span class="viewer-meta muted" id="viewerMeta"></span>
+      <span class="viewer-save-status muted" id="viewerSaveStatus" aria-live="polite"></span>
+      <button class="btn btn-small viewer-find-toggle" id="viewerFindToggle" type="button" hidden>Find <kbd>Ctrl+F</kbd></button>
+      <button class="btn btn-small" id="viewerSave" type="button" hidden>Save</button>
+    </header>
+    <form class="viewer-find" id="viewerFind" hidden>
+      <input id="viewerFindInput" type="search" placeholder="Find in text…" autocomplete="off" aria-label="Find in text" />
+      <span id="viewerFindCount" class="muted" aria-live="polite"></span>
+      <button class="btn btn-small" id="viewerFindPrevious" type="button" aria-label="Previous match"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter"/></svg></button>
+      <button class="btn btn-small" id="viewerFindNext" type="button" aria-label="Next match"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="butt" stroke-linejoin="miter"/></svg></button>
+      <button class="btn btn-small" id="viewerFindClose" type="button" aria-label="Close find"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></button>
+    </form>
+    <main class="viewer-main" id="viewerMain">
+      <div class="loading" id="viewerLoading">Loading…</div>
+      <div class="error-box" id="viewerError" hidden></div>
+      <div class="viewer-content" id="viewerContent" hidden></div>
+    </main>
+  </div>
+  <script type="module" src="/js/viewer.js?v=6"></script>
+</body>
+</html>

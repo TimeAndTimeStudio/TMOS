@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <style>html{background:#0e0e11;color-scheme:dark}</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>TMF — Disk Manager</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/disks.css" />
+</head>
+<body>
+  <main class="disk-manager">
+    <header class="disk-header">
+      <div><h1>Disk Manager</h1><p class="muted">Manage disks, partitions, and mount points</p></div>
+      <div class="disk-header-actions">
+        <button class="btn" id="refreshBtn" type="button">Refresh</button>
+      </div>
+    </header>
+    <div class="disk-layout">
+      <section class="disk-card disk-list-card">
+        <h2>Devices</h2>
+        <div id="diskList" class="disk-list" aria-live="polite"><div class="muted disk-empty">Loading disks…</div></div>
+      </section>
+      <section class="disk-card disk-details">
+        <div id="diskEmpty" class="disk-empty muted">Select a disk to view its partitions and actions</div>
+        <div id="diskContent" hidden>
+          <div class="disk-title-row">
+            <div><h2 id="diskTitle"></h2><div class="muted" id="diskSubtitle"></div></div>
+            <div class="disk-danger-actions">
+              <button class="btn btn-danger" id="resetDiskBtn" type="button">Reset to Defaults</button>
+            </div>
+          </div>
+          <div class="partition-table-wrap">
+            <table class="partition-table" id="partitionTable">
+              <thead><tr><th>Partition</th><th>Size</th><th>Filesystem</th><th>Label</th><th>Mount Point</th><th>Auto Mount</th></tr></thead>
+              <tbody id="partitionRows"></tbody>
+            </table>
+          </div>
+          <div class="tm-hscroll" id="partitionHScroll" role="scrollbar" tabindex="0" aria-controls="partitionTable" aria-orientation="horizontal" aria-valuemin="0" aria-label="Horizontal partition table scrollbar" hidden>
+            <div class="tm-hscroll-thumb" id="partitionHScrollThumb"></div>
+          </div>
+          <div class="disk-actions">
+            <button class="btn btn-primary" id="mountBtn" type="button" disabled>Mount</button>
+            <button class="btn" id="renameBtn" type="button" disabled>Rename</button>
+            <button class="btn" id="formatBtn" type="button" disabled>Format</button>
+            <button class="btn btn-danger" id="deletePartitionBtn" type="button" disabled>Delete Partition</button>
+            <button class="btn" id="autoMountBtn" type="button" disabled>Enable Auto Mount</button>
+            <span class="toolbar-spacer"></span>
+            <button class="btn" id="createPartitionBtn" type="button">Add GPT Partition</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="actionModal" hidden>
+    <form class="modal disk-modal" id="actionForm">
+      <h2 id="actionTitle"></h2>
+      <p class="muted" id="actionDescription"></p>
+      <div id="actionFields"></div>
+      <p class="disk-error" id="actionError" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button class="btn" id="actionCancel" type="button">Cancel</button>
+        <button class="btn btn-primary" id="actionConfirm" type="submit">Confirm</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="modal-backdrop" id="folderModal" hidden>
+    <section class="modal folder-modal">
+      <h2>Choose Mount Folder</h2>
+      <div class="folder-path-row"><input id="folderPath" class="modal-input" type="text" spellcheck="false" /><button class="btn" id="folderGo" type="button">Go</button></div>
+      <div id="folderList" class="folder-list"></div>
+      <div class="modal-actions">
+        <button class="btn" id="folderCancel" type="button">Cancel</button>
+        <button class="btn btn-primary" id="folderSelect" type="button">Choose This Folder</button>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="/js/window-session.js"></script>
+  <script type="module" src="/js/disks.js"></script>
+</body>
+</html>

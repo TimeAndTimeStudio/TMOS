@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0A0A0A">
+  <title>TMSystem</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <a class="skip skip-link" href="#view">Skip to content</a>
+
+  <header id="hdr" class="site-header">
+    <div class="wrap hdr-in header-inner">
+      <a class="brand brand-group" href="#" aria-label="TMSystem">
+        <img src="/img/logo.svg" alt="" width="24" height="24" class="brand-logo">
+        <span class="brand-name">TMSystem</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="view" class="wrap page" tabindex="-1"></main>
+
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="toast-container" role="status" aria-live="polite"></div>
+
+  <dialog id="app-dialog">
+    <div class="dialog-content" id="dialog-content"></div>
+  </dialog>
+
+  <dialog id="terminalModal" aria-labelledby="terminalModalTitle" class="viewer-dialog">
+    <div class="dialog-body">
+      <div class="viewer-head">
+        <div class="viewer-title-box">
+          <h2 id="terminalModalTitle" class="viewer-title">Terminal Sessions</h2>
+          <span id="terminalModalMeta" class="mono viewer-meta">Manage active sessions</span>
+        </div>
+        <div class="viewer-head-actions">
+          <button class="btn primary btn-sm" id="terminalModalNew" type="button" title="Launch new terminal session">
+            + New Terminal
+          </button>
+          <button class="btn secondary viewer-tool-btn" id="terminalModalClose" type="button" title="Close" aria-label="Close">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="terminalSessionsList" style="padding: 16px 0; max-height: 60vh; overflow-y: auto;">
+        <div class="empty">Loading terminal sessions</div>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# The generic OpenCL loader is in installed-system; this profile contains
+# AMD-only firmware and runtime packages.

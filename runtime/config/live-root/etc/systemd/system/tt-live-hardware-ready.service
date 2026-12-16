@@ -1,0 +1,10 @@
+[Unit]
+Description=Load live-system Ethernet drivers and firmware
+After=systemd-udev-trigger.service
+Before=NetworkManager.service tt-installer.service
+
+[Service]
+Type=oneshot
+ExecStartPre=-/usr/bin/plymouth update --status=tmos-stage-hardware
+ExecStart=/usr/libexec/tt-live-hardware-ready
+RemainAfterExit=yes

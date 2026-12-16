@@ -1,0 +1,49 @@
+html, body { min-width: 700px; min-height: 100%; overflow: auto; }
+body { background: var(--bg); }
+.disk-manager { min-height: 100vh; padding: 22px; display: grid; grid-template-rows: auto 1fr; gap: 14px; }
+.disk-header, .disk-header-actions, .disk-title-row, .disk-actions, .folder-path-row { display: flex; align-items: center; }
+.disk-header, .disk-title-row { justify-content: space-between; gap: 18px; }
+.disk-header h1, .disk-title-row h2 { margin: 0; font-size: 20px; }
+.disk-header p { margin: 4px 0 0; }
+.disk-header-actions, .disk-actions { gap: 8px; flex-wrap: wrap; }
+.disk-layout { display: grid; grid-template-columns: minmax(230px, 0.8fr) minmax(380px, 1.6fr); gap: 14px; min-height: 0; }
+.disk-card { min-width: 0; border: 1px solid var(--border); background: var(--bg-1); padding: 16px; }
+.disk-card h2 { margin: 0 0 14px; font-size: 15px; }
+.disk-list { display: grid; gap: 6px; }
+.disk-device { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; padding: 10px; border: 1px solid var(--border); color: var(--text); background: var(--bg-2); text-align: left; cursor: pointer; font: inherit; }
+.disk-device:hover, .disk-device[aria-selected="true"] { background: var(--bg-3); border-color: var(--accent); }
+.disk-device-name { font-weight: 600; overflow-wrap: anywhere; }
+.disk-device-meta { grid-column: 1 / -1; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.disk-device-size { color: var(--muted); white-space: nowrap; font-size: 12px; }
+.disk-empty { padding: 18px 4px; }
+.disk-details { display: flex; flex-direction: column; }
+.disk-title-row { align-items: flex-start; margin-bottom: 14px; }
+.disk-danger-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.disk-title-row h2 { overflow-wrap: anywhere; }
+.disk-subtitle, #diskSubtitle { font-size: 12px; margin-top: 4px; overflow-wrap: anywhere; }
+.partition-table-wrap { width: 100%; overflow: auto; border: 1px solid var(--border); }
+.partition-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.partition-table th, .partition-table td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+.partition-table th { color: var(--muted); text-transform: uppercase; font-size: 10px; letter-spacing: .08em; }
+.partition-table tr:last-child td { border-bottom: 0; }
+.partition-table tbody tr { cursor: pointer; }
+.partition-table tbody tr:hover, .partition-table tbody tr[aria-selected="true"] { background: var(--bg-3); }
+.partition-table td { overflow-wrap: anywhere; }
+.disk-actions { margin-top: 14px; }
+.disk-error { color: var(--danger); font-size: 12px; overflow-wrap: anywhere; }
+.disk-modal { width: min(480px, calc(100vw - 32px)); }
+.disk-modal h2, .folder-modal h2 { margin: 0 0 8px; }
+.disk-modal p { margin: 0 0 12px; font-size: 13px; }
+.disk-modal .modal-input { width: 100%; margin: 6px 0; }
+.disk-modal select { width: 100%; margin: 6px 0; padding: 9px 10px; border: 1px solid var(--border); background: var(--bg-2); color: var(--text); font: inherit; appearance: none; -webkit-appearance: none; background-image: none; }
+.disk-modal .custom-select { margin: 6px 0; }
+.disk-field-label { display: block; margin-top: 12px; font-size: 12px; color: var(--muted); }
+.folder-modal { width: min(620px, calc(100vw - 32px)); }
+.folder-path-row { gap: 8px; margin: 12px 0; }
+.folder-path-row .modal-input { min-width: 0; flex: 1; }
+.folder-list { max-height: 42vh; overflow: auto; border: 1px solid var(--border); }
+.folder-entry { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 0; border-bottom: 1px solid var(--border-soft); color: var(--text); background: transparent; text-align: left; font: inherit; cursor: pointer; }
+.folder-entry-icon { display: inline-flex; flex: none; color: var(--muted); }
+.folder-entry-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-entry:hover { background: var(--bg-3); }
+@media (max-width: 850px) { .disk-manager { padding: 14px; } .disk-layout { grid-template-columns: 1fr; } .disk-title-row { flex-direction: column; } .disk-danger-actions { justify-content: flex-start; } }

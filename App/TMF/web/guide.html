@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <style>html{background:#0e0e11;color-scheme:dark}</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>TMF Guide</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/guide.css" />
+</head>
+<body>
+  <main class="guide-page">
+    <header class="guide-header">
+      
+      <div><h1>Guide</h1><p class="muted">Linux file manager</p></div>
+    </header>
+    <article class="guide-content">
+      <section>
+        <h2>Overview</h2>
+        <p>TMF is a file manager for Linux. Browse folders, preview media, edit text files, manage disks, and handle file requests from supported desktop applications.</p>
+      </section>
+      <section>
+        <h2>File Browser</h2>
+        <ul>
+          <li>Use the path bar to navigate directly to a folder. TMF opens in Downloads by default.</li>
+          <li>Choose list or grid view with the view button. Use Search or <kbd>Ctrl</kbd>+<kbd>F</kbd> to find files in the current folder.</li>
+          <li>Select multiple items with <kbd>Ctrl</kbd>+click or drag. Use <kbd>Ctrl</kbd>+<kbd>A</kbd> to select all items.</li>
+          <li>Use <kbd>Ctrl</kbd>+<kbd>C</kbd> and <kbd>Ctrl</kbd>+<kbd>V</kbd> to copy, <kbd>Ctrl</kbd>+<kbd>X</kbd> and <kbd>Ctrl</kbd>+<kbd>V</kbd> to move, and <kbd>F2</kbd> to rename.</li>
+          <li>Right-click empty space to create a folder or file. Right-click an executable file to run it.</li>
+          <li>Open non-media files to view or edit their text. Use <kbd>Ctrl</kbd>+<kbd>F</kbd> in the text viewer to find text.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Disk Manager</h2>
+        <p>Open Disk Manager from the button beside the view controls. It lists physical disks and their partitions.</p>
+        <p>Run <code>./install-policy.sh</code> separately to install authorization messages such as TMF Reset Disk and TMF Create Partition. Run it again after moving the bundle. Disk operations do not install or update the policy.</p>
+        <ul>
+          <li>Mount a formatted partition to an empty folder inside your home folder, or unmount it from the selected partition.</li>
+          <li>Enable Auto Mount on a selected partition to add a UUID-based entry to the system startup mount configuration. Choose an empty folder inside your home folder.</li>
+          <li>Create and delete partitions only on GPT disks. New partitions can use a chosen size in GiB or all remaining free space.</li>
+          <li>Format partitions as ext4 or FAT32. Rename changes the filesystem label.</li>
+          <li>Reset to Defaults removes partition and filesystem signatures, then creates an empty GPT table. It does not overwrite every data sector.</li>
+        </ul>
+        <p class="guide-warning">Disk changes are destructive. Review the device path carefully. Disk operations may request system authorization.</p>
+      </section>
+      <section>
+        <h2>File Chooser Integration</h2>
+        <p>When installed as the GNOME file manager and XDG FileChooser portal, supported applications can open TMF to select files for import or export. Applications with their own built-in dialogs may not use the portal.</p>
+      </section>
+      <section>
+        <h2>Run from a Terminal</h2>
+        <p>For development, start the local server with:</p>
+        <pre><code>npm start</code></pre>
+        <p>Open <code>http://127.0.0.1:8651</code> in a browser. The desktop bundle is launched with <code>./run-tmf.sh</code> from its extracted folder.</p>
+      </section>
+      <section>
+        <h2>Requirements and Settings</h2>
+        <ul>
+          <li>Linux and Node.js 18.17 or newer.</li>
+          <li>GNOME portal integration requires <code>xdg-desktop-portal</code>, GIO, and a Wayland session.</li>
+          <li><code>TMF_HOST</code> sets the bind host (default <code>127.0.0.1</code>).</li>
+          <li><code>TMF_PORT</code> sets the local server port (default <code>8651</code>).</li>
+          <li><code>TMF_LOG_LEVEL</code> sets logging verbosity.</li>
+          <li><code>TMF_DATA_DIR</code> sets the data directory (default <code>~/.tmf</code>).</li>
+        </ul>
+      </section>
+    </article>
+  </main>
+  <script type="module" src="/js/window-session.js"></script>
+</body>
+</html>

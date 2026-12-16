@@ -1,0 +1,12 @@
+[Unit]
+Description=Apply TMOS distribution artwork
+After=local-fs.target
+ConditionPathIsDirectory=/usr/share/tmos/branding
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/tmos-apply-branding
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

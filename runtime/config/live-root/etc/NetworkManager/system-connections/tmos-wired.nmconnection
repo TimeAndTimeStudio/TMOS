@@ -1,0 +1,13 @@
+[connection]
+id=TMOS Wired
+type=ethernet
+autoconnect=true
+autoconnect-priority=-100
+
+[ethernet]
+
+[ipv4]
+method=auto
+
+[ipv6]
+method=disabled

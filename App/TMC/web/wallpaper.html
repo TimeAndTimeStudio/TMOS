@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <style>html{background:#101010;color-scheme:dark}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>TMC · Wallpapers</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/wallpaper.css">
+</head>
+<body class="wallpaper-page">
+  <header class="topbar wallpaper-topbar">
+    <nav class="wallpaper-tabs" aria-label="Wallpaper target">
+      <button type="button" class="selected" data-target="desktop">Desktop</button>
+      <button type="button" data-target="lock">Lock Screen</button>
+      <button type="button" data-target="gdm">GDM</button>
+    </nav>
+    <button type="button" id="import-button" class="primary-button">Add wallpaper</button>
+    <input id="file-input" type="file" accept="image/*,video/*" multiple hidden>
+  </header>
+  <main class="wallpaper-main">
+    <section class="wallpaper-heading">
+      <div><h1>Wallpapers</h1><p id="target-description">Set a separate wallpaper for each display. The lock screen and GDM each have their own wallpaper.</p></div>
+    </section>
+    <section id="display-list" class="display-list" aria-label="Display assignments"></section>
+    <section class="library-heading"><h2>Wallpaper library</h2><span id="library-count"></span></section>
+    <section id="wallpaper-grid" class="wallpaper-grid" aria-label="Wallpaper library"></section>
+    <footer class="wallpaper-footer"><span id="status" role="status"></span><button type="button" id="apply" class="primary-button">Apply to Desktop</button></footer>
+  </main>
+  <script src="/js/wallpaper.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+#!/usr/bin/python3
+# Root helper for TMC: atomically replace /etc/yum.repos.d/fedora-direct.repo
+# with the repository content chosen by the desktop user. Runs through pkexec
+# (see /etc/polkit-1/rules.d/61-tmos-dnf-mirror.rules). This is a dumb,
+# security-checked writer: TMC assembles the content, this script validates it
+# and swaps the file in atomically so DNF never sees a partial repository.
+import json
+import os
+import re
+import sys
+import tempfile
+
+REPO = '/etc/yum.repos.d/fedora-direct.repo'
+MAX_BYTES = 64 * 1024
+SCHEMES = ('https://', 'file://')
+
+
+def main():
+    uid = int(os.environ.get('PKEXEC_UID', '-1'))
+    if uid < 1000:
+        raise ValueError('Could not identify the desktop user')
+    payload = json.loads(sys.stdin.read(MAX_BYTES + 1))
+    if not isinstance(payload, dict) or payload.get('version') != 1:
+        raise ValueError('Invalid DNF mirror configuration')
+    content = payload.get('content')
+    if not isinstance(content, str) or not content or len(content) > MAX_BYTES:
+        raise ValueError('Repository content is empty or too large')
+    if content.count('\x00') or re.search(r'[^\x20-\x7E\n\r]', content):
+        raise ValueError('Repository content must be plain ASCII')
+    if 'metalink=' in content or 'mirrorlist=' in content:
+        raise ValueError('Repository must not use metalink or mirrorlist')
+    sections = set(re.findall(r'^\[([A-Za-z0-9_-]+)\]$', content, re.M))
+    if 'fedora' not in sections or 'updates' not in sections:
+        raise ValueError('Repository must define [fedora] and [updates] sections')
+    values = re.findall(r'^(?:baseurl|gpgkey)\s*=\s*(\S+)$', content, re.M)
+    if not values:
+        raise ValueError('Repository has no baseurl')
+    for value in values:
+        if not value.startswith(SCHEMES):
+            raise ValueError('Repository URLs must be https or file')
+    for line in content.splitlines():
+        stripped = line.strip()
+        if stripped and not stripped.startswith('#') and re.search(r'[`;{}]', stripped):
+            raise ValueError('Repository line contains shell metacharacters')
+
+    directory = os.path.dirname(REPO)
+    os.makedirs(directory, mode=0o755, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix='.fedora-direct-', dir=directory)
+    try:
+        with os.fdopen(fd, 'w', encoding='ascii') as target:
+            target.write(content)
+            target.flush()
+            os.fsync(target.fileno())
+        os.chmod(temporary, 0o644)
+        os.replace(temporary, REPO)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+    print('DNF mirror updated: ' + REPO)
+
+
+try:
+    main()
+except Exception as error:
+    print(str(error), file=sys.stderr)
+    sys.exit(1)

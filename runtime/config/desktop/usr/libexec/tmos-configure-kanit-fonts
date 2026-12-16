@@ -1,0 +1,47 @@
+#!/bin/bash
+# Run in the GNOME Install 2 target after the last package installation.
+set -Eeuo pipefail
+[[ $EUID -eq 0 ]] || { echo 'Run in the installed target as root.' >&2; exit 1; }
+
+echo 'Applying Kanit desktop defaults...'
+glib-compile-schemas --strict /usr/share/glib-2.0/schemas
+fc-cache -f
+for pair in 'sans-serif:Kanit' 'serif:Kanit' 'monospace:JetBrains Mono'; do
+    pattern=${pair%%:*}
+    expected=${pair#*:}
+    resolved=$(fc-match -f '%{family[0]}' "$pattern")
+    [[ $resolved == "$expected" ]] || {
+        printf 'Required font mapping is wrong: %s resolved to %s, expected %s.\n' \
+            "$pattern" "$resolved" "$expected" >&2
+        exit 1
+    }
+done
+resolved_thai=$(fc-match -f '%{family[0]}' 'sans-serif:lang=th')
+[[ $resolved_thai == 'Kanit' ]] || {
+    printf 'Thai text does not resolve to Kanit (resolved to %s).\n' "$resolved_thai" >&2
+    exit 1
+}
+# Chinese is a glyph fallback only: Simplified -> SC, Traditional -> TC.
+for pair in 'zh-cn:Noto Sans SC' 'zh-tw:Noto Sans TC' 'zh-hk:Noto Sans TC'; do
+    lang=${pair%%:*}
+    expected=${pair#*:}
+    resolved=$(fc-match -f '%{family[0]}' "sans-serif:lang=$lang")
+    [[ $resolved == "$expected" ]] || {
+        printf 'Chinese text (%s) resolved to %s, expected %s.\n' \
+            "$lang" "$resolved" "$expected" >&2
+        exit 1
+    }
+done
+install -d -m 0755 /usr/share/tmos
+fc-list -f '%{family}\n' | tr ',' '\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' |
+    sort -u > /usr/share/tmos/system-fonts.txt
+while IFS= read -r family; do
+    [[ -z $family ]] && continue
+    case $family in
+        Kanit|'JetBrains Mono'|'Noto Sans SC'|'Noto Sans TC') ;;
+        # Legacy family names carried by the Medium/SemiBold static faces.
+        'Kanit Medium'|'Kanit SemiBold'|'JetBrains Mono Medium') ;;
+        *) printf 'Unexpected system font family: %s\n' "$family" >&2; exit 1 ;;
+    esac
+done < /usr/share/tmos/system-fonts.txt
+echo 'Kanit, JetBrains Mono and Chinese fallback desktop defaults configured.'

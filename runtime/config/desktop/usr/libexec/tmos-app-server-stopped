@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Close an app's window when its resident backend stops. Runs from the user
+# systemd unit's ExecStopPost, so it also covers crashes and manual
+# `systemctl --user stop`; TMC's Stop button stops the unit first.
+set -euo pipefail
+
+app=${1:?usage: tmos-app-server-stopped APP_ID}
+root="/opt/tmos/apps/$app"
+[[ -d $root ]] || exit 0
+
+pattern="^${root}/${app}( |$)"
+pkill -TERM -f "$pattern" 2>/dev/null || true
+# Give the client a moment to close; then make sure a stuck renderer does not
+# leave a visible window behind after its backend is gone.
+sleep 1
+pkill -KILL -f "$pattern" 2>/dev/null || true
+exit 0

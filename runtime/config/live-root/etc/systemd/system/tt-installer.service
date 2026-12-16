@@ -1,0 +1,27 @@
+[Unit]
+Description=TMOS text installer
+Requires=tt-media-mount.service
+After=systemd-vconsole-setup.service tt-media-mount.service
+Before=plymouth-quit.service plymouth-quit-wait.service
+Conflicts=getty@tty1.service
+Before=getty@tty1.service
+
+[Service]
+Type=simple
+Environment=LANG=C.UTF-8
+Environment=LC_ALL=C.UTF-8
+ExecStartPre=-/usr/bin/plymouth update --status=tmos-stage-installer
+# Wipe the VT buffer and scrollback that still hold the boot log before the
+# TUI paints; Plymouth is still covering the console at this point.
+ExecStartPre=/bin/sh -c 'printf "\033[H\033[2J\033[3J" >/dev/tty1'
+ExecStart=/usr/bin/tt-installer
+StandardInput=tty-force
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/tty1
+TTYReset=no
+TTYVTDisallocate=no
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

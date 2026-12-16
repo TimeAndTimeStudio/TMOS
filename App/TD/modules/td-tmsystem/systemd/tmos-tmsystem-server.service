@@ -1,0 +1,25 @@
+# tmos-tmsystem-server.service — TMSystem files / startup / disk API.
+#
+# The only module allowed to run privileged actions.  The server answers on
+# loopback and forwards the fixed action set through its root helper
+# (`--helper`, caller uid pinned); no other PID 1 unit needs that.
+[Unit]
+Description=TMSystem server (files, startup, disks)
+After=local-fs.target
+
+[Service]
+Type=simple
+RuntimeDirectory=tmos/var/tmsystem
+ExecStartPre=/usr/bin/mkdir -p /run/tmos/var/tmsystem/data /run/tmos/var/tmsystem/files
+ExecStart=/opt/tmos/bin/td-tmsystem --serve 8253 /run/tmos/var/tmsystem/data /run/tmos/var/tmsystem/files /opt/tmos
+Environment=LC_ALL=C
+# The payload links libtd-core.so.1 with no RPATH; the loader path has to be
+# set here because /opt/tmos/lib is not a default library directory.
+Environment=LD_LIBRARY_PATH=/opt/tmos/lib
+Restart=on-failure
+RestartSec=2
+# No ProtectSystem/ReadWritePaths: the documented automount action rewrites
+# /etc/fstab, which the unit must be able to do.
+
+[Install]
+WantedBy=multi-user.target

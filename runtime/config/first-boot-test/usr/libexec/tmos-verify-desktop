@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# tmos-verify-desktop — M8 gate: the installed image carries no GNOME or nodejs.
+#
+# Runs at the end of runtime/config/install/desktop.sh and can be rerun any
+# time.  Checks installed packages (rpm), binaries and systemd units; exits
+# non-zero when a leftover is found so the installer fails rather than shipping
+# a half-removed desktop.
+set -uo pipefail
+
+fail=0
+report() {
+    printf 'RESULT=FAIL %s\n' "$*" >&2
+    fail=$((fail + 1))
+}
+
+PACKAGES=(gdm gnome-shell gnome-session mutter gnome-settings-daemon
+          gnome-control-center xdg-desktop-portal-gnome nodejs)
+for pkg in "${PACKAGES[@]}"; do
+    if command -v rpm >/dev/null 2>&1 && rpm -q "$pkg" >/dev/null 2>&1; then
+        report "package still installed: $pkg"
+    fi
+done
+
+# Binaries and units: a removed package may leave a stray unit behind.
+for pat in gdm gnome-shell mutter gnome-session gnome-settings-daemon \
+           gnome-control-center xdg-desktop-portal-gnome node nodejs; do
+    for base in /usr/bin /usr/sbin /usr/lib/systemd/system /etc/systemd/system; do
+        for hit in "$base"/*"$pat"*; do
+            [[ -e $hit ]] && report "leftover: $hit"
+        done
+    done
+done
+
+# gdm as the display-manager symlink would still start GNOME.
+if [[ -L /etc/systemd/system/display-manager.service ]] &&
+   readlink /etc/systemd/system/display-manager.service | grep -q gdm; then
+    report "display-manager.service still points at gdm"
+fi
+
+# The TD compositor must be the enabled display server.
+if command -v systemctl >/dev/null 2>&1; then
+    systemctl is-enabled td-compositor.service >/dev/null 2>&1 ||
+        report 'td-compositor.service is not enabled'
+fi
+
+if ((fail > 0)); then
+    printf 'tmos-verify-desktop: %d leftover(s)\n' "$fail" >&2
+    exit 1
+fi
+printf 'tmos-verify-desktop: OK (no GNOME/nodejs; td-compositor enabled)\n'

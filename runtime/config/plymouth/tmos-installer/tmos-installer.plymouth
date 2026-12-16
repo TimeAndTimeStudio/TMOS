@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=TMOS Installer
+Description=Minimal orange TMOS mark on a solid black installer boot screen
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/tmos-installer
+ScriptFile=/usr/share/plymouth/themes/tmos-installer/tmos-installer.script

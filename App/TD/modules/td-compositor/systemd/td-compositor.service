@@ -1,0 +1,36 @@
+# td-compositor.service — TMOS Wayland compositor (no display required).
+#
+# `--serve` hosts the Wayland server and every protocol global the compositor
+# advertises; it does not touch DRM, the seat or Vulkan. This is what lets the
+# rest of the session (shell, clients) have a display server to connect to
+# before any real modeset is possible.
+#
+# Wayland sockets live in $XDG_RUNTIME_DIR and libwayland-server refuses a
+# directory that is not private to the user, so the runtime dir is created with
+# mode 0700. ProtectSystem=strict makes the rest of /run read-only, and a
+# ReadWritePaths= entry for a not-yet-existing path would abort the unit, so the
+# socket directory comes from RuntimeDirectory= instead.
+[Unit]
+Description=TMOS Wayland compositor (headless server mode)
+After=local-fs.target
+Before=tmos-shell.service
+
+[Service]
+Type=simple
+RuntimeDirectory=tmos/run/wayland
+RuntimeDirectoryMode=0700
+Environment=XDG_RUNTIME_DIR=/run/tmos/run/wayland
+Environment=LC_ALL=C
+# The payload links the libtd-* libraries with no RPATH; the loader path has to
+# be set here because /opt/tmos/lib is not a default library directory.
+Environment=LD_LIBRARY_PATH=/opt/tmos/lib
+ExecStart=/opt/tmos/bin/td-compositor --serve --socket wayland-td
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

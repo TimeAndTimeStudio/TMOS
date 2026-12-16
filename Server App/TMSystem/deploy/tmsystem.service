@@ -1,0 +1,17 @@
+[Unit]
+Description=TMSystem (Time Mini System)
+After=network.target
+
+[Service]
+Type=simple
+User=timeandtime
+Group=timeandtime
+WorkingDirectory=/home/timeandtime/TMSystem
+Environment=PORT=8005 HOST=127.0.0.1 FILES_ROOT=/ DATA_DIR=/home/timeandtime/TMSystem/data
+ExecStart=/usr/bin/node server/index.js
+Restart=on-failure
+RestartSec=3
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target

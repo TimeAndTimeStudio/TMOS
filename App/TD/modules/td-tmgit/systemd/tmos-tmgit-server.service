@@ -1,0 +1,23 @@
+# tmos-tmgit-server.service — TMGit git server (embedded HTML UI + JSON API).
+[Unit]
+Description=TMGit server (repositories + embedded web UI)
+After=local-fs.target
+
+[Service]
+Type=simple
+RuntimeDirectory=tmos/var/tmgit
+ExecStartPre=/usr/bin/mkdir -p /run/tmos/var/tmgit/repos
+ExecStart=/opt/tmos/bin/td-tmgit --serve /run/tmos/var/tmgit/repos 8251
+Environment=LC_ALL=C
+# The payload links libtd-core.so.1 with no RPATH; the loader path has to be
+# set here because /opt/tmos/lib is not a default library directory.
+Environment=LD_LIBRARY_PATH=/opt/tmos/lib
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

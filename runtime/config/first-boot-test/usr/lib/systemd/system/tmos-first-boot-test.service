@@ -1,0 +1,16 @@
+[Unit]
+Description=TMOS first boot hardware and system diagnostics
+After=local-fs.target systemd-udev-trigger.service NetworkManager.service
+ConditionPathExists=!/var/lib/tmos/first-boot-test/complete
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/tmos-first-boot-test
+TimeoutStartSec=180
+Restart=no
+UMask=0022
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

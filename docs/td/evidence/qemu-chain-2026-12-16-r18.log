@@ -1,0 +1,83 @@
+# QEMU chain r18 — background-service launch UX (2026-12-16)
+
+build=0   m8d=0 (36/36)   full=0 (75/75)
+launch: no-gui td-tmgit
+neg=0 (failed as designed)   acc=0 (12/12, hardware NOT RUN)
+
+[desk] PASS systemd-pid1
+[desk] PASS greeter-unit
+[desk] PASS greeter-up
+[desk] PASS greeter-login
+[desk] PASS greeter-handoff
+[desk] PASS session-after-login
+[desk] PASS session-settingsd
+[desk] PASS session-trayd
+[desk] PASS session-portal
+[desk] PASS session-bus-names
+[desk] PASS tray-state
+[desk] PASS tray-symbols
+[desk] PASS tray-activate
+[desk] PASS tray-menu
+[desk] PASS tray-menu-close
+[desk] PASS portal-dialog
+[desk] PASS portal-select
+[desk] PASS portal-response
+[!p]104\[?7h[desk] PASS portal-multi
+[desk] PASS portal-navigate
+[desk] PASS portal-nested
+[desk] PASS portal-filters
+[desk] PASS portal-filter-response
+[desk] PASS audio-osd
+[desk] PASS audio-mute
+[desk] PASS audio-output
+[desk] PASS mpris-state
+[desk] PASS mpris-discover
+[desk] PASS mpris-toggle
+[desk] PASS mpris-paused
+[desk] PASS clipboard-state
+[!p]104\[?7h[!p]104\[?7h]3008;start=235daac85867465cb426c46316d01c41;user=root;hostname=tmos-td;machineid=9d3bc0d5d0f14f39a5a24f6a1b7e9c23;bootid=9286dd4a8d6044ae8ea44e34e3fe20ac;pid=570;pidfdid=294;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=63808b8f69944011996505f32edeb8b2;type=service\P+q6E616D65\[desk] PASS clipboard-open
+[desk] PASS clipboard-select
+[!p]104\[?7h[desk] PASS polkit-prompt
+[desk] PASS polkit-response
+[desk] PASS polkit-body
+[desk] PASS workspace-switch
+[desk] PASS workspace-visibility
+[desk] PASS tms-kms-broker
+[desk] PASS drm-card0
+[desk] PASS scanout-flip
+[desk] PASS scanout-pixels
+[desk] PASS panel-up
+[desk] PASS evdev-open
+[desk] PASS input-motion
+[desk] PASS input-button
+[desk] PASS input-key
+[desk] PASS overview-open
+[desk] PASS input-search
+[desk] PASS app-launch
+[desk] launch: launch: no-gui td-tmgit
+[desk] PASS shortcut-overview
+[desk] PASS shortcut-control-center
+[desk] PASS settings-window
+[desk] PASS settings-persist
+[desk] PASS settings-config-file
+[desk] PASS logout-request
+[desk] PASS logout-greeter
+]3008;start=ac05882ee3cb4737b2a37b6b617300fe;user=root;hostname=tmos-td;machineid=9d3bc0d5d0f14f39a5a24f6a1b7e9c23;bootid=9286dd4a8d6044ae8ea44e34e3fe20ac;pid=837;pidfdid=427;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=a5725636aeb047a88544962d267078a1;type=service\P+q6E616D65\[desk] PASS relogin-session
+[desk] PASS relogin-panel
+[desk] PASS dbus-socket
+[desk] PASS logind-active
+[desk] PASS dbus-system-bus
+[desk] PASS enabled-tmos-tmc-server.service
+[desk] PASS enabled-tmos-tmgit-server.service
+[desk] PASS enabled-tmos-tmt-server.service
+[desk] PASS enabled-tmos-tmsystem-server.service
+[desk] PASS enabled-tmos-tmf-server.service
+[desk] PASS enabled-tmos-tmv-server.service
+[desk] PASS enabled-tmos-tms-server.service
+[desk] PASS enabled-tmos-tml-server.service
+[desk] PASS enabled-tmos-tmg-server.service
+[desk] PASS enabled-td-greeter.service
+[desk] PASS svc-tmc-health
+[desk] PASS package-manifest (150 packages)
+[desk] PASS package-manifest-gnome-free
+[desk] RESULT PASS

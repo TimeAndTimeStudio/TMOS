@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+image=/run/install/media/images/LiveOS/rootfs.squashfs
+runtime=/run/tt-live-root
+lower=$runtime/lower
+mkdir -p "$runtime" "$lower" "$runtime/overlay" /sysroot
+[ -s "$image" ] || { echo "Live root image not found: $image" >&2; exit 1; }
+loop=$(losetup --find --show --read-only "$image")
+if ! mount -t squashfs -o ro "$loop" "$lower"; then
+    losetup -d "$loop" || true
+    exit 1
+fi
+mkdir -p "$runtime/upper" "$runtime/work"
+mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs "$runtime/overlay"
+mkdir -p "$runtime/overlay/upper" "$runtime/overlay/work"
+mount -t overlay overlay -o "lowerdir=$lower,upperdir=$runtime/overlay/upper,workdir=$runtime/overlay/work" /sysroot
+[ -x /sysroot/usr/lib/systemd/systemd ] || { echo 'Live root has no systemd executable.' >&2; exit 1; }
+echo 'Prepared TMOS live root on /sysroot.'

@@ -1,0 +1,15 @@
+[Unit]
+Description=Prepare TMOS live root filesystem
+DefaultDependencies=no
+Requires=tt-media-mount.service
+After=tt-media-mount.service
+Before=initrd-root-fs.target
+
+[Service]
+Type=oneshot
+ExecStartPre=-/usr/bin/plymouth update --status=tmos-stage-live-root
+ExecStart=/usr/libexec/tt-prepare-sysroot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=initrd-root-fs.target

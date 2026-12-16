@@ -1,0 +1,21 @@
+html, body { min-height: 100%; overflow: auto; }
+body { background: var(--bg); }
+.guide-page { width: min(900px, 100%); margin: 0 auto; padding: 28px 32px 48px; }
+.guide-header { display: flex; align-items: center; gap: 14px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+.guide-mark { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--border); background: #000; }
+.guide-mark .tmos-brand-icon { display: block; }
+.guide-header h1 { margin: 0; font-size: 22px; }
+.guide-header p { margin: 3px 0 0; font-size: 12px; }
+.guide-content { padding-top: 4px; }
+.guide-content section { padding: 18px 0; border-bottom: 1px solid var(--border-soft); }
+.guide-content h2 { margin: 0 0 10px; font-size: 16px; }
+.guide-content p, .guide-content li { color: var(--muted); font-size: 13px; line-height: 1.7; }
+.guide-content p { margin: 8px 0; }
+.guide-content ul { margin: 8px 0; padding-left: 22px; }
+.guide-content li + li { margin-top: 4px; }
+.guide-content kbd { display: inline-block; padding: 1px 5px; border: 1px solid var(--border); background: var(--bg-2); color: var(--text); font: 11px var(--mono); }
+.guide-content pre { padding: 12px; border: 1px solid var(--border); background: var(--bg-1); overflow: auto; }
+.guide-content pre code { padding: 0; border: 0; }
+.guide-warning { padding: 10px 12px; border: 1px solid #77551f; background: #2a2116; color: #ffd38a !important; }
+.guide-content footer { padding-top: 20px; color: var(--muted); font-size: 11px; }
+@media (max-width: 600px) { .guide-page { padding: 18px 16px 32px; } }

@@ -1,0 +1,23 @@
+[fedora]
+name=Fedora $releasever - $basearch
+# Official Fedora first, then Fedora-registered mirrors as documented
+# failover. Every mirror below is listed by Fedora's MirrorManager
+# (mirrors.fedoraproject.org) for this release/arch, so only Fedora-verified
+# servers are used. DNF tries these baseurls in order.
+baseurl=https://dl.fedoraproject.org/pub/fedora/linux/releases/$releasever/Everything/$basearch/os/
+baseurl=https://mirrors.huaweicloud.com/repository/fedora/releases/$releasever/Everything/$basearch/os/
+baseurl=https://mirror.freedif.org/fedora/fedora/linux/releases/$releasever/Everything/$basearch/os/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=0
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-$releasever-primary
+
+[updates]
+name=Fedora $releasever - $basearch - Updates
+baseurl=https://dl.fedoraproject.org/pub/fedora/linux/updates/$releasever/Everything/$basearch/
+baseurl=https://mirrors.huaweicloud.com/repository/fedora/updates/$releasever/Everything/$basearch/
+baseurl=https://mirror.freedif.org/fedora/fedora/linux/updates/$releasever/Everything/$basearch/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=0
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-$releasever-primary

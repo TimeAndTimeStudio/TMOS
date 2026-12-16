@@ -1,0 +1,319 @@
+#!/usr/bin/env bash
+# TMOS first-boot hardware verification.
+#
+# Writes one readable report to /var/log/tmos-first-boot-check.log:
+#   - DRM cards, native driver and AMD/Intel render node
+#   - VA-API H.264 encode smoke (same engine TMV/TMS use)
+#   - active Wayland session
+#   - TMS KMS --list and --capture
+#   - TMV project/import/export smoke on a temporary server
+#   - Plymouth theme/config and boot timing
+#
+# Runs once (marker in /var/lib/tmos/first-boot-check). Use --force to rerun.
+# Session checks wait up to 10 minutes for a desktop login on the desktop profile.
+
+set -uo pipefail
+
+LOG=${TMOS_FIRST_BOOT_CHECK_LOG:-/var/log/tmos-first-boot-check.log}
+STATE=/var/lib/tmos/first-boot-check
+TMP=/var/tmp/tmos-first-boot-check
+FORCE=0
+[[ ${1:-} == --force ]] && FORCE=1
+
+PASS=0
+FAIL=0
+SKIP=0
+WARN=0
+SESSION_UID=""
+SESSION_USER=""
+SESSION_HOME=""
+XDG=""
+RENDER=""
+GPU=""
+TMV_PID=""
+
+pass() { PASS=$((PASS + 1)); printf 'RESULT=PASS %s\n' "$*"; }
+fail() { FAIL=$((FAIL + 1)); printf 'RESULT=FAIL %s\n' "$*"; }
+skip() { SKIP=$((SKIP + 1)); printf 'RESULT=SKIP %s\n' "$*"; }
+warn() { WARN=$((WARN + 1)); printf 'RESULT=WARN %s\n' "$*"; }
+
+mkdir -p "$(dirname "$LOG")" "$STATE" "$TMP" 2>/dev/null || true
+chmod 0755 "$TMP" 2>/dev/null || true
+if ((!FORCE)) && [[ -e $STATE/complete ]]; then
+    printf 'first-boot hardware check already complete; use --force to rerun.\n' >&2
+    exit 0
+fi
+
+: >"$LOG"
+chmod 0644 "$LOG" 2>/dev/null || true
+exec > >(tee -a "$LOG") 2>&1
+
+cleanup() {
+    if [[ -n $TMV_PID ]]; then
+        kill "$TMV_PID" 2>/dev/null || true
+        pkill -P "$TMV_PID" 2>/dev/null || true
+        wait "$TMV_PID" 2>/dev/null || true
+    fi
+}
+trap cleanup EXIT
+
+printf 'TMOS first-boot hardware check\n'
+printf 'started_at=%s\n' "$(date -Is)"
+hostname_value=$(cat /etc/hostname 2>/dev/null || true)
+[[ -n $hostname_value ]] || hostname_value=$(uname -n 2>/dev/null || echo unknown)
+printf 'hostname=%s\n' "$hostname_value"
+printf 'kernel=%s\n' "$(uname -r)"
+printf 'cmdline=%s\n' "$(cat /proc/cmdline 2>/dev/null || echo unknown)"
+
+PROFILE=desktop
+[[ -e /etc/systemd/system/tmsystem.service ]] && PROFILE=server
+printf 'profile=%s\n\n' "$PROFILE"
+
+# ---------------------------------------------------------------- GPU / DRM
+printf '== GPU / DRM ==\n'
+shopt -s nullglob
+cards=(/sys/class/drm/card[0-9]*)
+if ((${#cards[@]} == 0)); then
+    fail 'no DRM card found'
+else
+    for card in "${cards[@]}"; do
+        [[ -e $card/device/vendor ]] || continue
+        vendor=$(cat "$card/device/vendor" 2>/dev/null)
+        device=$(cat "$card/device/device" 2>/dev/null)
+        driver=$(basename "$(readlink -f "$card/device/driver" 2>/dev/null)" 2>/dev/null)
+        printf 'card=%s vendor=%s device=%s driver=%s\n' \
+            "$(basename "$card")" "$vendor" "$device" "$driver"
+        case $vendor in
+            0x1002) GPU=amd ;;
+            0x8086) GPU=intel ;;
+        esac
+    done
+    if [[ $GPU == amd || $GPU == intel ]]; then
+        pass "native GPU detected ($GPU)"
+    else
+        fail 'no AMD Radeon / Intel GPU found'
+    fi
+fi
+for node in /sys/class/drm/renderD*; do
+    [[ -e $node/device/vendor ]] || continue
+    vendor=$(cat "$node/device/vendor" 2>/dev/null)
+    if [[ $vendor == 0x1002 || $vendor == 0x8086 ]]; then
+        RENDER=/dev/dri/$(basename "$node")
+        break
+    fi
+done
+printf 'render_node=%s\n' "${RENDER:-none}"
+ls -l /dev/dri 2>/dev/null | sed 's/^/  /'
+
+# ------------------------------------------------------------------- VA-API
+printf '\n== VA-API ==\n'
+if [[ -z $RENDER ]]; then
+    skip 'VA-API: no AMD/Intel render node'
+elif [[ ! -x /usr/bin/ffmpeg ]]; then
+    skip 'VA-API: /usr/bin/ffmpeg is missing'
+else
+    va_log=$TMP/vaapi.log
+    timeout 90 /usr/bin/ffmpeg -hide_banner -loglevel verbose -vaapi_device "$RENDER" \
+        -f lavfi -i testsrc=duration=1:size=1280x720:rate=30 \
+        -vf format=nv12,hwupload -c:v h264_vaapi -f null - >"$va_log" 2>&1
+    va_rc=$?
+    grep -E 'VAAPI driver|VAProfileH264|VAEntrypoint' "$va_log" 2>/dev/null | sed 's/^/  /'
+    if ((va_rc == 0)) && grep -q 'frames encoded' "$va_log"; then
+        pass "VA-API H.264 encode on $RENDER"
+    else
+        fail "VA-API H.264 encode (rc=$va_rc)"
+        tail -20 "$va_log" 2>/dev/null | sed 's/^/  /'
+    fi
+fi
+
+# ----------------------------------------------------------------- session
+printf '\n== desktop session ==\n'
+wait_for=20
+[[ $PROFILE == desktop ]] && wait_for=600
+echo "waiting up to ${wait_for}s for an active Wayland session..."
+deadline=$((SECONDS + wait_for))
+while ((SECONDS < deadline)); do
+    while read -r sid; do
+        [[ -n $sid ]] || continue
+        stype=$(loginctl show-session "$sid" -p Type --value 2>/dev/null)
+        sactive=$(loginctl show-session "$sid" -p Active --value 2>/dev/null)
+        suid=$(loginctl show-session "$sid" -p User --value 2>/dev/null)
+        [[ $stype == wayland && $sactive == yes && -n $suid ]] || continue
+        # Skip the GDM greeter: only a real login (UID >= 1000) counts.
+        ((suid >= 1000)) 2>/dev/null || continue
+        suser=$(id -nu "$suid" 2>/dev/null)
+        [[ $suser == gdm || $suser == gdm-greeter || $suser == td-shell ]] && continue
+        [[ -S /run/user/$suid/wayland-0 ]] || continue
+        SESSION_UID=$suid
+        SESSION_USER=$suser
+        SESSION_HOME=$(getent passwd "$suid" 2>/dev/null | cut -d: -f6)
+        XDG=/run/user/$suid
+        break 2
+    done < <(loginctl list-sessions --no-legend 2>/dev/null | awk '{print $1}')
+    sleep 2
+done
+if [[ -n $SESSION_USER ]]; then
+    printf 'session_user=%s uid=%s type=wayland runtime=%s\n' \
+        "$SESSION_USER" "$SESSION_UID" "$XDG"
+    pass 'active Wayland session'
+else
+    if [[ $PROFILE == server ]]; then
+        skip 'no desktop session (server profile)'
+    else
+        fail "no active Wayland session within ${wait_for}s"
+    fi
+fi
+
+# ----------------------------------------------------------------- TMS KMS
+printf '\n== TMS KMS ==\n'
+TMS_CLIENT=/opt/tmos/apps/tms/tools/tms-kms-client
+if [[ -z $SESSION_USER ]]; then
+    skip 'TMS KMS needs an active Wayland session'
+elif [[ ! -x $TMS_CLIENT ]]; then
+    skip 'tms-kms-client is not installed'
+else
+    UOUT=$XDG/tmos-first-boot-check
+    install -d -o "$SESSION_UID" -g "$(id -gn "$SESSION_USER" 2>/dev/null)" -m 0700 "$UOUT" 2>/dev/null || true
+    tms_list=$UOUT/tms-kms-list.json
+    runuser -u "$SESSION_USER" -- env XDG_RUNTIME_DIR="$XDG" \
+        "$TMS_CLIENT" --list >"$tms_list" 2>"$UOUT/tms-kms-list.err"
+    tms_rc=$?
+    printf 'list_rc=%s list=%s\n' "$tms_rc" "$(head -c 400 "$tms_list" 2>/dev/null)"
+    tms_id=$(grep -o '"id":"[0-9a-f]*"' "$tms_list" 2>/dev/null | head -1 | cut -d'"' -f4)
+    if ((tms_rc == 0)) && [[ -n $tms_id ]]; then
+        tms_cap=$UOUT/tms-kms-capture.json
+        runuser -u "$SESSION_USER" -- env XDG_RUNTIME_DIR="$XDG" \
+            "$TMS_CLIENT" --capture "$tms_id" >"$tms_cap" 2>"$UOUT/tms-kms-capture.err"
+        cap_rc=$?
+        printf 'capture_id=%s rc=%s bytes=%s\n' "$tms_id" "$cap_rc" "$(wc -c <"$tms_cap" 2>/dev/null || echo 0)"
+        printf 'capture_head=%s\n' "$(head -c 400 "$tms_cap" 2>/dev/null)"
+        if ((cap_rc == 0)); then
+            pass 'TMS KMS list + capture'
+        else
+            fail "TMS KMS capture (rc=$cap_rc)"
+            tail -10 "$UOUT/tms-kms-capture.err" 2>/dev/null | sed 's/^/  /'
+        fi
+    else
+        fail "TMS KMS list (rc=$tms_rc, no capturable display)"
+        tail -10 "$UOUT/tms-kms-list.err" 2>/dev/null | sed 's/^/  /'
+    fi
+fi
+
+# --------------------------------------------------------------------- TMV
+printf '\n== TMV export ==\n'
+TMV_SERVER=/opt/tmos/apps/tmv/server.js
+if [[ -z $SESSION_USER ]]; then
+    skip 'TMV needs a desktop user'
+elif [[ ! -f $TMV_SERVER ]] || [[ ! -x /usr/bin/node ]]; then
+    skip 'TMV or Node is not installed'
+else
+    UOUT=$XDG/tmos-first-boot-check
+    install -d -o "$SESSION_UID" -g "$(id -gn "$SESSION_USER" 2>/dev/null)" -m 0700 "$UOUT/tmv" 2>/dev/null || true
+    tmv_clip=$UOUT/tmv/clip.mp4
+    /usr/bin/ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=1:size=640x360:rate=30 \
+        -f lavfi -i sine=duration=1 -c:v mpeg4 -c:a aac -shortest "$tmv_clip" 2>/dev/null
+    chmod 0644 "$tmv_clip" 2>/dev/null || true
+    runuser -u "$SESSION_USER" -- env HOME="$SESSION_HOME" XDG_RUNTIME_DIR="$XDG" \
+        PATH=/usr/bin:/bin TMV_DATA_DIR="$UOUT/tmv/data" TMV_VAAPI_DEVICE="${RENDER:-/dev/dri/renderD128}" \
+        PORT=8666 timeout 120 /usr/bin/node "$TMV_SERVER" >"$UOUT/tmv/server.log" 2>&1 &
+    TMV_PID=$!
+    tmv_ready=0
+    for _ in $(seq 1 40); do
+        if curl -fsS --max-time 2 http://127.0.0.1:8666/api/health >"$UOUT/tmv/health.json" 2>/dev/null; then
+            tmv_ready=1
+            break
+        fi
+        sleep 0.5
+    done
+    if ((tmv_ready)); then
+        printf 'health=%s\n' "$(cat "$UOUT/tmv/health.json" 2>/dev/null)"
+        cat >"$TMP/tmv-smoke.mjs" <<'NODE'
+import fs from 'node:fs';
+const base = 'http://127.0.0.1:8666';
+const file = process.argv[2];
+const j = async (r) => {
+  const t = await r.text();
+  try { return JSON.parse(t); } catch { return t; }
+};
+const health = await j(await fetch(base + '/api/health'));
+console.log('health=' + JSON.stringify(health));
+const project = await j(await fetch(base + '/api/projects', { method: 'POST', body: JSON.stringify({ name: 'hwcheck' }) }));
+console.log('project=' + JSON.stringify(project));
+const buf = fs.readFileSync(file);
+const fd = new FormData();
+fd.append('file', new Blob([buf], { type: 'video/mp4' }), 'clip.mp4');
+const up = await j(await fetch(`${base}/api/projects/${project.id}/media`, { method: 'POST', body: fd, headers: { 'x-tmv-import-id': 'hwcheck' } }));
+console.log('import=' + JSON.stringify(up).slice(0, 500));
+if (!up.id) { console.log('export_status=failed'); process.exit(1); }
+const dur = Number(up.duration) || 1;
+const doc = {
+  version: 8, name: 'hwcheck',
+  timeline: {
+    outputWidth: 1920, outputHeight: 1080, fps: 60,
+    tracks: [{ id: 't1', type: 'media', name: 'Track 1', muted: false, locked: false,
+      clips: [{ id: 'c1', type: 'video', sourceId: up.id, sourceIn: 0,
+        sourceOut: Math.min(1, dur), timelineStart: 0, x: 0, y: 0, keyframes: [] }] }],
+  },
+  playhead: 0, zoom: 80,
+};
+const saved = await j(await fetch(`${base}/api/projects/${project.id}`, { method: 'PUT', body: JSON.stringify({ name: 'hwcheck', document: doc }) }));
+console.log('save=' + JSON.stringify(saved));
+const ex = await j(await fetch(`${base}/api/projects/${project.id}/export`, { method: 'POST' }));
+console.log('export=' + JSON.stringify(ex));
+if (!ex.jobId) { console.log('export_status=failed'); process.exit(1); }
+let status = 'running';
+let last = null;
+for (let i = 0; i < 40; i++) {
+  await new Promise((r) => setTimeout(r, 1500));
+  last = await j(await fetch(`${base}/api/projects/${project.id}/export/${ex.jobId}/status`));
+  status = last.status;
+  if (status !== 'running') break;
+}
+console.log('export_status=' + status);
+if (last?.error) console.log('export_error=' + JSON.stringify(last.error));
+if (last?.output) {
+  try { console.log('export_bytes=' + fs.statSync(last.output).size); } catch {}
+}
+process.exit(status === 'done' ? 0 : 1);
+NODE
+        chmod 0644 "$TMP/tmv-smoke.mjs"
+        timeout 120 runuser -u "$SESSION_USER" -- env XDG_RUNTIME_DIR="$XDG" \
+            /usr/bin/node "$TMP/tmv-smoke.mjs" "$tmv_clip" >"$UOUT/tmv/smoke.log" 2>&1
+        smoke_rc=$?
+        sed 's/^/  /' "$UOUT/tmv/smoke.log" 2>/dev/null
+        if ((smoke_rc == 0)) && grep -q 'export_status=done' "$UOUT/tmv/smoke.log"; then
+            pass 'TMV import + H.264 export'
+        else
+            fail "TMV export (rc=$smoke_rc)"
+            tail -15 "$UOUT/tmv/server.log" 2>/dev/null | sed 's/^/  /'
+        fi
+    else
+        fail 'TMV server did not become ready'
+        tail -15 "$UOUT/tmv/server.log" 2>/dev/null | sed 's/^/  /'
+    fi
+    kill "$TMV_PID" 2>/dev/null || true
+    pkill -P "$TMV_PID" 2>/dev/null || true
+    wait "$TMV_PID" 2>/dev/null || true
+    TMV_PID=""
+fi
+
+# --------------------------------------------------------- Plymouth / boot
+printf '\n== Plymouth / boot ==\n'
+plymouth-set-default-theme 2>&1 | sed 's/^/  theme=/' || true
+grep -E '^(Theme|UseSimpledrm|DeviceTimeout)=' /etc/plymouth/plymouthd.conf 2>/dev/null | sed 's/^/  /'
+systemd-analyze 2>/dev/null | head -2 | sed 's/^/  /'
+journalctl -b -u plymouth-quit --no-pager -n 6 2>/dev/null | sed 's/^/  /'
+skip 'Plymouth visual gap must be measured on the physical display'
+
+printf '\nSUMMARY pass=%s fail=%s skip=%s warn=%s\n' "$PASS" "$FAIL" "$SKIP" "$WARN"
+printf 'finished_at=%s\n' "$(date -Is)"
+printf 'log=%s\n' "$LOG"
+
+if ((!FORCE)) && [[ $PROFILE == server || -n $SESSION_USER ]]; then
+    printf 'completed_at=%s pass=%s fail=%s skip=%s warn=%s\n' \
+        "$(date -Is)" "$PASS" "$FAIL" "$SKIP" "$WARN" >"$STATE/complete.tmp"
+    chmod 0644 "$STATE/complete.tmp" 2>/dev/null || true
+    mv -f "$STATE/complete.tmp" "$STATE/complete"
+fi
+
+((FAIL == 0)) && exit 0 || exit 1

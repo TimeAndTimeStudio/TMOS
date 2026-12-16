@@ -1,0 +1,14 @@
+{
+  "name": "tmgit",
+  "version": "1.0.0",
+  "description": "TMGit — a minimal local Git management web app (no database, Git CLI only).",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

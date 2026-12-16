@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=TMV
+GenericName=Video Editor
+Comment=Edit videos with TMV
+Exec=/opt/tmos/apps/tmv/run-tmv.sh
+Icon=tmv
+Terminal=false
+Categories=AudioVideo;Video;Audio;
+StartupWMClass=TMV
+SingleMainWindow=true
+StartupNotify=true

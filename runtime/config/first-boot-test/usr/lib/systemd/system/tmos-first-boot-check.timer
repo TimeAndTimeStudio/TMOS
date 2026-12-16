@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the TMOS first-boot hardware check once
+
+[Timer]
+OnBootSec=45s
+AccuracySec=5s
+Persistent=no
+Unit=tmos-first-boot-check.service
+
+[Install]
+WantedBy=timers.target

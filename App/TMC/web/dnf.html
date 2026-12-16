@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <style>html{background:#101010;color-scheme:dark}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>TMC · DNF Mirror</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dnf.css">
+</head>
+<body class="dnf-page">
+  <header class="topbar dnf-topbar">
+    <h1>DNF mirror</h1>
+    <button type="button" id="apply-button" class="primary-button" disabled>Apply</button>
+  </header>
+
+  <main class="dnf-main">
+    <section class="dnf-heading">
+      <div>
+        <h1>Software repository mirror</h1>
+        <p id="dnf-description">Choose the single Fedora server used for system package updates. The change is written atomically to <code>/etc/yum.repos.d/fedora-direct.repo</code> through a privileged helper.</p>
+      </div>
+    </section>
+
+    <section class="dnf-panel">
+      <span class="dnf-label" id="mirror-label">Mirror</span>
+      <div id="mirror-wrap">
+        <button type="button" id="mirror-trigger" class="mirror-select-trigger" role="combobox"
+          aria-haspopup="listbox" aria-expanded="false" aria-labelledby="mirror-label">Choose mirror…</button>
+        <div id="mirror-menu" class="mirror-select-menu" role="listbox" hidden></div>
+      </div>
+      <p id="mirror-hint" class="dnf-hint" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="dnf-footer">
+    <span id="status-line" role="status" aria-live="polite"></span>
+    <span id="applied-state"></span>
+  </footer>
+
+  <script src="/js/dnf.js" defer></script>
+</body>
+</html>

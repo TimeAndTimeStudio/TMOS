@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+kernel=$(uname -r)
+[[ -s /usr/lib/modules/$kernel/modules.dep ]] || {
+    echo "Live kernel modules are missing for $kernel" >&2; exit 1;
+}
+# Some device events ran in the small initramfs before their drivers existed.
+# Load Ethernet aliases again from the live root before NetworkManager starts.
+for device in /sys/bus/pci/devices/*; do
+    [[ -r $device/class && -r $device/modalias ]] || continue
+    read -r pci_class <"$device/class"
+    [[ $pci_class == 0x0200* ]] || continue
+    read -r alias <"$device/modalias"
+    modprobe --use-blacklist "$alias" || true
+done
+# Also support USB Ethernet adapters whose interface drivers were not in initrd.
+for modalias in /sys/bus/usb/devices/*:*/modalias; do
+    [[ -r $modalias ]] || continue
+    read -r alias <"$modalias"
+    modprobe --use-blacklist "$alias" || true
+done
+udevadm trigger --action=add --subsystem-match=net || true
+udevadm settle --timeout=10 || true

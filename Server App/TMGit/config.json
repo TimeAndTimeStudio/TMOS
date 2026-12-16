@@ -1,0 +1,11 @@
+{
+  "dataDir": "./data",
+  "tmpDir": "./data/tmp",
+  "port": 8000,
+  "host": "127.0.0.1",
+  "maxFileMB": 100,
+  "maxTotalMB": 500,
+  "maxReleaseAssetGB": 10,
+  "maxFiles": 5000,
+  "gitTimeoutMs": 900000
+}

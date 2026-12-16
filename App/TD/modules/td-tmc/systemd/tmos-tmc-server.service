@@ -1,0 +1,31 @@
+# tmos-tmc-server.service — TMOS Control Center loopback API.
+#
+# TMC serves its JSON API to the TMOS shell only, on loopback, at a fixed port
+# so the native UI can ship a config default instead of probing.
+[Unit]
+Description=TMOS Control Center server (loopback JSON API)
+After=local-fs.target
+
+[Service]
+Type=simple
+# /run is a fresh tmpfs every boot; per-app state lives under it so a service
+# restart never inherits stale launchers.
+# RuntimeDirectory creates the writable /run/tmos/var/tmc path *before*
+# ExecStartPre runs; under ProtectSystem=strict the rest of /run is read-only,
+# and a ReadWritePaths= entry for a not-yet-existing path aborts the unit.
+RuntimeDirectory=tmos/var/tmc
+ExecStartPre=/usr/bin/mkdir -p /run/tmos/var/tmc/apps /run/tmos/var/tmc/state
+ExecStart=/opt/tmos/bin/td-tmc --serve /run/tmos/var/tmc/apps /run/tmos/var/tmc/state 8250
+Environment=LC_ALL=C
+# The payload links libtd-core.so.1 with no RPATH; the loader path has to be
+# set here because /opt/tmos/lib is not a default library directory.
+Environment=LD_LIBRARY_PATH=/opt/tmos/lib
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

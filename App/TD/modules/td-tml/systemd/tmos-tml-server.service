@@ -1,0 +1,27 @@
+# tmos-tml-server.service — TMOS launcher loopback JSON API.
+#
+# TML validates instance settings, memory strings, Java picks, Modrinth refs and
+# the device-code state machine. It downloads nothing and exchanges no token:
+# this image has no JDK and no network client for auth, and /api/health says so.
+# With no process launch and no files of its own, the unit needs no writable
+# path, so the sandbox stays strict.
+[Unit]
+Description=TMOS launcher server (loopback JSON API)
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/opt/tmos/bin/td-tml --serve 8257
+Environment=LC_ALL=C
+# The payload links libtd-core.so.1 with no RPATH; the loader path has to be
+# set here because /opt/tmos/lib is not a default library directory.
+Environment=LD_LIBRARY_PATH=/opt/tmos/lib
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

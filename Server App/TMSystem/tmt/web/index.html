@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- Owner: Time And Time Studio — Date: 2026-10-15 15:40 +0700 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Terminal</title>
+<!-- TMT terminal page -->
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/css/style.css?v=6">
+</head>
+<body>
+<div id="app">
+  <div id="screen" role="log" aria-label="Terminal output">
+    <div id="scrollback"></div>
+    <div id="viewport">
+      <div id="rows"></div>
+      <div id="cursor" aria-hidden="true"></div>
+    </div>
+    <div id="probe" aria-hidden="true">Xg</div>
+  </div>
+  <div id="mobile-bar" role="toolbar" aria-label="Terminal keys">
+    <button type="button" data-key="esc">ESC</button>
+    <button type="button" data-key="tab">TAB</button>
+    <button type="button" data-key="ctrl" id="mobile-ctrl" aria-pressed="false">CTRL</button>
+    <button type="button" data-key="shift" id="mobile-shift" aria-pressed="false">SHIFT</button>
+    <button type="button" data-key="up" aria-label="Up">UP</button>
+    <button type="button" data-key="down" aria-label="Down">DN</button>
+    <button type="button" data-key="left" aria-label="Left">LT</button>
+    <button type="button" data-key="right" aria-label="Right">RT</button>
+    <button type="button" data-key="pipe">|</button>
+    <button type="button" data-key="slash">/</button>
+    <button type="button" data-key="dash">-</button>
+    <button type="button" data-key="copy" id="mobile-copy">Copy</button>
+    <button type="button" data-key="paste">Paste</button>
+    <button type="button" data-key="select" id="mobile-select" aria-pressed="false">Sel</button>
+    <button type="button" data-key="font-dec" aria-label="Decrease font size">A-</button>
+    <button type="button" data-key="font-inc" aria-label="Increase font size">A+</button>
+  </div>
+</div>
+<div id="clip-modal" class="hidden" role="dialog" aria-modal="true" aria-label="Clipboard">
+  <div id="clip-card">
+    <div id="clip-head">
+      <span id="clip-title">Copy</span>
+      <button type="button" id="clip-close">Close</button>
+    </div>
+    <textarea id="clip-text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+    <div id="clip-actions">
+      <button type="button" id="clip-primary">Copy All</button>
+      <button type="button" id="clip-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+<div id="overlay" class="hidden"><div id="overlay-text"></div></div>
+<textarea id="input" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Terminal input"></textarea>
+<script type="module" src="/js/app.js?v=8"></script>
+</body>
+</html>

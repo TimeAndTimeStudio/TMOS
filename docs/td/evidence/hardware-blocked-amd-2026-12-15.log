@@ -1,0 +1,11 @@
+# Hardware gate dry-run: AMD card is held by GNOME — 2026-12-15
+td-hw-gate: card=/dev/dri/card1 vendor=0x1002 device=0x73ff driver=amdgpu
+td-hw-gate: card1-DP-1 connected
+td-hw-gate: card1-DP-2 disconnected
+td-hw-gate: card1-DP-3 disconnected
+td-hw-gate: card1-HDMI-A-1 connected
+td-hw-gate: card1-Writeback-1 unknown
+td-hw-gate: BLOCKED: the card is in use (fuser=[2292 22340] processes=[gnome-shell gdm Xwayland])
+td-hw-gate: stop the graphical session (or switch to a text VT and
+td-hw-gate: stop gdm) before running the hardware gate.
+rc=3

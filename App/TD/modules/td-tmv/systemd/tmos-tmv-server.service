@@ -1,0 +1,26 @@
+# tmos-tmv-server.service — TMOS Video editor loopback JSON API.
+#
+# TMV validates a project (geometry, clip timing, overlap, attribute ranges) and
+# builds export arguments; it does not encode, because this image ships no
+# FFmpeg. The unit therefore needs no writable path at all, which is why it can
+# keep a strict filesystem view.
+[Unit]
+Description=TMOS Video editor server (loopback JSON API)
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/opt/tmos/bin/td-tmv --serve 8255
+Environment=LC_ALL=C
+# The payload links libtd-core.so.1 with no RPATH; the loader path has to be
+# set here because /opt/tmos/lib is not a default library directory.
+Environment=LD_LIBRARY_PATH=/opt/tmos/lib
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,29 @@
+# td-greeter.service — boot-time login screen.
+#
+# Starts the greeter wrapper, which owns the compositor until login succeeds and
+# then execs td-session --desktop.  Only one of td-greeter/td-session/the
+# headless compositor may be enabled at a time: they all want DRM master.
+[Unit]
+Description=TMOS login greeter (greeter -> desktop session)
+After=local-fs.target systemd-modules-load.service tmos-gpu-load.service
+# The session/compositor units are alternatives, not companions.
+Conflicts=td-session.service td-compositor.service
+
+[Service]
+Type=simple
+Environment=LD_LIBRARY_PATH=/opt/tmos/lib
+Environment=PATH=/opt/tmos/bin:/usr/bin:/bin:/usr/sbin:/sbin
+Environment=LC_ALL=C
+ExecStart=/opt/tmos/bin/td-desktop-login
+# The installed-desktop check reads boot/login/session markers from this file;
+# journald is present in the full image but the M8 image has no journal.
+StandardOutput=append:/run/tmos-session.log
+StandardError=append:/run/tmos-session.log
+Restart=on-failure
+RestartSec=2
+KillMode=mixed
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

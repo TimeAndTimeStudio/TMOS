@@ -1,0 +1,11 @@
+[Unit]
+Description=Mount TMOS installation media
+
+[Service]
+Type=oneshot
+ExecStartPre=-/usr/bin/plymouth update --status=tmos-stage-media-check
+ExecStart=/usr/libexec/tt-mount-media
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,32 @@
+# td-shell.service — the top bar panel as a standalone unit.
+#
+# This is the headless-compositor entry point (td-compositor.service).  A full
+# desktop session uses td-session.service instead, which starts the panel under
+# its own compositor; enabling both would put two panels on one seat.
+#
+# The panel is a layer-shell TOP surface with an exclusive zone, so it also
+# defines the work area the compositor hands to windows.
+[Unit]
+Description=TMOS shell panel (top bar)
+After=td-compositor.service
+Requires=td-compositor.service
+
+[Service]
+Type=simple
+# Must match td-compositor.service: the socket lives in that unit's
+# RuntimeDirectory and is only reachable with the same XDG_RUNTIME_DIR.
+Environment=XDG_RUNTIME_DIR=/run/tmos/run/wayland
+Environment=WAYLAND_DISPLAY=wayland-td
+Environment=LD_LIBRARY_PATH=/opt/tmos/lib
+Environment=PATH=/opt/tmos/bin:/usr/bin:/bin
+Environment=LC_ALL=C
+ExecStart=/opt/tmos/bin/td-shell --panel --socket wayland-td --height 24
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

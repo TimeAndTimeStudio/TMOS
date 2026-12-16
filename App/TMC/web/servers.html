@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <style>html{background:#101010;color-scheme:dark}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>TMC · App servers</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/servers.css">
+</head>
+<body class="servers-page">
+  <header class="topbar servers-topbar">
+    <h1>App servers</h1>
+    <button type="button" id="refresh" class="server-button">Refresh</button>
+  </header>
+  <main class="servers-main">
+    <p class="servers-intro">Live status for each app's local server and window. Stop closes both.</p>
+    <div id="status" role="status" aria-live="polite">Checking app processes…</div>
+    <section id="services" class="service-list" aria-label="Application server status"></section>
+  </main>
+  <script src="/js/servers.js" defer></script>
+</body>
+</html>

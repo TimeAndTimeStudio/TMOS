@@ -1,0 +1,64 @@
+/* TMC DNF mirror page — matches the wallpaper/servers design language. */
+.dnf-topbar{justify-content:flex-start;gap:18px}
+.dnf-topbar h1{margin:0;font-size:16px;font-weight:500}
+.dnf-topbar .primary-button{margin-left:auto}
+
+/* ---- main scroll area below the 76px topbar ---- */
+.dnf-main{position:fixed;inset:76px 0 48px;overflow-y:auto;overflow-x:hidden;padding:28px 40px 44px;scrollbar-width:none!important;-ms-overflow-style:none;overscroll-behavior:contain}
+.dnf-main::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+/* ---- heading ---- */
+.dnf-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.dnf-heading h1{margin:0;font-size:25px}
+.dnf-heading p{margin:7px 0 0;color:#aaa;font-size:13px;line-height:1.55;max-width:760px}
+.dnf-heading code{background:none;border:0;padding:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:#9cc5ff;white-space:nowrap}
+
+/* ---- panels (same card look as wallpaper/servers) ---- */
+.dnf-panel{margin-top:22px;padding:18px 20px;background:#171717;border:1px solid #303030}
+.dnf-label{display:block;margin-bottom:10px;color:#999;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+
+/* ---- mirror selector dropdown (mirrors wallpaper's .wallpaper-select) ---- */
+.mirror-select{position:relative}
+.mirror-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:620px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;color:#eee;border:1px solid #383838;background:#191919;padding:13px 15px;text-align:left;cursor:pointer}
+.mirror-select-trigger:hover,.mirror-select-trigger[aria-expanded=true],.mirror-select-trigger:focus-visible{border-color:#ff7900;color:#ff8a22;outline:none}
+.mirror-select-trigger::after{content:'';flex:0 0 auto;width:8px;height:8px;margin-left:8px;border-right:2px solid #ff8a22;border-bottom:2px solid #ff8a22;transform:rotate(45deg) translateY(-3px);transition:transform .12s}
+.mirror-select-trigger[aria-expanded=true]::after{transform:rotate(225deg) translateY(1px)}
+.mirror-select-menu{position:fixed;z-index:1000;overflow-y:auto;padding:6px;border:1px solid #383838;background:#191919;scrollbar-width:thin;scrollbar-color:#555 #151515}
+.mirror-select-menu[hidden]{display:none}
+.mirror-select-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border:0;background:transparent;color:#eee;font:inherit;text-align:left;cursor:pointer}
+.mirror-select-option:hover,.mirror-select-option:focus-visible{background:#2a211a;color:#ff8a22;outline:none}
+.mirror-select-option[aria-selected="true"]{color:#ff8a22}
+.mirror-select-option:disabled{opacity:.45;cursor:not-allowed}
+.mirror-select-mark{flex:0 0 auto;padding:2px 8px;border:1px solid #4a3300;background:#221a00;color:#ffca6b;font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+
+/* ---- hint text under the selector ---- */
+.dnf-hint{min-height:16px;margin:10px 0 0;color:#888;font-size:12px}
+
+/* ---- footer status bar ---- */
+.dnf-footer{position:fixed;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 40px;background:#101010;border-top:1px solid #292929}
+.dnf-footer span{color:#888;font-size:12px}
+.dnf-footer #status-line{min-height:14px}
+.dnf-footer #status-line.error{color:#ff8b8b}
+.dnf-footer #status-line.ok{color:#7edaA0}
+.dnf-footer #applied-state{color:#aaa;text-align:right}
+
+/* ---- primary "Apply" button (pretty, like Add wallpaper) ---- */
+.primary-button{font:inherit;border:1px solid transparent;background:transparent;color:#ddd;text-decoration:none}
+.primary-button{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-color:#ff7900;background:linear-gradient(180deg,#ff8a22,#e96800);color:#fff;font-size:13px;font-weight:600;letter-spacing:.03em;cursor:pointer;transition:filter .12s}
+.primary-button:hover:not(:disabled){filter:brightness(1.1)}
+.primary-button:active:not(:disabled){filter:brightness(.9)}
+.primary-button:focus-visible{outline:2px solid #ffa650;outline-offset:2px}
+.primary-button:disabled{opacity:.45;cursor:not-allowed}
+
+.dnf-page .custom-scrollbar{display:none!important}
+
+@media(max-width:720px){
+  .dnf-topbar{gap:8px;padding:0 12px}
+  .dnf-topbar h1{font-size:14px}
+  .dnf-main{padding:20px 14px 80px}
+  .dnf-heading{flex-direction:column;gap:6px}
+  .dnf-panel{padding:14px}
+  .dnf-footer{padding:10px 14px;flex-direction:column;align-items:flex-start;gap:4px}
+  .dnf-footer #applied-state{text-align:left}
+  .primary-button{padding:9px 16px}
+}

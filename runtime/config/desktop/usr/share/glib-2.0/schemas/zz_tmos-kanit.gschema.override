@@ -1,0 +1,7 @@
+[org.gnome.desktop.interface]
+font-name='Kanit 11'
+document-font-name='Kanit 11'
+monospace-font-name='JetBrains Mono 11'
+
+[org.gnome.desktop.wm.preferences]
+titlebar-font='Kanit Bold 11'

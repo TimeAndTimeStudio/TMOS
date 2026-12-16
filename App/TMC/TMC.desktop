@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=TMC
+GenericName=Application Center
+Comment=Browse and launch installed applications
+Exec=/opt/tmos/apps/tmc/run-tmc.sh
+Icon=tmc
+Terminal=false
+Categories=Utility;
+StartupWMClass=TMC
+SingleMainWindow=true
+StartupNotify=true
+X-TMOS-Version=1.0.0

@@ -1,0 +1,13 @@
+#!/bin/bash
+set -Eeuo pipefail
+# Run only inside the installed target, never on the build host.
+packages=()
+for package in avahi avahi-tools avahi-autoipd nss-mdns; do
+    if rpm -q "$package" >/dev/null 2>&1; then packages+=("$package"); fi
+done
+if ((${#packages[@]})); then dnf remove -y "${packages[@]}"; fi
+if [[ -f /etc/nsswitch.conf ]]; then
+    sed -i -E 's/[[:space:]]+mdns[^[:space:]]*([[:space:]]+\[NOTFOUND=return\])?//g' /etc/nsswitch.conf
+fi
+rm -rf -- /etc/avahi
+systemctl --root=/ mask avahi-daemon.service avahi-daemon.socket

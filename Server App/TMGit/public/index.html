@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0A0A0A" />
+    <meta name="description" content="TMGit — create, upload and restore local Git repositories from your browser." />
+    <!-- Title icon: the icon WITH a background (browser tab / window title). -->
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+    <title>TMGit</title>
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <a class="skip" href="#view">Skip to content</a>
+
+    <header id="hdr">
+      <div class="wrap hdr-in">
+        <a class="brand" href="#repos" aria-label="TMGit — repositories">
+          <!-- Logo: the icon WITHOUT a background, used across the system and pages. -->
+          <img src="/img/logo.svg" alt="" width="24" height="24" />
+          <span>TMGit</span>
+        </a>
+        <nav class="hdr-nav" aria-label="Primary">
+          <a class="btn ghost sm" href="#settings">Settings</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="view" class="wrap" tabindex="-1"></main>
+
+    <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <dialog id="confirm" aria-labelledby="confirmTitle">
+      <form method="dialog" class="dialog-body">
+        <h2 id="confirmTitle"></h2>
+        <p id="confirmBody" class="hint"></p>
+        <div class="dialog-actions">
+          <button class="btn secondary" value="cancel" type="submit" id="confirmCancel">Cancel</button>
+          <button class="btn primary" value="confirm" type="submit" id="confirmOk">Confirm</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>

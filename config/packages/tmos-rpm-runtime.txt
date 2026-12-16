@@ -1,0 +1,32 @@
+# Fedora runtime providers required by TMOS RPM payloads bundled separately.
+SDL2
+openssl-libs
+libstdc++
+elfutils-libelf
+expat
+glibc
+libdrm
+libffi
+libgcc
+llvm-libs
+libwayland-client
+libwayland-server
+libxml2
+ncurses-libs
+spirv-tools-libs
+# Rusticl OpenCL (libRusticlOpenCL.so) and Gallium link libclang-cpp.so.N and
+# libLLVMSPIRVLib.so.N at runtime. These Fedora packages provide those SONAME
+# capabilities; without them the bundled tmos-amd-mesa payload is uninstallable
+# from the offline snapshot ("nothing provides libclang-cpp.so.N()/
+# libLLVMSPIRVLib.so.N()").
+clang-libs
+spirv-llvm-translator
+xz-libs
+zlib-ng-compat
+libzstd
+polkit
+gcr-libs
+# build/build-usb.sh repacks Fedora's GCR3 payload into tmos-gcr3; the source
+# gcr3 RPM is not pulled by gcr3-base, so it must be present in the snapshot.
+gcr3
+gcr3-base

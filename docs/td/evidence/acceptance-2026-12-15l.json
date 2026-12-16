@@ -1,0 +1,19 @@
+{
+  "log": "/tmp/opencode/m1-filter.log",
+  "gates": [
+    {"id": "hotplug", "pass": true},
+    {"id": "egl", "pass": true},
+    {"id": "chromium", "pass": true},
+    {"id": "latency", "pass": true},
+    {"id": "lock", "pass": true},
+    {"id": "session", "pass": true},
+    {"id": "portal", "pass": true},
+    {"id": "greeter", "pass": true},
+    {"id": "tray", "pass": true},
+    {"id": "audio", "pass": true},
+    {"id": "integration", "pass": true},
+    {"id": "installed-desktop", "pass": true}
+  ],
+  "qemu_pass": 1,
+  "hardware_pass": false
+}

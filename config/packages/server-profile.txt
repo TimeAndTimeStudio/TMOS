@@ -1,0 +1,12 @@
+# Additional Fedora package roots for the Server installation profile.
+# The TMOS server applications are native C (td-tmsystem/td-tmgit/...), so the
+# Node.js runtime is no longer installed (M8 removes nodejs from every profile).
+# TMSystem keeps startup commands alive in persistent tmux sessions.
+tmux
+# TMGit drives the real Git CLI (no bundled implementation).
+git
+# TMSystem disk management tools (partitioning & formatting non-system disks).
+parted
+e2fsprogs
+dosfstools
+exfatprogs

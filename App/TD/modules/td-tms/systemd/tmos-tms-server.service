@@ -1,0 +1,26 @@
+# tmos-tms-server.service — TMOS Stream studio loopback JSON API.
+#
+# TMS plans ffmpeg/scrcpy jobs and validates the studio settings. It never
+# starts a subprocess: this image ships neither binary, and the API says so in
+# /api/health. With no process launch and no files of its own, the unit needs no
+# writable path, so the sandbox stays strict.
+[Unit]
+Description=TMOS Stream studio server (loopback JSON API)
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/opt/tmos/bin/td-tms --serve 8256
+Environment=LC_ALL=C
+# The payload links libtd-core.so.1 with no RPATH; the loader path has to be
+# set here because /opt/tmos/lib is not a default library directory.
+Environment=LD_LIBRARY_PATH=/opt/tmos/lib
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

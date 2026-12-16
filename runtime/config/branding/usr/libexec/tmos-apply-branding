@@ -1,0 +1,51 @@
+#!/bin/bash
+set -euo pipefail
+root=${1:-/}
+root=${root%/}
+stamp="$root/var/lib/tmos/branding-applied"
+# Skip redundant per-boot icon-cache and restorecon work once the installer (or
+# a previous boot) has already applied the current branding tree.
+if [[ -z $root && -f $stamp && ! /usr/share/tmos/branding -nt $stamp ]]; then
+    exit 0
+fi
+# Artwork lives below /usr/share, whose SELinux labels and read-only source
+# directory modes must never replace the labels/modes of /etc or /.
+cp -a --no-preserve=ownership,mode,context,xattr "$root/usr/share/tmos/branding/." "$root/"
+# Repair directory write bits inherited from older artwork deployments.
+while IFS= read -r -d '' directory; do
+    relative=${directory#"$root/usr/share/tmos/branding"}
+    chmod u+w "$root${relative:-/}"
+done < <(find "$root/usr/share/tmos/branding" -type d -print0)
+if [[ -z $root ]] && command -v restorecon >/dev/null; then
+    # Restore only paths touched by the artwork, including their parent dirs.
+    mapfile -d '' -t artwork_paths < <(find /usr/share/tmos/branding -printf '/%P\0')
+    restorecon -F "${artwork_paths[@]}"
+fi
+while IFS= read -r path; do
+    [[ $path == /usr/share/* && $path != *..* ]] || continue
+    rm -f "$root$path"
+done <"$root/usr/share/tmos/remove-fedora-art.txt"
+# Anaconda is not used by the TMOS installer. Remove its icons and Fedora
+# branding aliases from every icon theme, including files supplied by GNOME.
+if [[ -d "$root/usr/share/icons" ]]; then
+    find "$root/usr/share/icons" \( -type f -o -type l \) \
+        \( -iname '*AnacondaInstaller*' -o -iname 'anaconda.png' \
+        -o -iname 'fedora-logo*' -o -iname 'fedora_logo*' \
+        -o -iname 'fedora_whitelogo*' -o -iname 'start-here-kde-fedora*' \) -delete
+fi
+release="$root/usr/lib/os-release"
+if [[ -f $release ]]; then
+    if grep -q '^LOGO=' "$release"; then
+        sed -i 's/^LOGO=.*/LOGO=tmos-logo-icon/' "$release"
+    else
+        printf '\nLOGO=tmos-logo-icon\n' >>"$release"
+    fi
+fi
+# Cache tools are optional on Minimal. Use only target tools in the running OS.
+if [[ -z $root ]] && command -v gtk-update-icon-cache >/dev/null; then
+    while IFS= read -r -d '' index; do
+        gtk-update-icon-cache -f "${index%/index.theme}"
+    done < <(find /usr/share/icons -mindepth 2 -maxdepth 2 -name index.theme -print0)
+fi
+mkdir -p "$root/var/lib/tmos"
+touch "$stamp"

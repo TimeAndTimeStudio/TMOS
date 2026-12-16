@@ -1,0 +1,12 @@
+0000000000000000000000000000000000000000 10fef0d2db0a0aad9a6ca408e9ad7a14324b01ad TMF Local Backup <tmf-local@localhost> 1792078117 +0700	commit (initial): snapshot before disk manager and help updates
+10fef0d2db0a0aad9a6ca408e9ad7a14324b01ad 3ca88df4412a959928af3dc87708aa91dc901266 TMF Local Backup <tmf-local@localhost> 1792078496 +0700	commit: close app with main window and add disk settings guide
+3ca88df4412a959928af3dc87708aa91dc901266 660d63480eb8607a94e730afe71fec4ba28a4bf8 TMF Local Backup <tmf-local@localhost> 1792078582 +0700	commit: configure per-partition boot mounts and English guide
+660d63480eb8607a94e730afe71fec4ba28a4bf8 0060bdf64f41465bfb57bd006a10390b6b109770 TMF Local Backup <tmf-local@localhost> 1792079211 +0700	commit: Unify runnable icon colors across views
+0060bdf64f41465bfb57bd006a10390b6b109770 342063cae4d25c28e49ab1ba737fbcd53a2defbd TMF Local Backup <tmf-local@localhost> 1792080617 +0700	commit: Fix GPT detection and partition creation after disk reset
+342063cae4d25c28e49ab1ba737fbcd53a2defbd 20e4c228183926b7dcbb8aa49309e4bd3adc37ff TMF Local Backup <tmf-local@localhost> 1792081366 +0700	commit: Authorize disk reset and partition creation once per operation
+20e4c228183926b7dcbb8aa49309e4bd3adc37ff 6aaac3a18d95ba4f1fd5e4fb682f6a6f4fc24a7b TMF Local Backup <tmf-local@localhost> 1792081708 +0700	commit: Limit format choices and remove typed disk confirmation
+6aaac3a18d95ba4f1fd5e4fb682f6a6f4fc24a7b 2fd572ccebcb542f5e36a1f47fde92dff2fd994a TMF Local Backup <tmf-local@localhost> 1792082089 +0700	commit: Use named disk action scripts for authorization prompts
+2fd572ccebcb542f5e36a1f47fde92dff2fd994a bb905900344a180274dcc4ed887075faeee3c8ad TMF Local Backup <tmf-local@localhost> 1792082566 +0700	commit: Define short Polkit authorization messages for disk actions
+bb905900344a180274dcc4ed887075faeee3c8ad f1ece6016e6c5d27683cc382cd71e6ef9c311155 TMF Local Backup <tmf-local@localhost> 1792083058 +0700	commit: Install friendly disk authorization messages on first operation
+f1ece6016e6c5d27683cc382cd71e6ef9c311155 20116fa80965f09843f950655d8a8a0bad91031c TMF Local Backup <tmf-local@localhost> 1792083317 +0700	commit: Separate disk policy installation into install-policy.sh
+20116fa80965f09843f950655d8a8a0bad91031c d81dd2974f66433a217a6185dfd88fae0bf6ffd1 TMF Local Backup <tmf-local@localhost> 1792083442 +0700	commit: Build TMF from the local sibling TMA source

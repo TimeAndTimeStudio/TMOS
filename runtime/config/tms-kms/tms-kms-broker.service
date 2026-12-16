@@ -1,0 +1,41 @@
+[Unit]
+Description=TMOS TMS DRM/KMS capture broker
+After=systemd-logind.service dbus-broker.service
+Wants=systemd-logind.service
+
+[Service]
+Type=notify
+NotifyAccess=main
+TimeoutStartSec=10s
+User=root
+Group=root
+ExecStart=/usr/libexec/tmos/tms-kms-broker
+Restart=on-failure
+RestartSec=1
+UMask=0077
+RuntimeDirectory=tmos
+RuntimeDirectoryMode=0755
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+PrivateTmp=yes
+PrivateDevices=no
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+# GETFB2 exposes GEM handles only to the DRM master or CAP_SYS_ADMIN. The
+# compositor remains DRM master, so this isolated broker needs the latter to
+# export the active scanout buffers as DMA-BUFs.
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH CAP_CHOWN CAP_SYS_ADMIN
+DevicePolicy=closed
+# Device path globs are not supported by DeviceAllow; allow the DRM character
+# device group so dynamically numbered AMD cards can be opened.
+DeviceAllow=char-drm rw
+ReadWritePaths=/run/tmos
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

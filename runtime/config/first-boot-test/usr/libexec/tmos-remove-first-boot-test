@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+if ((EUID != 0)); then
+    printf 'Run as administrator: sudo /usr/libexec/tmos-remove-first-boot-test\n' >&2
+    exit 1
+fi
+service=tmos-first-boot-test.service
+systemctl disable --now "$service" >/dev/null 2>&1 || true
+systemctl disable --now tmos-first-boot-check.timer >/dev/null 2>&1 || true
+rm -f -- \
+    /usr/lib/systemd/system/tmos-first-boot-test.service \
+    /usr/lib/systemd/system/tmos-first-boot-check.service \
+    /usr/lib/systemd/system/tmos-first-boot-check.timer \
+    /usr/libexec/tmos-first-boot-test \
+    /usr/libexec/tmos-first-boot-check
+systemctl daemon-reload
+rm -rf -- /var/lib/tmos/first-boot-test /var/lib/tmos/first-boot-check
+rm -f -- /var/log/tmos-first-boot-check.log
+rm -rf -- /var/tmp/tmos-first-boot-check
+shopt -s nullglob
+for log in /var/test/log/tmos-first-boot-*.log; do rm -f -- "$log"; done
+for inventory in /var/test/log/tmos-package-inventory-*.tsv; do rm -f -- "$inventory"; done
+if [[ -L /var/test/log/latest.log ]]; then rm -f -- /var/test/log/latest.log; fi
+rmdir /var/test/log /var/test 2>/dev/null || true
+rm -f -- /usr/libexec/tmos-remove-first-boot-test
+printf 'Removed the TMOS first-boot diagnostic service, scripts, state, and generated logs.\n'

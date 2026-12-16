@@ -1,0 +1,38 @@
+# Full GNOME-free TD image: greeter -> login -> shell + wallpaper, QEMU — 2026-12-15
+[desk] booted 7.3.6-200.fc44.x86_64 as PID 1 systemd
+[desk] PASS systemd-pid1
+[desk] PASS greeter-unit
+[desk] PASS greeter-up
+[desk] login ready
+[desk] PASS greeter-login
+[desk] PASS greeter-handoff
+[desk] PASS session-after-login
+[desk] PASS drm-card0
+[desk] PASS scanout-flip
+[desk] PASS scanout-pixels
+[desk] frame: scanout: frame 1280x800 nonblack=1024000 hash=b3aea9859e67a241
+[desk] PASS panel-up
+[desk] PASS evdev-open
+[desk] input: input: evdev 6/6 device(s)
+[desk] input window ready
+[desk] PASS input-motion
+[desk] PASS input-button
+[desk] PASS input-key
+[desk] PASS overview-open
+[desk] PASS input-search
+[desk] PASS app-launch
+[desk] launch: launch: td-tmgit
+[desk] PASS enabled-tmos-tmc-server.service
+[desk] PASS enabled-tmos-tmgit-server.service
+[desk] PASS enabled-tmos-tmt-server.service
+[desk] PASS enabled-tmos-tmsystem-server.service
+[desk] PASS enabled-tmos-tmf-server.service
+[desk] PASS enabled-tmos-tmv-server.service
+[desk] PASS enabled-tmos-tms-server.service
+[desk] PASS enabled-tmos-tml-server.service
+[desk] PASS enabled-tmos-tmg-server.service
+[desk] PASS enabled-td-greeter.service
+[desk] PASS svc-tmc-health
+[desk] PASS package-manifest (147 packages)
+[desk] PASS package-manifest-gnome-free
+[desk] RESULT PASS

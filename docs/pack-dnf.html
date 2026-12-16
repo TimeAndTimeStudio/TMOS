@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TMOS DNF packages by profile</title>
+  <style>
+    :root { color-scheme: light dark; font: 15px/1.55 system-ui, sans-serif; }
+    body { max-width: 1180px; margin: 0 auto; padding: 24px; background: Canvas; color: CanvasText; }
+    h1 { margin-bottom: 4px; }
+    .muted { color: GrayText; }
+    .notice { border: 1px solid #b7791f; border-radius: 10px; padding: 14px 16px; margin: 18px 0; background: color-mix(in srgb, #f6ad55 12%, Canvas); }
+    .meta, .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 18px 0; }
+    .meta span { border: 1px solid color-mix(in srgb, CanvasText 18%, Canvas); border-radius: 8px; padding: 7px 10px; }
+    label { display: grid; gap: 4px; }
+    input, select { font: inherit; min-height: 38px; padding: 5px 9px; color: inherit; background: Canvas; border: 1px solid GrayText; border-radius: 6px; }
+    input[type=search] { min-width: min(320px, 80vw); }
+    table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+    th, td { text-align: left; vertical-align: top; white-space: pre-wrap; padding: 9px 10px; border-bottom: 1px solid color-mix(in srgb, CanvasText 18%, Canvas); }
+    th { position: sticky; top: 0; background: Canvas; }
+    code { overflow-wrap: anywhere; }
+    .pill { display: inline-block; border: 1px solid GrayText; border-radius: 99px; padding: 1px 8px; margin: 1px 3px 1px 0; white-space: nowrap; }
+    .count { margin-left: auto; }
+    @media (max-width: 700px) { body { padding: 14px; } table { font-size: 13px; } th, td { padding: 7px 5px; } }
+  </style>
+</head>
+<body>
+  <h1>แพ็กเกจ DNF แยกตามโปรไฟล์</h1>
+  <p class="muted">ดูได้ทั้ง inventory จาก RPM database ของเครื่องที่ติดตั้งจริง และ package roots ที่เริ่มต้นจาก source manifests</p>
+
+  <aside class="notice">
+    <strong>ข้อมูลเครื่องจริง:</strong> ตอนนี้ยังไม่มี RPM database ของเครื่องที่ติดตั้งให้หน้าอ่านโดยตรง ให้เลือกไฟล์ inventory `.tsv` ที่ได้จาก first-boot diagnostic บนเครื่อง TMOS หน้านี้จะแสดงทุก RPM ที่ติดตั้งจริงพร้อม NEVRA และคำอธิบายจาก RPM summary ส่วนรายการ roots ด้านล่างเป็น package requests ตั้งต้น ไม่ใช่ dependency closure
+  </aside>
+
+  <div class="meta" aria-label="ข้อมูลแหล่งที่มา">
+    <span>Fedora จาก build manifest: <strong>45</strong></span>
+    <span>สถาปัตยกรรม: <strong>x86_64</strong></span>
+    <span>Build ID: <code>20261113T094622Z-112419</code></span>
+    <span>Transaction manifest: <strong>ไม่มี</strong></span>
+  </div>
+
+  <section aria-labelledby="inventory-title">
+    <h2 id="inventory-title">รายการที่ติดตั้งจริงบนเครื่อง</h2>
+    <p>บนเครื่อง TMOS ใช้ไฟล์ <code>/var/test/log/tmos-package-inventory-&lt;เวลา&gt;.tsv</code> ที่สร้างโดย first-boot diagnostic แล้วเลือกไฟล์นั้นที่นี่</p>
+    <label>โหลด inventory จากเครื่อง
+      <input id="inventory-file" type="file" accept=".tsv,text/tab-separated-values,text/plain">
+    </label>
+    <p id="inventory-status" class="muted" aria-live="polite">ยังไม่ได้โหลด inventory ของเครื่องจริง</p>
+    <label>ค้นหาใน inventory จริง
+      <input id="installed-search" type="search" placeholder="ชื่อ, NEVRA หรือคำอธิบาย" autocomplete="off">
+    </label>
+    <div style="overflow:auto">
+      <table>
+        <thead><tr><th>แพ็กเกจ / NEVRA</th><th>หน้าที่ (RPM summary)</th><th>หมวด</th></tr></thead>
+        <tbody id="installed-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="security-title">
+    <h2 id="security-title">แพ็กเกจและชั้นความปลอดภัย</h2>
+    <p>นี่คือหน้าที่ตาม configuration ของ TMOS ไม่ใช่ผลตรวจช่องโหว่หรือการรับรองว่าเครื่องปลอดภัย</p>
+    <table>
+      <thead><tr><th>แพ็กเกจ/กลไก</th><th>หน้าที่</th><th>ขอบเขต</th></tr></thead>
+      <tbody>
+        <tr><td><code>selinux-policy-targeted</code>, SELinux</td><td>กำหนดและบังคับนโยบายการเข้าถึงของโปรเซส</td><td>เปิดโหมด Enforcing ตามค่าเริ่มต้นของระบบ; ตรวจผลจริงด้วย first-boot diagnostic</td></tr>
+        <tr><td><code>firewalld</code></td><td>กรองการเชื่อมต่อเครือข่ายขาเข้า</td><td>เปิด service; โปรไฟล์ Server เพิ่ม service SSH ให้ firewall</td></tr>
+        <tr><td><code>audit</code>, <code>policycoreutils</code></td><td>บันทึกเหตุการณ์ audit และจัดการเครื่องมือ/นโยบาย SELinux</td><td>ตรวจ service และ policy จากระบบที่ติดตั้งจริง</td></tr>
+        <tr><td><code>sudo</code></td><td>ให้ผู้ดูแลที่ได้รับสิทธิ์รันคำสั่งยกระดับสิทธิ์</td><td>ไม่ใช่ตัวกรองเครือข่ายหรือ sandbox</td></tr>
+        <tr><td><code>fedora-gpg-keys</code>, <code>ca-certificates</code></td><td>กุญแจตรวจลายเซ็น RPM และ CA สำหรับ TLS</td><td>Fedora RPM ใช้การตรวจลายเซ็น; local TMOS RPM ตรวจ checksum ตามขั้นติดตั้ง</td></tr>
+        <tr><td><code>openssh-server</code></td><td>ให้บริการ SSH สำหรับ Server profile</td><td>ติดตั้งเฉพาะ Server, ปิด root login และเปิด firewall service SSH</td></tr>
+        <tr><td>Secure Boot: shim/GRUB</td><td>เส้นทาง boot ที่ใช้ชิ้นส่วน Fedora ที่เซ็นชื่อ</td><td>แพ็กเกจคงอยู่เพื่อรับอัปเดต; การบังคับ Secure Boot ขึ้นกับ firmware setting</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="filters">
+    <label>โปรไฟล์
+      <select id="profile"><option value="all">ทั้งหมด</option><option value="minimal">Minimal</option><option value="gnome">GNOME</option><option value="server">Server</option></select>
+    </label>
+    <label>กลุ่ม/แหล่งที่มา
+      <select id="source"><option value="all">ทั้งหมด</option><option value="base">Base system</option><option value="gnome">GNOME roots</option><option value="server">Server</option><option value="wifi">Wi-Fi</option><option value="gpu">GPU</option><option value="tmos">TMOS RPM</option><option value="deps">TMOS dependency roots</option></select>
+    </label>
+    <label>ค้นหาชื่อแพ็กเกจ
+      <input id="search" type="search" placeholder="เช่น NetworkManager" autocomplete="off">
+    </label>
+    <span id="count" class="count" aria-live="polite"></span>
+  </div>
+
+  <p class="muted">Minimal หมายถึง base system พร้อม GPU/media stack ที่เลือกตอนติดตั้ง. GNOME เพิ่ม GNOME package roots. Server เพิ่ม openssh-server บน base. Wi-Fi roots ใช้เฉพาะ Intel + GNOME เมื่อเปิด Wi-Fi. กลุ่ม TMOS dependency roots คือ provider packages ที่โครงการระบุให้ใช้ resolve dependency ของ RPM TMOS; ยังไม่ใช่ผล dependency closure ที่ยืนยันว่าติดตั้งจริง.</p>
+  <div style="overflow:auto">
+    <table>
+      <thead><tr><th>Package root</th><th>โปรไฟล์/เงื่อนไข</th><th>ชนิด</th><th>แหล่ง</th><th>หน้าที่และความปลอดภัย</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p id="empty" class="muted" hidden>ไม่พบรายการที่ตรงกับตัวกรอง</p>
+  <p class="muted">แหล่งข้อมูล: <code>config/packages/installed-system.txt</code>, <code>gnome-profile.txt</code>, <code>server-profile.txt</code>, <code>wifi-profile.txt</code>, <code>tmos-rpm-runtime.txt</code> และ installer profile logic. <a href="plan-pack-dnf.md">แผนและข้อจำกัดข้อมูล</a></p>
+
+  <script>
+    'use strict';
+    const packages = [
+      ...`kernel kernel-modules-core kernel-modules linux-firmware systemd bash coreutils shadow-utils util-linux dnf5 sudo fedora-release fedora-repos fedora-gpg-keys ca-certificates audit policycoreutils selinux-policy-targeted firewalld NetworkManager plymouth plymouth-plugin-script shim-x64 grub2-efi-x64 efibootmgr vulkan-loader ocl-icd`.split(' ').map(name => ({name, source:'base', profiles:['minimal','gnome','server'], origin:'Fedora RPM'})),
+      ...`gdm systemd-pam glib2-devel glibc glibc.i686 libdrm.i686 libnsl.i686 google-noto-sans-thai-fonts google-noto-sans-cjk-fonts tar zip unzip pipewire-pulseaudio pulseaudio-utils nodejs`.split(' ').map(name => ({name, source:'gnome', profiles:['gnome'], origin:'Fedora RPM'})),
+      {name:'gnome-desktop comps group', source:'gnome', profiles:['gnome'], origin:'Fedora comps (resolved per target build)', kind:'Group request'},
+      ...'wpa_supplicant NetworkManager-wifi linux-firmware'.split(' ').map(name => ({name, source:'wifi', profiles:['gnome'], origin:'Fedora RPM', condition:'Intel + Wi-Fi enabled'})),
+      {name:'openssh-server', source:'server', profiles:['server'], origin:'Fedora RPM'},
+      ...`SDL2 openssl-libs libstdc++ elfutils-libelf expat glibc libdrm libffi libgcc llvm-libs libwayland-client libwayland-server libxml2 ncurses-libs spirv-tools-libs clang-libs spirv-llvm-translator xz-libs zlib-ng-compat libzstd polkit gcr-libs gcr3-base`.split(' ').map(name => ({name, source:'deps', profiles:['minimal','gnome','server'], origin:'config/packages/tmos-rpm-runtime.txt', kind:'Dependency provider root; resolved membership is not available'})),
+      ...['tmos-gnome-keyring','tmos-gnome-keyring-pam','tmos-gcr','tmos-gcr3'].map(name => ({name,source:'gnome',profiles:['gnome'],origin:'Local TMOS RPM',kind:'Installed by GNOME profile script'})),
+      {name:'tmos-logos',source:'tmos',profiles:['minimal','gnome','server'],origin:'Local TMOS RPM'},
+      {name:'tmos-amd-mesa / tmos-intel-mesa',source:'gpu',profiles:['minimal','gnome','server'],origin:'Local TMOS RPM',condition:'One selected GPU variant'},
+      {name:'tmos-libva',source:'gpu',profiles:['minimal','gnome','server'],origin:'Local TMOS RPM'},
+      {name:'tmos-ffmpeg',source:'gpu',profiles:['minimal','gnome','server'],origin:'Local TMOS RPM'},
+      {name:'tmos-tms-kms',source:'gpu',profiles:['minimal','gnome','server'],origin:'Local TMOS RPM'},
+      {name:'tmos-intel-media',source:'gpu',profiles:['minimal','gnome','server'],origin:'Local TMOS RPM',condition:'Intel selected'},
+      {name:'amd-gpu-firmware',source:'gpu',profiles:['minimal','gnome','server'],origin:'Fedora RPM',condition:'AMD selected'},
+      {name:'intel-gpu-firmware',source:'gpu',profiles:['minimal','gnome','server'],origin:'Fedora RPM',condition:'Intel selected'},
+      {name:'gnome-tour',source:'gnome',profiles:['gnome'],origin:'Fedora RPM',kind:'Removed during GNOME cleanup'},
+      {name:'malcontent-control',source:'gnome',profiles:['gnome'],origin:'Fedora RPM',kind:'Removed during GNOME cleanup'},
+      {name:'gnome-remote-desktop',source:'gnome',profiles:['gnome'],origin:'Fedora RPM',kind:'Removed during GNOME cleanup'},
+      {name:'vim-minimal',source:'gnome',profiles:['gnome'],origin:'Fedora RPM',kind:'Removed during GNOME cleanup'},
+      {name:'glib2-devel',source:'gnome',profiles:['gnome'],origin:'Fedora RPM',kind:'Installed as temporary resource tool; removed during cleanup'}
+    ];
+    const profile = document.querySelector('#profile');
+    const source = document.querySelector('#source');
+    const search = document.querySelector('#search');
+    const rows = document.querySelector('#rows');
+    const count = document.querySelector('#count');
+    const empty = document.querySelector('#empty');
+    const inventoryFile = document.querySelector('#inventory-file');
+    const inventoryStatus = document.querySelector('#inventory-status');
+    const installedRows = document.querySelector('#installed-rows');
+    const installedSearch = document.querySelector('#installed-search');
+    const securityPackages = new Set(['audit','policycoreutils','selinux-policy-targeted','firewalld','sudo','fedora-gpg-keys','ca-certificates','openssh-server','shim-x64','grub2-efi-x64']);
+    const rootPurposes = {
+      kernel:'เคอร์เนล Linux ที่ระบบบูตใช้', 'kernel-modules-core':'โมดูลแกนที่จำเป็นต่อการบูต', 'kernel-modules':'โมดูลอุปกรณ์สำหรับเคอร์เนล',
+      'linux-firmware':'เฟิร์มแวร์อุปกรณ์ เช่น GPU และเครือข่าย', systemd:'เริ่มและจัดการ services ของระบบ', bash:'shell สำหรับคำสั่งและสคริปต์',
+      coreutils:'เครื่องมือพื้นฐานของระบบ', 'shadow-utils':'บัญชีผู้ใช้และข้อมูลรหัสผ่านระบบ', 'util-linux':'เครื่องมือจัดการดิสก์และอุปกรณ์',
+      dnf5:'จัดการแพ็กเกจ RPM', sudo:'ยกระดับสิทธิ์ให้ผู้ดูแลตามนโยบาย', 'fedora-release':'ข้อมูลรุ่นและตัวตนฐาน Fedora',
+      'fedora-repos':'ค่า repository ของ Fedora', 'fedora-gpg-keys':'กุญแจตรวจลายเซ็น RPM ของ Fedora', 'ca-certificates':'ใบรับรอง CA สำหรับ TLS',
+      audit:'ระบบบันทึกเหตุการณ์ audit', policycoreutils:'เครื่องมือจัดการนโยบาย SELinux', 'selinux-policy-targeted':'นโยบาย SELinux สำหรับบริการและโปรเซส',
+      firewalld:'Firewall ของระบบ', NetworkManager:'จัดการการเชื่อมต่อเครือข่าย', plymouth:'หน้าจอ boot/shutdown',
+      'plymouth-plugin-script':'ปลั๊กอินธีม Plymouth ของ TMOS', 'shim-x64':'ตัวเริ่มบูต UEFI ที่เซ็นชื่อ', 'grub2-efi-x64':'bootloader UEFI', efibootmgr:'ลงทะเบียน boot entry UEFI',
+      'vulkan-loader':'loader สำหรับ Vulkan ที่ TMS ใช้', 'ocl-icd':'OpenCL ICD loader', gdm:'ตัวจัดการ login GNOME',
+      'systemd-pam':'เชื่อม PAM กับ systemd login/session', 'glib2-devel':'เครื่องมือ gresource ที่ใช้ตั้งค่า GNOME แล้วถูกถอน',
+      'glibc.i686':'runtime 32-bit ที่ Steam ต้องใช้', 'libdrm.i686':'DRM library 32-bit สำหรับ Steam', 'libnsl.i686':'NIS compatibility library 32-bit',
+      'google-noto-sans-thai-fonts':'ฟอนต์ภาษาไทย', 'google-noto-sans-cjk-fonts':'ฟอนต์จีน ญี่ปุ่น และเกาหลี',
+      'pipewire-pulseaudio':'PulseAudio compatibility ผ่าน PipeWire', 'pulseaudio-utils':'เครื่องมือจัดการเสียง', nodejs:'runtime ของ TMC และแอป TMOS',
+      'openssh-server':'บริการ SSH สำหรับ Server profile', 'wpa_supplicant':'ยืนยันตัวตน Wi-Fi', 'NetworkManager-wifi':'ส่วน Wi-Fi ของ NetworkManager',
+      'tmos-libva':'VA-API runtime ที่ build สำหรับ TMOS', 'tmos-ffmpeg':'FFmpeg codec/media runtime ของ TMOS', 'tmos-tms-kms':'KMS capture broker ของ TMS',
+      'tmos-logos':'โลโก้และ artwork สำหรับ TMOS', 'tmos-intel-media':'ไดรเวอร์ VA-API สำหรับ Intel', 'amd-gpu-firmware':'เฟิร์มแวร์ GPU AMD', 'intel-gpu-firmware':'เฟิร์มแวร์ GPU Intel'
+    };
+    const installedInventory = [];
+    function render() {
+      const term = search.value.trim().toLowerCase();
+      const shown = packages.filter(item => (profile.value === 'all' || item.profiles.includes(profile.value)) &&
+        (source.value === 'all' || item.source === source.value) &&
+        (!term || `${item.name} ${item.origin} ${item.kind || ''} ${item.condition || ''}`.toLowerCase().includes(term)));
+      rows.replaceChildren(...shown.map(item => {
+        const tr = document.createElement('tr');
+        const profileLabel = item.profiles.map(p => p[0].toUpperCase()+p.slice(1)).join(', ')+(item.condition ? ` · ${item.condition}` : '');
+        const security = securityPackages.has(item.name) ? 'ความปลอดภัย: ' : '';
+        const values = [item.name, profileLabel, item.kind || 'Package root', item.origin, security+(rootPurposes[item.name] || 'แพ็กเกจตั้งต้น/ตัวให้ dependency; ดู RPM summary ใน inventory จริง')];
+        for (const value of values) { const td = document.createElement('td'); td.textContent = value; tr.append(td); }
+        return tr;
+      }));
+      count.textContent = `${shown.length} รายการใน source`;
+      empty.hidden = shown.length > 0;
+    }
+    function renderInstalled() {
+      const term=installedSearch.value.trim().toLowerCase();
+      const visible=installedInventory.filter(item=>`${item.name} ${item.nevra} ${item.summary}`.toLowerCase().includes(term));
+      installedRows.replaceChildren(...visible.map(item => {
+        const tr = document.createElement('tr');
+        const purpose = item.summary || rootPurposes[item.name] || 'ไม่มี RPM summary ในไฟล์ inventory';
+        const group = securityPackages.has(item.name) ? 'Security / boot trust' : 'System / app / dependency';
+        for (const value of [`${item.name}\n${item.nevra}`, purpose, group]) {
+          const td=document.createElement('td'); td.textContent=value; tr.append(td);
+        }
+        return tr;
+      }));
+    }
+    inventoryFile.addEventListener('change', async () => {
+      installedInventory.length=0;
+      installedRows.replaceChildren();
+      const file=inventoryFile.files && inventoryFile.files[0];
+      if(!file){inventoryStatus.textContent='ยังไม่ได้โหลด inventory ของเครื่องจริง'; return;}
+      try {
+        const text=await file.text();
+        if(!/^# tmos-package-inventory=1$/m.test(text)) throw new Error('ไม่ใช่ไฟล์ inventory ของ TMOS รุ่นที่รองรับ');
+        const meta=/^# profile=([^ ]+) gpu=([^ ]+) wifi=([^ ]+) fedora=([^\r\n]+)$/m.exec(text);
+        for(const line of text.split(/\r?\n/)){
+          if(!line || line.startsWith('#')) continue;
+          const [name,epoch,version,release,arch,...summary]=line.split('\t');
+          if(!name||!version||!release||!arch) continue;
+          const epochPrefix=epoch && epoch!=='0' && epoch!=='(none)' ? `${epoch}:` : '';
+          installedInventory.push({name,nevra:`${name}-${epochPrefix}${version}-${release}.${arch}`,summary:summary.join(' ').trim()});
+        }
+        if(!installedInventory.length) throw new Error('ไฟล์ไม่มีรายการ RPM');
+        const details=meta ? `Fedora ${meta[4]} · ${meta[1]} · ${meta[2]} · Wi-Fi ${meta[3]}` : 'ไม่พบข้อมูลโปรไฟล์ในไฟล์';
+        inventoryStatus.textContent=`โหลด ${installedInventory.length} แพ็กเกจจากเครื่องจริงแล้ว (${details})`;
+        renderInstalled();
+      } catch(error) { inventoryStatus.textContent=`อ่าน inventory ไม่ได้: ${error.message}`; }
+    });
+    installedSearch.addEventListener('input', renderInstalled);
+    profile.addEventListener('change', render);
+    source.addEventListener('change', render);
+    search.addEventListener('input', render);
+    render();
+  </script>
+</body>
+</html>

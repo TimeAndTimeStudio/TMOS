@@ -1,0 +1,5 @@
+# Additional Fedora package roots for Intel GNOME with Wi-Fi enabled.
+wpa_supplicant
+NetworkManager-wifi
+linux-firmware
+realtek-firmware

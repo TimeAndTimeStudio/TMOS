@@ -1,0 +1,26 @@
+# tmos-tmg-server.service — TMOS game-IDE loopback JSON API.
+#
+# TMG exposes project path rules and the TME/TSL command lines. The API never
+# spawns a process: this image ships no TME and no TSL compiler, and
+# /api/health says so. With no process launch and no files of its own, the unit
+# needs no writable path, so the sandbox stays strict.
+[Unit]
+Description=TMOS game IDE server (loopback JSON API)
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/opt/tmos/bin/td-tmg --serve 8258
+Environment=LC_ALL=C
+# The payload links libtd-core.so.1 with no RPATH; the loader path has to be
+# set here because /opt/tmos/lib is not a default library directory.
+Environment=LD_LIBRARY_PATH=/opt/tmos/lib
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

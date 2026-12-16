@@ -1,0 +1,1567 @@
+#!/bin/bash
+set -Eeuo pipefail
+
+target=/mnt/tmos-target
+installer_log=/run/install/installer.log
+mkdir -p /run/install
+exec > >(tee -a "$installer_log") 2>&1
+# The EXIT trap below (cleanup) is the single place that saves the transcript.
+# bash only keeps one EXIT trap, so a second one here would be silently dropped.
+source /usr/libexec/tt-install-dnf-progress.sh
+disk=${1:-}
+version=${2:-}
+[[ $version =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { printf 'Invalid TMOS release version.\n' >&2; exit 1; }
+max_rule_width=4095
+esp=
+root=
+mounted_dev=0
+mounted_proc=0
+mounted_sys=0
+mounted_esp=0
+mounted_root=0
+mounted_media=0
+resolver_configured=0
+resolver_saved=0
+install_profile=${3:-}
+# M8: the desktop choice is 'desktop'; 'gnome' is a deprecated alias.
+[[ $install_profile == desktop ]] && install_profile=desktop
+full_name=${4:-}
+username=${5:-}
+hostname=${6:-}
+password_file=${7:-}
+install_gpu=none
+wifi_support=off
+bluetooth_support=off
+tmgit_support=off
+fedora_release=44
+for install_option in "${@:8}"; do
+    case $install_option in
+        --gpu=amd|--gpu=intel|--gpu=vm|--gpu=none) install_gpu=${install_option#*=} ;;
+        --wifi=on|--wifi=off) wifi_support=${install_option#*=} ;;
+        --bluetooth=on|--bluetooth=off) bluetooth_support=${install_option#*=} ;;
+        --tmgit=on|--tmgit=off) tmgit_support=${install_option#*=} ;;
+        *) printf 'Unknown installer option: %s\n' "$install_option" >&2; exit 2 ;;
+    esac
+done
+# The Mesa/VA-API/TMS graphics stack belongs to the desktop profile only.
+# Minimal and server install the console system with no GPU target.
+graphics_enabled=off
+[[ $install_profile == desktop ]] && graphics_enabled=on
+if [[ $graphics_enabled == on ]]; then
+    firmware_label="Keeping firmware for $install_gpu graphics and wired LAN"
+else
+    firmware_label='Keeping firmware for wired LAN'
+fi
+if [[ $install_profile == desktop && $install_gpu == intel && $bluetooth_support == on ]]; then
+    firmware_label+=" and Intel Bluetooth"
+fi
+bluetooth_policy=intel
+[[ $bluetooth_support == on ]] || bluetooth_policy=off
+if [[ -s /run/install/media/repo/keys/fedora-release ]]; then
+    read -r fedora_release </run/install/media/repo/keys/fedora-release
+fi
+[[ $fedora_release =~ ^[0-9]+$ ]] && ((fedora_release >= 44)) || {
+    printf 'Unsupported Fedora release in install media.\n' >&2
+    exit 1
+}
+password=
+dnf_excludes='mesa-dri-drivers*,mesa-vulkan-drivers*,mesa-va-drivers*,mesa-vdpau-drivers*,ffmpeg*,compat-ffmpeg*,libavcodec*,libavdevice*,libavfilter*,libavformat*,libavutil*,libpostproc*,libswresample*,libswscale*,openh264*,'''
+dnf_excludes+=',openssh*'
+install_event_fd=${INSTALL_EVENT_FD:-}
+current_step=
+current_step_id=
+last_tool_failure=
+last_log_message=
+progress_sequence=0
+current_task_total=0
+current_task_completed=0
+emit_event() {
+    [[ $install_event_fd =~ ^[0-9]+$ ]] || return 0
+    printf '{"kind":"stage","id":%s,"label":%s,"state":%s,"reason":%s}\n' \
+        "$(json_quote "$1")" "$(json_quote "$current_step")" "$(json_quote "$2")" \
+        "$(json_quote "${3//$'\t'/ }")" >&"$install_event_fd" 2>/dev/null || true
+}
+
+emit_plan_stage() {
+    [[ $install_event_fd =~ ^[0-9]+$ ]] || return 0
+    printf '{"kind":"plan_stage","id":%s,"label":%s}\n' \
+        "$(json_quote "$1")" "$(json_quote "$2")" >&"$install_event_fd" 2>/dev/null || true
+}
+
+lock_install_plan() {
+    local -a ids=(fedora-repos partition format base-system plymouth user-account)
+    local -a labels=('Checking Fedora repositories' \
+        'Partitioning the selected disk' 'Formatting target filesystems' \
+        'Installing the base system' 'Configuring Plymouth' \
+        'Creating the initial user account')
+    if [[ $graphics_enabled == on ]]; then
+        ids=(graphics-stack "${ids[@]}" graphics-media)
+        labels=("Checking the $install_gpu graphics stack" "${labels[@]}" \
+            "Installing the $install_gpu graphics and media stack")
+        ids+=(desktop-profile)
+        labels+=('Installing the TD desktop')
+    elif [[ $install_profile == server ]]; then
+        ids+=(server-apps)
+        labels+=('Installing the server applications')
+    fi
+    ids+=(system-ssh firmware wifi-modules system-config first-boot-test boot-target initramfs-uefi install-complete)
+    labels+=('Checking system SSH packages' "$firmware_label" \
+        'Applying Wi-Fi policy' 'Applying system configuration' 'Installing first-boot diagnostics' \
+        'Configuring the selected boot target' 'Building initramfs and configuring UEFI boot' \
+        'Installation complete')
+    for index in "${!ids[@]}"; do emit_plan_stage "${ids[index]}" "${labels[index]}"; done
+    [[ $install_event_fd =~ ^[0-9]+$ ]] && printf '{"kind":"plan_lock"}\n' >&"$install_event_fd" 2>/dev/null || true
+}
+
+json_quote() {
+    local value=$1
+    value=${value//\\/\\\\}
+    value=${value//\"/\\\"}
+    value=${value//$'\n'/\\n}
+    value=${value//$'\r'/\\r}
+    value=${value//$'\t'/\\t}
+    printf '"%s"' "$value"
+}
+
+emit_phase() {
+    local phase_id=$1 weight=${2:-1}
+    [[ $install_event_fd =~ ^[0-9]+$ && -n $current_step_id ]] || return 0
+    printf '{"kind":"phase","stage_id":%s,"phase_id":%s,"weight":%s}\n' \
+        "$(json_quote "$current_step_id")" "$(json_quote "$phase_id")" "$weight" \
+        >&"$install_event_fd" 2>/dev/null || true
+}
+
+emit_progress() {
+    local phase_id=$1 completed=$2 total=$3 unit=$4 source=$5
+    [[ $install_event_fd =~ ^[0-9]+$ && -n $current_step_id ]] || return 0
+    printf '{"kind":"progress","stage_id":%s,"phase_id":%s,"completed":%s,"total":%s,"unit":%s,"source":%s}\n' \
+        "$(json_quote "$current_step_id")" "$(json_quote "$phase_id")" \
+        "$completed" "$total" "$(json_quote "$unit")" "$(json_quote "$source")" \
+        >&"$install_event_fd" 2>/dev/null || true
+}
+
+set_step_plan() {
+    current_task_total=$1
+    current_task_completed=0
+    if ((current_task_total > 0)); then
+        emit_phase commands
+        emit_progress commands 0 "$current_task_total" commands installer
+    fi
+}
+
+complete_step_task() {
+    ((current_task_total > 0)) || return 0
+    ((current_task_completed < current_task_total)) || return 0
+    current_task_completed=$((current_task_completed + 1))
+    emit_progress commands "$current_task_completed" "$current_task_total" commands installer
+}
+
+# `[[ -e path* ]]` does not expand globs inside the [[ ]] conditional, so a
+# wildcard firmware name would always look missing. compgen -G expands it.
+firmware_present() {
+    compgen -G "$1" >/dev/null 2>&1
+}
+
+ui_columns() {
+    local columns
+    columns=$(tput cols 2>/dev/null || true)
+    [[ $columns =~ ^[0-9]+$ ]] || columns=80
+    ((columns > 1)) && columns=$((columns - 1))
+    ((columns >= 39)) || columns=39
+    ((columns <= max_rule_width)) || columns=$max_rule_width
+    printf '%s' "$columns"
+}
+
+rule() {
+    local fill=$1 width
+    width=$(ui_columns)
+    printf '%*s\n' "$width" '' | tr ' ' "$fill"
+}
+
+log() {
+    local line
+    last_log_message=$*
+    while IFS= read -r line; do
+        printf '  %s\n' "$line"
+    done <<<"$*"
+}
+
+configure_dnf_excludes() {
+    local config_file=$1 pattern
+    local -a excluded_patterns
+    mkdir -p "$(dirname "$config_file")"
+    [[ -s $config_file ]] || printf '[main]\n' >"$config_file"
+    if ! grep -Eq '^[[:space:]]*excludepkgs[[:space:]]*=' "$config_file"; then
+        printf 'excludepkgs=%s\n' "$dnf_excludes" >>"$config_file"
+        return
+    fi
+    IFS=, read -r -a excluded_patterns <<<"$dnf_excludes"
+    for pattern in "${excluded_patterns[@]}"; do
+        if ! grep -Fq "$pattern" "$config_file"; then
+            sed -i -E "/^[[:space:]]*excludepkgs[[:space:]]*=/ s/[[:space:]]*$/,$pattern/" "$config_file"
+        fi
+    done
+}
+
+step_header() {
+    current_step=$*
+    case $current_step in
+        "Checking the $install_gpu graphics stack") current_step_id=graphics-stack ;;
+        'Checking Fedora repositories') current_step_id=fedora-repos ;;
+        'Partitioning the selected disk') current_step_id=partition ;;
+        'Formatting target filesystems') current_step_id=format ;;
+        'Installing the base system') current_step_id=base-system ;;
+        'Configuring Plymouth') current_step_id=plymouth ;;
+        'Creating the initial user account') current_step_id=user-account ;;
+        "Installing the $install_gpu graphics and media stack") current_step_id=graphics-media ;;
+        'Installing the TD desktop') current_step_id=desktop-profile ;;
+        'Installing the server applications') current_step_id=server-apps ;;
+        'Checking system SSH packages') current_step_id=system-ssh ;;
+        "$firmware_label") current_step_id=firmware ;;
+        'Applying Wi-Fi policy') current_step_id=wifi-modules ;;
+        'Applying system configuration') current_step_id=system-config ;;
+        'Installing first-boot diagnostics') current_step_id=first-boot-test ;;
+        'Configuring the selected boot target') current_step_id=boot-target ;;
+        'Building initramfs and configuring UEFI boot') current_step_id=initramfs-uefi ;;
+        'Installation complete') current_step_id=install-complete ;;
+        *) log "Unregistered installer step: $current_step"; exit 2 ;;
+    esac
+    last_tool_failure=
+    last_log_message=
+    progress_sequence=0
+    current_task_total=0
+    current_task_completed=0
+    emit_event "$current_step_id" RUN 'Running.'
+    case $current_step in
+        'Checking Fedora repositories') set_step_plan 2 ;;
+        'Partitioning the selected disk') set_step_plan 7 ;;
+        'Formatting target filesystems') set_step_plan 4 ;;
+        'Configuring Plymouth') set_step_plan 1 ;;
+        'Creating the initial user account') set_step_plan 3 ;;
+        "Installing the $install_gpu graphics and media stack") set_step_plan 4 ;;
+        'Installing the TD desktop') set_step_plan 1 ;;
+        "$firmware_label") set_step_plan 1 ;;
+        'Applying system configuration') set_step_plan 5 ;;
+        'Installing first-boot diagnostics') set_step_plan 5 ;;
+        'Configuring the selected boot target')
+            if [[ $install_profile == desktop ]]; then set_step_plan 2; else set_step_plan 1; fi ;;
+        'Building initramfs and configuring UEFI boot') set_step_plan 2 ;;
+    esac
+    printf '\n'
+    rule '-'
+    log "$*"
+    rule '-'
+}
+
+step_skip() {
+    emit_event "$current_step_id" SKIP "$*"
+    current_step=
+    current_step_id=
+}
+
+step_done() {
+    [[ -n $current_step_id ]] || return 0
+    emit_event "$current_step_id" DONE 'Step completed.'
+    current_step=
+    current_step_id=
+}
+
+run_tool() {
+    local status=0 line command_name command_output command_detail dnf_progress=0
+    command_output=$(mktemp /run/install/command.XXXXXX) || return 1
+    command_name=$(basename -- "$1")
+    if [[ $command_name == dnf5 || $command_name == dnf ]]; then
+        dnf_progress=1
+        progress_sequence=$((progress_sequence + 1))
+        tt_install_dnf_progress_reset
+        emit_phase "dnf-$progress_sequence-download" 1
+        emit_phase "dnf-$progress_sequence-transaction" 1
+        emit_progress "dnf-$progress_sequence-download" 0 100 percent dnf5-total
+        emit_progress "dnf-$progress_sequence-transaction" 0 100 percent dnf5-transaction
+    fi
+    # Flush every progress update, including DNF's carriage-return updates.
+    # A buffered tr/sed pipeline can hide output for several minutes.
+    stdbuf -oL -eL "$@" 2>&1 | stdbuf -oL tr '\r' '\n' | tee "$command_output" | {
+        while IFS= read -r line || [[ -n $line ]]; do
+            printf '  %s\n' "$line"
+            if ((dnf_progress)); then
+                if tt_install_dnf_progress_parse "$line"; then
+                    if ((TT_DNF_PROGRESS_PHASE_CHANGED)); then
+                        emit_progress "dnf-$progress_sequence-download" 100 100 percent dnf5-total
+                        emit_progress "dnf-$progress_sequence-transaction" 0 100 percent dnf5-transaction
+                    elif [[ $TT_DNF_PROGRESS_PHASE == download ]]; then
+                        emit_progress "dnf-$progress_sequence-download" \
+                            "$TT_DNF_PROGRESS_PERCENT" 100 percent dnf5-total
+                    else
+                        emit_progress "dnf-$progress_sequence-transaction" \
+                            "$TT_DNF_PROGRESS_PERCENT" 100 percent dnf5-transaction
+                    fi
+                fi
+            fi
+        done
+    } || status=$?
+    if ((status == 0)); then
+        last_tool_failure=
+        complete_step_task
+        if ((dnf_progress)); then
+            emit_progress "dnf-$progress_sequence-download" 100 100 percent dnf5-total
+            emit_progress "dnf-$progress_sequence-transaction" 100 100 percent dnf5-transaction
+        fi
+    else
+        local rendered_command
+        printf -v rendered_command '%q ' "$@"
+        rendered_command=${rendered_command% }
+        command_detail=$(tail -n 8 "$command_output" | tr '\n' ';' || true)
+        last_tool_failure="Command failed with exit ${status}: ${rendered_command}${command_detail:+; output=${command_detail}}"
+        log "$last_tool_failure"
+    fi
+    rm -f "$command_output"
+    return "$status"
+}
+
+# Run one long sub-command and translate its own output into weighted progress
+# for the current step, mirroring the build pipeline's per-phase counters.
+# Parsers:
+#   dracut  - count "*** Including module:" lines (total = module directories)
+#   relabel - count "Relabeled ..." lines   (total = files in the target root)
+#   percent - any "NN%" on a line
+#   ninja   - "[done/total]" compile counters
+install_progress_run() {
+    local phase_id=$1 phase_label=$2 weight=$3 parser=$4 total=$5
+    shift 5
+    if [[ ${1:-} == -- ]]; then shift; fi
+    [[ $phase_id =~ ^[a-z0-9-]+$ && $total =~ ^[1-9][0-9]*$ ]] || {
+        "$@"
+        return $?
+    }
+    emit_phase "$phase_id" "$weight"
+    emit_progress "$phase_id" 0 "$total" items installer
+    local status=0 line done_count=0
+    set +e
+    "$@" 2>&1 | stdbuf -oL tr '\r' '\n' | {
+        while IFS= read -r line || [[ -n $line ]]; do
+            printf '  %s\n' "$line"
+            case $parser in
+                dracut)
+                    if [[ $line == '*** Including module:'* ]]; then
+                        done_count=$((done_count + 1))
+                        (( done_count <= total )) || done_count=$total
+                        emit_progress "$phase_id" "$done_count" "$total" items installer
+                    fi ;;
+                relabel)
+                    if [[ $line == 'Relabeled '* ]]; then
+                        done_count=$((done_count + 1))
+                        (( done_count <= total )) || done_count=$total
+                        emit_progress "$phase_id" "$done_count" "$total" items installer
+                    fi ;;
+                percent)
+                    if [[ $line =~ (^|[^0-9])([0-9]{1,3})% ]] && (( BASH_REMATCH[2] <= 100 )); then
+                        emit_progress "$phase_id" "${BASH_REMATCH[2]}" 100 percent installer
+                    fi ;;
+                ninja)
+                    if [[ $line =~ \[([0-9]+)/([0-9]+)\] ]]; then
+                        local ninja_done=${BASH_REMATCH[1]} ninja_total=${BASH_REMATCH[2]}
+                        if (( ninja_total > 0 && ninja_done <= ninja_total )); then
+                            emit_progress "$phase_id" "$ninja_done" "$ninja_total" items installer
+                        fi
+                    fi ;;
+            esac
+        done
+    }
+    status=${PIPESTATUS[0]}
+    set -e
+    if (( status == 0 )); then
+        if [[ $parser == percent ]]; then
+            emit_progress "$phase_id" 100 100 percent installer
+        else
+            emit_progress "$phase_id" "$total" "$total" items installer
+        fi
+    fi
+    return "$status"
+}
+
+fail() {    local status=$?
+    local reason=${last_tool_failure:-${last_log_message:-"Failed with exit ${status} at line ${BASH_LINENO[0]:-unknown}."}}
+    local command_detail
+    trap - ERR
+    log "Installation failed (exit ${status}) at line ${BASH_LINENO[0]:-unknown}."
+    if [[ -n $current_step_id ]]; then
+        emit_event "$current_step_id" FAIL "$reason"
+        current_step=
+        current_step_id=
+    fi
+    exit "$status"
+}
+trap fail ERR
+
+cleanup() {
+    local cleanup_status=$?
+    if ((cleanup_status != 0)) && [[ -n $current_step_id ]]; then
+        emit_event "$current_step_id" FAIL \
+            "${last_tool_failure:-${last_log_message:-Installer exited with status ${cleanup_status}.}}"
+        current_step=
+        current_step_id=
+    fi
+    set +e
+    # Keep the complete console transcript on the installed system, including
+    # package-manager output and the failing command when installation stops.
+    if ((mounted_root)) && [[ -s $installer_log ]]; then
+        mkdir -p "$target/var/log"
+        if cp -f "$installer_log" "$target/var/log/tmos-installer.log"; then
+            chmod 0644 "$target/var/log/tmos-installer.log"
+            log "Saved installer log to $target/var/log/tmos-installer.log."
+            if ((cleanup_status != 0)); then
+                cp -f "$installer_log" "$target/var/log/tmos-install-error.log" 2>/dev/null && \
+                    chmod 0644 "$target/var/log/tmos-install-error.log"
+            fi
+        else
+            log "Could not save installer log to $target/var/log/tmos-installer.log."
+        fi
+    fi
+    if ((resolver_configured)); then
+        rm -f "$target/etc/resolv.conf"
+        if ((resolver_saved)); then
+            mv "$target/etc/resolv.conf.tmos-installer" "$target/etc/resolv.conf"
+        fi
+        resolver_configured=0
+    fi
+    sync
+    if ((mounted_media)); then umount "$target/run/install/media"; fi
+    if ((mounted_sys)); then umount -R "$target/sys"; fi
+    if ((mounted_proc)); then umount -R "$target/proc"; fi
+    if ((mounted_dev)); then umount -R "$target/dev"; fi
+    if ((mounted_esp)); then umount "$target/boot/efi"; fi
+    if ((mounted_root)); then
+        sync
+        umount "$target" || { sleep 1; sync; umount "$target"; }
+        sync
+    fi
+}
+trap cleanup EXIT
+
+[[ $EUID -eq 0 ]] || { log 'Installer must run as root.'; exit 1; }
+[[ $disk =~ ^/dev/(sd[a-z]|vd[a-z]|xvd[a-z]|nvme[0-9]+n[0-9]+|mmcblk[0-9]+)$ ]] || {
+    log 'Refusing an invalid whole-disk path.'
+    exit 1
+}
+[[ -b $disk ]] || { log 'Selected target is not a block device.'; exit 1; }
+[[ -s /run/install/media/repo/fedora-direct.repo ]] || {
+    log 'Fedora online repository configuration is missing from the ISO.'
+    exit 1
+}
+[[ -s /run/install/media/repo/fedora-rpms/repodata/repomd.xml ]] || {
+    log 'Embedded Fedora package snapshot or repodata is missing from the ISO.'
+    exit 1
+}
+[[ -s /run/install/media/repo/packages/installed-system.txt ]] || {
+    log 'Installed-system package manifest is missing from the ISO.'
+    exit 1
+}
+[[ -s /run/install/media/repo/no-swap/etc/modprobe.d/tmos-no-swap.conf && \
+   -L /run/install/media/repo/no-swap/etc/systemd/system/swap.target ]] || {
+    log 'TMOS swap-disable configuration is missing from the ISO.'
+    exit 1
+}
+[[ -d /run/install/media/repo/gpu-policy ]] || {
+    log 'TMOS GPU policy files are missing from the ISO.'
+    exit 1
+}
+# Server application archives are extracted with the tools baked into the live
+# runtime; fail before formatting if a future runtime drops them.
+for installer_tool in bash gzip cpio; do
+    command -v "$installer_tool" >/dev/null || {
+        log "Installer runtime is missing required tool: ${installer_tool}."
+        exit 1
+    }
+done
+[[ -s /run/install/media/repo/power-key/etc/systemd/logind.conf.d/90-tmos-power-key.conf ]] || {
+    log 'TMOS power-button shutdown policy is missing from the ISO.'
+    exit 1
+}
+first_boot_test_dir=/run/install/media/repo/first-boot-test
+[[ -s $first_boot_test_dir/SHA256SUMS && \
+   -s $first_boot_test_dir/usr/libexec/tmos-first-boot-test && \
+   -s $first_boot_test_dir/usr/libexec/tmos-remove-first-boot-test && \
+   -s $first_boot_test_dir/usr/lib/systemd/system/tmos-first-boot-test.service ]] || {
+    log 'TMOS first-boot diagnostic files are missing from the ISO.'
+    exit 1
+}
+(cd "$first_boot_test_dir" && sha256sum --check --status SHA256SUMS) || {
+    log 'TMOS first-boot diagnostic files failed checksum verification.'
+    exit 1
+}
+fedora_key="/run/install/media/repo/keys/RPM-GPG-KEY-fedora-${fedora_release}-primary"
+[[ -s $fedora_key ]] || {
+    log 'Fedora RPM signing key is missing from the ISO.'
+    exit 1
+}
+[[ -s /run/install/media/repo/plymouth/tmos/tmos.plymouth && \
+   -s /run/install/media/repo/plymouth/tmos/tmos.script && \
+   -s /run/install/media/repo/plymouth/tmos/watermark.png && \
+   -s /run/install/media/repo/plymouth/tmos-server/tmos-server.plymouth && \
+   -s /run/install/media/repo/plymouth/tmos-server/tmos-server.script && \
+   -s /run/install/media/repo/plymouth/tmos-server/watermark.png ]] || {
+    log 'TMOS Plymouth theme or boot configuration is missing from the ISO.'
+    exit 1
+}
+
+[[ $# -ge 7 && $# -le 11 && ( $install_profile == minimal || $install_profile == desktop || $install_profile == server ) && \
+   ( $install_gpu == amd || $install_gpu == intel || $install_gpu == vm || $install_gpu == none ) && ( $wifi_support == on || $wifi_support == off ) && \
+   ( $bluetooth_support == on || $bluetooth_support == off ) && ( $tmgit_support == on || $tmgit_support == off ) ]] || {
+    log 'Installer settings are incomplete.'; exit 1;
+}
+if [[ $graphics_enabled == on ]]; then
+    [[ $install_gpu == amd || $install_gpu == intel || $install_gpu == vm ]] || {
+        log 'The desktop profile requires --gpu=amd, --gpu=intel, or --gpu=vm.'; exit 1;
+    }
+else
+    [[ $install_gpu == none ]] || {
+        log 'Minimal and server profiles do not install a graphics stack; use --gpu=none.'; exit 1;
+    }
+fi
+[[ $username =~ ^[a-z_][a-z0-9_-]{0,30}$ &&
+   $hostname =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ &&
+   -n $full_name && $full_name != *:* && $full_name != *$'\n'* && -s $password_file ]] || {
+    log 'Name, username, or password settings are invalid.'; exit 1;
+}
+IFS= read -r password <"$password_file" || { log 'Could not read the password setting.'; exit 1; }
+rm -f -- "$password_file"
+[[ ${#password} -ge 8 && $password != *:* ]] || { log 'Password setting is invalid.'; exit 1; }
+if [[ $install_profile == desktop ]]; then
+    for required_media in install/desktop.sh install/desktop-profile.txt install/tmos-verify-desktop; do
+        [[ -s /run/install/media/repo/$required_media ]] || { log "TD desktop asset is missing from this ISO: ${required_media}"; exit 1; }
+    done
+fi
+log "Selected installation type: ${install_profile}."
+lock_install_plan
+
+if [[ $graphics_enabled == on ]]; then
+step_header "Checking the $install_gpu graphics stack"
+if [[ $install_gpu == intel ]]; then set_step_plan 6; else set_step_plan 5; fi
+# The VM target has no vendor GPU; use the VM Mesa build (llvmpipe + kmsro)
+# for software rendering on virtio-gpu/bochs/vmwgfx. AMD/Intel use their own.
+if [[ $install_gpu == vm ]]; then
+    mesa_package="tmos-vm-mesa"
+else
+    mesa_package="tmos-${install_gpu}-mesa"
+fi
+log "Checking the selected $install_gpu Mesa, media, and TMS KMS packages."
+graphics_rpms=("$mesa_package" tmos-libva tmos-ffmpeg tmos-tms-kms)
+if [[ $install_gpu == intel ]]; then graphics_rpms+=(tmos-intel-media); fi
+for bundled_rpm in "${graphics_rpms[@]}"; do
+    [[ -s /run/install/media/repo/packages/$bundled_rpm.rpm && \
+       -s /run/install/media/repo/packages/$bundled_rpm.rpm.sha256 ]] || {
+        log "The ${bundled_rpm} RPM or checksum is missing from the installation media."
+        exit 1
+    }
+    (cd /run/install/media/repo/packages && sha256sum --check "$bundled_rpm.rpm.sha256") || {
+        log "The ${bundled_rpm} RPM is damaged."
+        exit 1
+    }
+    complete_step_task
+done
+rpm -qp --provides /run/install/media/repo/packages/tmos-libva.rpm |
+    grep -Fq 'libva.so.2(VA_API_0.33.0)(64bit)' || {
+        log 'The bundled DRM-only libva runtime is missing the VA-API ABI required by TMOS FFmpeg.'
+        exit 1
+    }
+rpm -qp --provides "/run/install/media/repo/packages/$mesa_package.rpm" |
+    grep -Fq 'libgbm.so.1()(64bit)' || {
+    log "The TMOS $install_gpu Mesa RPM does not provide libgbm.so.1."
+        exit 1
+    }
+complete_step_task
+[[ -x /run/install/media/repo/system-tools/scrcpy/scrcpy && \
+   -x /run/install/media/repo/system-tools/scrcpy/adb && \
+   -s /run/install/media/repo/system-tools/scrcpy/scrcpy-server ]] || {
+    log 'The latest scrcpy system-tool bundle is missing from the installation media.'
+    exit 1
+}
+complete_step_task
+fi
+
+IFS= read -r readonly_state <"/sys/block/${disk##*/}/ro"
+size_bytes=$(blockdev --getsize64 "$disk")
+((readonly_state == 0 && size_bytes >= 4294967296)) || {
+    log 'Target is read-only or smaller than 4 GiB.'
+    exit 1
+}
+while read -r source mountpoint rest; do
+    [[ $source == /dev/* ]] || continue
+    while read -r block_device; do
+        [[ -n $block_device ]] || continue
+        [[ $(realpath "$block_device") != "$(realpath "$disk")"* ]] || {
+            log "Target or one of its partitions is mounted at ${mountpoint}."
+            exit 1
+        }
+    done < <(lsblk -nrpo NAME "$source" 2>/dev/null || true)
+done < /proc/self/mounts
+
+mkdir -p /run/install/dnf/cache /run/install/dnf/log /run/install/dnf/repos
+cp /run/install/media/repo/fedora-direct.repo /run/install/dnf/repos/fedora-direct.repo
+cat >/run/install/dnf/repos/fedora-local.repo <<EOF
+[fedora-local]
+name=TMOS Fedora ${fedora_release} offline snapshot
+baseurl=file:///run/install/media/repo/fedora-rpms
+enabled=1
+gpgcheck=1
+gpgkey=file://${fedora_key}
+metadata_expire=never
+
+[tmos-local]
+name=TMOS local packages
+baseurl=file:///run/install/media/repo/packages
+enabled=1
+gpgcheck=0
+metadata_expire=never
+EOF
+cat >/run/install/dnf/dnf.conf <<'DNFCONF'
+[main]
+reposdir=/run/install/dnf/repos
+cachedir=/run/install/dnf/cache
+system_cachedir=/run/install/dnf/cache
+optional_metadata_types=
+logdir=/run/install/dnf/log
+gpgcheck=1
+install_weak_deps=False
+max_parallel_downloads=16
+max_downloads_per_mirror=8
+timeout=20
+retries=2
+excludepkgs=mesa-dri-drivers*,mesa-vulkan-drivers*,mesa-va-drivers*,mesa-vdpau-drivers*,ffmpeg*,compat-ffmpeg*,libavcodec*,libavdevice*,libavfilter*,libavformat*,libavutil*,libpostproc*,libswresample*,libswscale*,openh264*
+DNFCONF
+configure_dnf_excludes /run/install/dnf/dnf.conf
+
+step_done
+step_header 'Checking Fedora repositories'
+set_step_plan 2
+log 'Checking local Fedora RPM metadata and profile payloads before changing the target disk.'
+repository_check_started=$SECONDS
+[[ -s /run/install/media/repo/fedora-rpms/repodata/repomd.xml ]] || {
+    log 'Fedora local repository metadata is invalid; no disk was changed.'
+    exit 1
+}
+(cd /run/install/media/repo/fedora-rpms && sha256sum --check SHA256SUMS) || {
+    log 'An embedded Fedora RPM is damaged; no disk was changed.'
+    exit 1
+}
+complete_step_task
+for local_payload in tmos-logos; do
+    [[ -s /run/install/media/repo/packages/$local_payload.rpm && \
+       -s /run/install/media/repo/packages/$local_payload.rpm.sha256 ]] || {
+        log "Required local package is missing before format: ${local_payload}."
+        exit 1
+    }
+    (cd /run/install/media/repo/packages && sha256sum --check "$local_payload.rpm.sha256") || {
+        log "Required local package is damaged before format: ${local_payload}."
+        exit 1
+    }
+done
+if [[ $graphics_enabled == on ]]; then
+    for local_payload in tmos-"$install_gpu"-mesa tmos-libva tmos-ffmpeg tmos-tms-kms; do
+        [[ -s /run/install/media/repo/packages/$local_payload.rpm && \
+           -s /run/install/media/repo/packages/$local_payload.rpm.sha256 ]] || {
+            log "Required local package is missing before format: ${local_payload}."
+            exit 1
+        }
+        (cd /run/install/media/repo/packages && sha256sum --check "$local_payload.rpm.sha256") || {
+            log "Required local package is damaged before format: ${local_payload}."
+            exit 1
+        }
+    done
+fi
+if [[ $graphics_enabled == on && $install_gpu == intel ]]; then
+    [[ -s /run/install/media/repo/packages/tmos-intel-media.rpm && \
+       -s /run/install/media/repo/packages/tmos-intel-media.rpm.sha256 ]] || {
+        log 'Required local package is missing before format: tmos-intel-media.'
+        exit 1
+    }
+    (cd /run/install/media/repo/packages && sha256sum --check tmos-intel-media.rpm.sha256) || {
+        log 'Required local package is damaged before format: tmos-intel-media.'
+        exit 1
+    }
+fi
+if [[ $install_profile == desktop ]]; then
+    for local_asset in install/desktop.sh install/desktop-profile.txt install/tmos-verify-desktop install/steam-icons.tar.xz \
+        install/steam-launcher.tar.gz install/steam-launcher.tar.gz.sha256 \
+        install/steam32-gl.tar.gz install/steam32-gl.tar.gz.sha256 \
+        apps/app-versions.json apps/installed-apps.txt; do
+        [[ -e /run/install/media/repo/$local_asset ]] || {
+            log "Desktop profile asset is missing before format: ${local_asset}."
+            exit 1
+        }
+    done
+    # The media ships app tarballs (stage-tmos-apps.cjs writes installed-apps.txt
+    # as "<APP> <version> <archive>" lines) and the installer extracts exactly those
+    # archives, so validate every archive the manifest lists before formatting.
+    while read -r local_app_name local_app_version local_app_archive local_app_extra; do
+        [[ $local_app_archive == *.tar.gz && -z ${local_app_extra:-} && -n $local_app_name ]] || continue
+        [[ -s /run/install/media/repo/apps/$local_app_archive ]] || {
+            log "Desktop app archive is missing before format: apps/${local_app_archive}."
+            exit 1
+        }
+    done < /run/install/media/repo/apps/installed-apps.txt
+    install -d -m 0700 "$target/var/tmp/tmos-apps"
+    cp -a --no-preserve=ownership /run/install/media/repo/apps/. "$target/var/tmp/tmos-apps/"
+    complete_step_task
+    DNF5_FORCE_INTERACTIVE=1 run_tool chroot "$target" /bin/bash /var/tmp/tmos-install-desktop.sh "$username"
+    complete_step_task
+    log "TD desktop completed in $((SECONDS - desktop_install_started)) seconds."
+    rm -f "$target/var/tmp/tmos-install-desktop.sh" "$target/var/tmp/tmos-desktop-profile.txt"
+    rm -f "$target/var/tmp/tmos-install-dnf-progress.sh"
+    rm -rf -- "$target/var/tmp/tmos-apps"
+    # Reapply the no-swap policy after desktop RPMs.
+    cp -a --no-preserve=ownership /run/install/media/repo/no-swap/. "$target/"
+    complete_step_task
+fi
+
+if [[ $install_profile == server ]]; then
+    step_done
+    step_header 'Installing the server applications'
+    set_step_plan 1
+    server_app_root="$target/opt/tmos/apps"
+    install -d -m 0755 "$server_app_root"
+    install -d -m 0755 "$target/var/lib/tmos"
+    for server_app in TMSystem TMGit; do
+        server_id=${server_app,,}
+        if [[ $server_id == tmgit && $tmgit_support != on ]]; then continue; fi
+        server_archive=$(find /run/install/media/repo/server-apps -maxdepth 1 -type f \
+            -name "$server_id-*.tar.gz" -print -quit)
+        [[ -s $server_archive ]] || { log "Server application archive is missing: ${server_id}."; exit 1; }
+        log "Installing ${server_app} from ${server_archive##*/}..."
+        install -d -m 0755 "$server_app_root/$server_id"
+        # The live installer runtime carries cpio and gzip but not GNU tar.
+        # cpio auto-detects the tar stream and keeps the extracted ownership
+        # predictable before the account-level chown below.
+        run_tool bash -c 'cd "$1" && gzip -dc "$2" | cpio -idm --quiet' _ \
+            "$server_app_root/$server_id" "$server_archive"
+        rm -rf -- "$server_app_root/$server_id/data"
+        install -d -m 0700 "$target/var/lib/tmos/$server_id"
+        run_tool chroot "$target" chown -R "$username:$username" \
+            "/opt/tmos/apps/$server_id" "/var/lib/tmos/$server_id"
+    done
+
+    cat >"$target/etc/systemd/system/tmsystem.service" <<SYSTEMD
+[Unit]
+Description=TMSystem (Time Mini System)
+After=network.target
+
+[Service]
+Type=simple
+User=$username
+Group=$username
+WorkingDirectory=/opt/tmos/apps/tmsystem
+Environment=PORT=8005 HOST=0.0.0.0 ALLOW_REMOTE=1 FILES_ROOT=/
+Environment=DATA_DIR=/var/lib/tmos/tmsystem HOME=/var/lib/tmos/tmsystem
+ExecStart=/usr/bin/node server/index.js
+Restart=on-failure
+RestartSec=3
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target
+SYSTEMD
+    chmod 0644 "$target/etc/systemd/system/tmsystem.service"
+    install -d -m 0755 "$target/usr/libexec"
+    cat >"$target/usr/libexec/tmos-tmsystem-disk" <<'DISKWRAP'
+#!/bin/sh
+exec /usr/bin/node /opt/tmos/server-apps/tmsystem/server/disk-helper.cjs
+DISKWRAP
+    chmod 0755 "$target/usr/libexec/tmos-tmsystem-disk"
+    install -d -m 0750 "$target/etc/sudoers.d"
+    printf '%s ALL=(root) NOPASSWD: /usr/bin/firewall-cmd, /usr/sbin/shutdown, /usr/bin/timedatectl, /usr/bin/chronyc, /usr/libexec/tmos-tmsystem-disk\n' "$username" \
+        >"$target/etc/sudoers.d/90-tmos-tmsystem-firewall"
+    chmod 0440 "$target/etc/sudoers.d/90-tmos-tmsystem-firewall"
+    run_tool systemctl --root="$target" enable tmsystem.service
+    tmsystem_enabled=$(systemctl --root="$target" is-enabled tmsystem.service 2>/dev/null || true)
+    [[ $tmsystem_enabled == enabled ]] || { log 'tmsystem.service did not enable.'; exit 1; }
+
+    if [[ $tmgit_support == on ]]; then
+        # TMGit is started by TMSystem's own startup manager, not by a
+        # systemd unit. The entry follows TMSystem's startup.json schema.
+        tmgit_id=$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')
+        tmgit_created=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+        cat >"$target/var/lib/tmos/tmsystem/startup.json" <<STARTUP
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "$tmgit_id",
+      "name": "TMGit",
+      "cwd": "/opt/tmos/apps/tmgit",
+      "command": "env DATA_DIR=/var/lib/tmos/tmgit HOST=0.0.0.0 PORT=8000 node server/index.js",
+      "enabled": true,
+      "createdAt": "$tmgit_created"
+    }
+  ]
+}
+STARTUP
+        chmod 0600 "$target/var/lib/tmos/tmsystem/startup.json"
+        run_tool chroot "$target" chown "$username:$username" /var/lib/tmos/tmsystem/startup.json
+        log "TMSystem will start TMGit (entry ${tmgit_id}) at boot."
+    fi
+    complete_step_task
+fi
+
+step_done
+step_header 'Checking system SSH packages'
+ssh_packages=()
+ssh_cleanup_needed=0
+if [[ $install_profile == server ]]; then
+    run_tool systemctl --root="$target" enable firewalld.service
+    [[ -x $target/usr/bin/firewall-offline-cmd ]] || { log 'Server profile is missing firewalld offline configuration.'; exit 1; }
+    run_tool chroot "$target" /usr/bin/firewall-offline-cmd --zone=public --add-port=8005/tcp
+    if [[ $tmgit_support == on ]]; then
+        run_tool chroot "$target" /usr/bin/firewall-offline-cmd --zone=public --add-port=8000/tcp
+    fi
+    log 'Server profile firewall is configured for TMSystem (8005/tcp) without SSH server.'
+fi
+ssh_check_packages=(openssh openssh-clients openssh-server)
+for ssh_package in "${ssh_check_packages[@]}"; do
+    if rpm --root "$target" -q "$ssh_package" >/dev/null 2>&1; then
+        ssh_packages+=("$ssh_package")
+    fi
+done
+if ((${#ssh_packages[@]} > 0)); then
+    log "OpenSSH packages detected: ${ssh_packages[*]}"
+    log 'Removing them because TMOS does not install a system SSH server.'
+    run_tool dnf5 --refresh --color=never --assumeyes --installroot="$target" --releasever="$fedora_release" --forcearch=x86_64 \
+        --config=/run/install/dnf/installroot.conf --repo=fedora-local --repo=tmos-local \
+        --setopt=logdir=/run/install/dnf/log remove "${ssh_packages[@]}"
+else
+    log 'No system OpenSSH packages installed.'
+fi
+for ssh_package in "${ssh_check_packages[@]}"; do
+    if rpm --root "$target" -q "$ssh_package" >/dev/null 2>&1; then
+        log "${ssh_package} remains installed in the target system."
+        exit 1
+    fi
+done
+for ssh_unit in sshd.service sshd.socket; do
+    if systemctl --root="$target" is-enabled "$ssh_unit" 2>/dev/null | grep -qx enabled; then
+        log "Disabling unexpected SSH unit ${ssh_unit}."
+        run_tool systemctl --root="$target" disable "$ssh_unit"
+        ssh_cleanup_needed=1
+    else
+        log "SSH unit ${ssh_unit}: not enabled."
+    fi
+    ssh_unit_state=$(systemctl --root="$target" is-enabled "$ssh_unit" 2>/dev/null || true)
+    [[ $ssh_unit_state != enabled ]] || {
+        log "SSH unit ${ssh_unit} is still enabled after cleanup."
+        exit 1
+    }
+done
+if [[ -x $target/usr/bin/firewall-offline-cmd ]]; then
+    if chroot "$target" /usr/bin/firewall-offline-cmd --zone=public --query-service=ssh >/dev/null 2>&1; then
+        log 'Removing SSH from the installed public firewall zone.'
+        run_tool chroot "$target" /usr/bin/firewall-offline-cmd --zone=public --remove-service-from-zone=ssh
+        ssh_cleanup_needed=1
+    else
+        log 'SSH is not enabled as a service in the installed public firewall zone.'
+    fi
+    if chroot "$target" /usr/bin/firewall-offline-cmd --zone=public --query-service=ssh >/dev/null 2>&1; then
+        log 'SSH remains enabled in the installed public firewall zone after cleanup.'
+        exit 1
+    fi
+else
+    log 'firewall-offline-cmd is not installed in the target; no SSH firewall service can be enabled.'
+fi
+if ((${#ssh_packages[@]} > 0)); then ssh_cleanup_needed=1; fi
+if ((ssh_cleanup_needed == 0)); then
+    step_skip 'No system OpenSSH package, enabled SSH unit, or firewall SSH rule was present.'
+else
+    log 'System SSH package, unit, and firewall checks completed.'
+fi
+
+# The offline snapshot has completed every package transaction. Install the
+# normal Fedora repositories now for updates after first boot and USB removal.
+rm -f "$target"/etc/yum.repos.d/*.repo
+cp /run/install/media/repo/fedora-direct.repo "$target/etc/yum.repos.d/fedora-direct.repo"
+sed -i -E "s#^[[:space:]]*gpgkey=.*#gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-${fedora_release}-primary#" \
+    "$target/etc/yum.repos.d/fedora-direct.repo"
+
+# Enable NTP time sync (chronyd) with aggressive makestep so machines with
+# behind BIOS clocks immediately sync and never fail HTTPS/DNF SSL checks.
+if [[ -f $target/etc/chrony.conf ]]; then
+    sed -i -E 's/^makestep .*/makestep 1.0 -1/' "$target/etc/chrony.conf"
+    grep -q '^makestep ' "$target/etc/chrony.conf" || printf '\nmakestep 1.0 -1\n' >>"$target/etc/chrony.conf"
+    run_tool systemctl --root="$target" enable chronyd.service || true
+fi
+
+# Install `tmos` CLI (`tmos mirror o|h|f`) across all profiles.
+mkdir -p "$target/usr/local/bin"
+cat >"$target/usr/local/bin/tmos" <<'TMOSCLI'
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_FILE="/etc/yum.repos.d/fedora-direct.repo"
+
+usage() {
+    cat <<'EOF'
+Usage:
+  tmos mirror          Show current DNF mirror
+  tmos mirror o        Official Fedora (dl.fedoraproject.org)
+  tmos mirror h        Huawei Cloud (mirrors.huaweicloud.com)
+  tmos mirror f        freedif (mirror.freedif.org)
+EOF
+}
+
+show_mirror() {
+    if [[ ! -f $REPO_FILE ]]; then
+        echo "Current mirror: none ($REPO_FILE not found)"
+        return 0
+    fi
+    local url
+    url=$(grep -m1 '^baseurl=' "$REPO_FILE" | cut -d= -f2- || true)
+    case "$url" in
+        *dl.fedoraproject.org*) echo "Current mirror: o (Official Fedora)" ;;
+        *mirrors.huaweicloud.com*) echo "Current mirror: h (Huawei Cloud)" ;;
+        *mirror.freedif.org*) echo "Current mirror: f (freedif)" ;;
+        *) echo "Current mirror: custom ($url)" ;;
+    esac
+}
+
+set_mirror() {
+    local code=$1
+    local rel upd label
+    case "$code" in
+        o|official)
+            label="o (Official Fedora)"
+            rel='https://dl.fedoraproject.org/pub/fedora/linux/releases/$releasever/Everything/$basearch/os/'
+            upd='https://dl.fedoraproject.org/pub/fedora/linux/updates/$releasever/Everything/$basearch/'
+            ;;
+        h|huawei)
+            label="h (Huawei Cloud)"
+            rel='https://mirrors.huaweicloud.com/repository/fedora/releases/$releasever/Everything/$basearch/os/'
+            upd='https://mirrors.huaweicloud.com/repository/fedora/updates/$releasever/Everything/$basearch/'
+            ;;
+        f|freedif)
+            label="f (freedif)"
+            rel='https://mirror.freedif.org/fedora/fedora/linux/releases/$releasever/Everything/$basearch/os/'
+            upd='https://mirror.freedif.org/fedora/fedora/linux/updates/$releasever/Everything/$basearch/'
+            ;;
+        *)
+            usage >&2
+            exit 1
+            ;;
+    esac
+    if (( EUID != 0 )); then
+        exec sudo "$0" mirror "$code"
+    fi
+    local fver
+    fver=$(rpm -E '%{fedora}' 2>/dev/null || echo 45)
+    local tmp
+    tmp=$(mktemp "${REPO_FILE}.XXXXXX")
+    cat >"$tmp" <<EOF
+[fedora]
+name=Fedora \$releasever - \$basearch
+baseurl=${rel}
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-${fver}-primary
+skip_if_unavailable=False
+
+[updates]
+name=Fedora \$releasever - \$basearch - Updates
+baseurl=${upd}
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-${fver}-primary
+skip_if_unavailable=False
+EOF
+    chmod 0644 "$tmp"
+    mv -f "$tmp" "$REPO_FILE"
+    echo "DNF mirror set to: $label"
+}
+
+case "${1:-}" in
+    mirror)
+        if [[ -z ${2:-} ]]; then
+            show_mirror
+            echo
+            usage
+        else
+            set_mirror "$2"
+        fi
+        ;;
+    *)
+        usage >&2
+        exit 1
+        ;;
+esac
+TMOSCLI
+chmod 0755 "$target/usr/local/bin/tmos"
+if [[ $install_profile == server || $install_profile == minimal ]]; then
+    chroot "$target" /usr/local/bin/tmos mirror o >/dev/null
+    log "Set default DNF mirror to official (o) for ${install_profile} profile."
+fi
+
+step_done
+step_header "$firmware_label"
+set_step_plan 1
+gpu_firmware_policy=none
+gpu_firmware_family=all
+if [[ $graphics_enabled == on ]]; then
+    gpu_firmware_policy=$install_gpu
+    case $install_gpu in
+        amd) gpu_firmware_family=navi23 ;;
+        intel) gpu_firmware_family=adlp ;;
+        vm) gpu_firmware_policy=none; gpu_firmware_family=all ;;
+    esac
+fi
+run_tool bash /run/install/media/repo/install/prune-firmware.sh \
+    "$target/usr/lib/firmware" "$wifi_support" "$gpu_firmware_policy" "$bluetooth_policy" "$gpu_firmware_family"
+case $install_gpu in
+    amd)
+        firmware_present "$target/usr/lib/firmware/amdgpu/dimgrey_cavefish_ce.bin*" || {
+            log 'AMD RX 6600 firmware (dimgrey_cavefish) is missing after firmware pruning.'
+            exit 1
+        }
+        ;;
+    intel)
+        firmware_present "$target/usr/lib/firmware/i915/adlp_dmc.bin*" || {
+            log 'Intel N100 DMC firmware (i915/adlp_dmc.bin) is missing after firmware pruning.'
+            exit 1
+        }
+        firmware_present "$target/usr/lib/firmware/i915/tgl_guc_70.bin*" || {
+            log 'Intel N100 GuC firmware (i915/tgl_guc_70.bin) is missing after firmware pruning.'
+            exit 1
+        }
+        firmware_present "$target/usr/lib/firmware/i915/tgl_huc.bin*" || {
+            log 'Intel N100 HuC firmware (i915/tgl_huc.bin) is missing after firmware pruning.'
+            exit 1
+        }
+        ;;
+esac
+if [[ $bluetooth_policy == intel && $install_gpu == intel && $install_profile == desktop ]]; then
+    find "$target/usr/lib/firmware/intel" -maxdepth 1 -type f -name 'ibt-*.sfi*' \
+        -print -quit | grep -q . || {
+        log 'Intel Bluetooth firmware (intel/ibt-*.sfi) is missing after firmware pruning.'
+        exit 1
+    }
+fi
+if [[ $install_gpu == amd ]]; then
+    # AMD audio uses the GPU/motherboard HDA codec; Intel SOF firmware is unused.
+    rm -rf "$target/usr/lib/firmware/sof" "$target/usr/lib/firmware/sof-tplg"
+    find "$target/usr/lib/firmware/intel" -maxdepth 1 -type d -name 'sof*' \
+        -exec rm -rf {} + 2>/dev/null || true
+    run_tool rpm --root "$target" -e --nodeps alsa-sof-firmware >/dev/null 2>&1 || true
+fi
+
+step_done
+step_header 'Applying Wi-Fi policy'
+if [[ $wifi_support == on ]]; then
+    log 'Wi-Fi support is enabled; retaining wireless modules and firmware.'
+    set_step_plan 1
+    complete_step_task
+else
+module_dirs=()
+for module_dir in "$target"/usr/lib/modules/*/kernel; do
+    [[ -d $module_dir ]] || continue
+    module_dirs+=("$module_dir")
+done
+if ((${#module_dirs[@]} == 0)); then
+    log 'No installed kernel module directories were found for Wi-Fi cleanup.'
+    set_step_plan 1
+    complete_step_task
+else
+    set_step_plan $((${#module_dirs[@]} * 2))
+fi
+for module_dir in "${module_dirs[@]}"; do
+    run_tool bash /run/install/media/repo/install/prune-wireless-modules.sh "$module_dir"
+    kernel_version=${module_dir%/kernel}
+    kernel_version=${kernel_version##*/}
+    run_tool chroot "$target" depmod -a "$kernel_version"
+done
+fi
+
+step_done
+step_header 'Applying system configuration'
+log 'Removing mDNS services and disabling multicast DNS...'
+cp -a --no-preserve=ownership /run/install/media/repo/no-mdns/. "$target/"
+run_tool chroot "$target" /usr/libexec/tmos-remove-mdns
+
+log 'Applying TMOS logos and distribution artwork...' 
+cp -a --no-preserve=ownership /run/install/media/repo/branding/. "$target/"
+run_tool chroot "$target" /usr/libexec/tmos-apply-branding
+run_tool systemctl --root="$target" enable tmos-branding.service
+log 'Enabling Fedora core security: SELinux, audit and firewall...'
+mkdir -p "$target/etc/selinux"
+cat >"$target/etc/selinux/config" <<'SELINUXCONF'
+SELINUX=enforcing
+SELINUXTYPE=targeted
+SELINUXCONF
+run_tool systemctl --root="$target" enable auditd.service firewalld.service
+systemctl --root="$target" disable NetworkManager-wait-online.service >/dev/null 2>&1 || true
+if [[ $bluetooth_support == on ]]; then
+    run_tool systemctl --root="$target" enable bluetooth.service
+fi
+# dnf's installroot transaction does not create Fedora's getty preset links, so
+# the minimal profile would boot to a blank console with no way to log in.
+# Enable the tty1 login explicitly; the desktop install runs its display manager on
+# the same VT and keep this as a rescue console.
+run_tool systemctl --root="$target" enable getty@tty1.service
+if [[ $install_profile == server ]]; then
+    # stock getty@.service is After=plymouth-quit-wait.service, so the splash is
+    # torn down first and the console shows black until agetty paints the login
+    # prompt. Start getty first, keep the VT in the splash's graphics mode, and
+    # only then quit Plymouth: the already-buffered prompt appears instantly.
+    mkdir -p "$target/etc/systemd/system/getty@tty1.service.d"
+    cat >"$target/etc/systemd/system/getty@tty1.service.d/10-tmos-vt.conf" <<'TMOSGETTY'
+[Unit]
+After=
+After=systemd-user-sessions.service getty-pre.target rc-local.service
+
+[Service]
+TTYReset=no
+TTYVTDisallocate=no
+TMOSGETTY
+    chmod 0644 "$target/etc/systemd/system/getty@tty1.service.d/10-tmos-vt.conf"
+    # The stock quit-wait unit keeps getty blocked until the splash is gone,
+    # which forces a black frame before agetty can paint. On a text console the
+    # frame cannot be retained by GDM, so let getty run first and mask the wait.
+    ln -sfn /dev/null "$target/etc/systemd/system/plymouth-quit-wait.service"
+    mkdir -p "$target/etc/systemd/system/plymouth-start.service.d"
+cat >"$target/etc/systemd/system/plymouth-start.service.d/10-tmos-early.conf" <<'PLYMOUTHEARLY'
+[Unit]
+Wants=
+After=
+After=systemd-udevd.service
+
+[Service]
+ExecStartPre=-/usr/bin/udevadm trigger --settle --subsystem-match=drm --subsystem-match=graphics --action=add
+PLYMOUTHEARLY
+chmod 0644 "$target/etc/systemd/system/plymouth-start.service.d/10-tmos-early.conf"
+mkdir -p "$target/etc/systemd/system/plymouth-quit.service.d"
+    cat >"$target/etc/systemd/system/plymouth-quit.service.d/20-tmos-server-text.conf" <<'TMOSSERVERVT'
+[Unit]
+After=getty@tty1.service
+
+[Service]
+# Give agetty time to buffer its prompt while the VT is still in the splash's
+# graphics mode; the retained splash is then replaced by the console text in
+# one refresh. The plain quit overrides the workstation --retain-splash so the
+# VT returns to text mode; with retain the console would stay in graphics mode.
+ExecStartPre=/bin/sleep 1.5
+ExecStart=
+ExecStart=-/usr/bin/plymouth quit
+TMOSSERVERVT
+    chmod 0644 "$target/etc/systemd/system/plymouth-quit.service.d/20-tmos-server-text.conf"
+fi
+
+step_done
+step_header 'Installing first-boot diagnostics'
+first_boot_test_dir=/run/install/media/repo/first-boot-test
+(cd "$first_boot_test_dir" && run_tool sha256sum --check SHA256SUMS)
+run_tool install -D -m 0755 "$first_boot_test_dir/usr/libexec/tmos-first-boot-test" \
+    "$target/usr/libexec/tmos-first-boot-test"
+run_tool install -D -m 0755 "$first_boot_test_dir/usr/libexec/tmos-remove-first-boot-test" \
+    "$target/usr/libexec/tmos-remove-first-boot-test"
+run_tool install -D -m 0644 "$first_boot_test_dir/usr/lib/systemd/system/tmos-first-boot-test.service" \
+    "$target/usr/lib/systemd/system/tmos-first-boot-test.service"
+run_tool install -D -m 0755 "$first_boot_test_dir/usr/libexec/tmos-first-boot-check" \
+    "$target/usr/libexec/tmos-first-boot-check"
+run_tool install -D -m 0644 "$first_boot_test_dir/usr/lib/systemd/system/tmos-first-boot-check.service" \
+    "$target/usr/lib/systemd/system/tmos-first-boot-check.service"
+run_tool install -D -m 0644 "$first_boot_test_dir/usr/lib/systemd/system/tmos-first-boot-check.timer" \
+    "$target/usr/lib/systemd/system/tmos-first-boot-check.timer"
+run_tool systemctl --root="$target" enable tmos-first-boot-test.service
+run_tool systemctl --root="$target" enable tmos-first-boot-check.timer
+[[ $(systemctl --root="$target" is-enabled tmos-first-boot-test.service 2>/dev/null || true) == enabled ]] || {
+    log 'First-boot diagnostic service did not enable in the target system.'
+    exit 1
+}
+[[ $(systemctl --root="$target" is-enabled tmos-first-boot-check.timer 2>/dev/null || true) == enabled ]] || {
+    log 'First-boot hardware-check timer did not enable in the target system.'
+    exit 1
+}
+step_done
+
+step_header 'Configuring the selected boot target'
+if [[ $install_profile == desktop ]]; then
+    set_step_plan 2
+    log 'Checking the TD desktop (no GNOME/nodejs, td-compositor enabled)...'
+    run_tool chroot "$target" /usr/libexec/tmos-verify-desktop
+    run_tool systemctl --root="$target" enable td-compositor.service
+    log 'TD compositor enabled as the display server.'
+fi
+run_tool systemctl --root="$target" set-default multi-user.target
+[[ -L $target/etc/systemd/system/default.target &&
+   $(readlink $target/etc/systemd/system/default.target) == /usr/lib/systemd/system/multi-user.target ]] || {
+    log "$install_profile installation did not select multi-user.target as the default."
+    exit 1
+}
+log "$install_profile multi-user.target verified."
+
+step_done
+step_header 'Building initramfs and configuring UEFI boot'
+set_step_plan $((${#target_kernels[@]} + 3))
+# Declare the long sub-phases up front so the step's weighted percentage never
+# falls when a later phase appears. dracut and the SELinux relabel dominate the
+# wall clock here; grub/efibootmgr tasks stay in the small "commands" phase.
+emit_phase initramfs-dracut 15
+emit_phase initramfs-relabel 10
+for module_dir in "$target"/usr/lib/modules/*; do
+    [[ -d $module_dir ]] || continue
+    kernel_version=${module_dir##*/}
+    kernel_config="$target/boot/config-${kernel_version}"
+    [[ -r $kernel_config ]] || {
+        log "Kernel configuration is missing: ${kernel_config}."
+        exit 1
+    }
+    module_root="$module_dir/kernel"
+    declare -a forced_boot_drivers=()
+    declare -a initramfs_module_drivers=()
+    boot_driver_configs=(
+        'r8169:CONFIG_R8169:system'
+        'ext4:CONFIG_EXT4_FS:initramfs'
+        'virtio_blk:CONFIG_VIRTIO_BLK:initramfs'
+        'nvme:CONFIG_BLK_DEV_NVME:initramfs'
+        'ahci:CONFIG_SATA_AHCI:initramfs'
+    )
+    if [[ $graphics_enabled == on ]]; then
+        if [[ $install_gpu == amd ]]; then
+            boot_driver_configs+=( 'amdgpu:CONFIG_DRM_AMDGPU:system' )
+        elif [[ $install_gpu == intel ]]; then
+            boot_driver_configs+=( 'i915:CONFIG_DRM_I915:system' )
+        fi
+    fi
+    for boot_driver_config in "${boot_driver_configs[@]}"; do
+        IFS=: read -r boot_driver config_symbol require_initramfs <<<"$boot_driver_config"
+        config_value=$(sed -n "s/^${config_symbol}=//p" "$kernel_config" | head -n 1)
+        if [[ $config_value == y ]]; then
+            log "Boot driver ${boot_driver} is built into kernel ${kernel_version} (${config_symbol}=y)."
+        elif [[ $config_value == m ]]; then
+            module_file=$(find "$module_root" -type f -name "${boot_driver}.ko*" -print -quit 2>/dev/null || true)
+            [[ -n $module_file ]] || {
+                log "Kernel ${kernel_version} enables ${boot_driver} as a module but its module file is missing."
+                exit 1
+            }
+            log "Boot driver ${boot_driver} is available as ${module_file#"$module_dir"/}."
+            if [[ $require_initramfs == initramfs ]]; then
+                forced_boot_drivers+=("$boot_driver")
+                initramfs_module_drivers+=("$boot_driver")
+            fi
+        else
+            log "Required boot driver ${boot_driver} is unavailable in kernel ${kernel_version} (${config_symbol}=${config_value:-unset})."
+            exit 1
+        fi
+    done
+    # Real-GPU targets must not bind a VM display device. The VM target is the
+    # opposite: keep virtio-gpu/bochs/qxl/cirrus and remove the native drivers.
+    if [[ $graphics_enabled == on && $install_gpu != vm ]]; then
+    log "Removing virtual-machine GPU drivers from the installed system."
+    for module_dir in "$target"/usr/lib/modules/*/kernel/drivers/gpu/drm; do
+        [[ -d $module_dir ]] || continue
+        rm -rf "$module_dir/virtio" "$module_dir/vmwgfx" "$module_dir/qxl" \
+               "$module_dir/vboxvideo" "$module_dir/hyperv" "$module_dir/vkms"
+        rm -f "$module_dir/tiny/bochs.ko"* "$module_dir/tiny/cirrus"*.ko*
+    done
+    rm -f "$target"/usr/lib64/dri/virtio_gpu_dri.so \
+          "$target"/usr/lib64/dri/vmwgfx_dri.so \
+          "$target"/usr/lib64/dri/qxl_dri.so \
+          "$target"/usr/lib64/dri/bochs_dri.so \
+          "$target"/usr/lib64/dri/cirrus_dri.so \
+          "$target"/usr/lib64/dri/virtio_gpu_drv_video.so
+    mkdir -p "$target/etc/modprobe.d"
+    cat >"$target/etc/modprobe.d/99-tmos-no-vm-gpu.conf" <<'NO_VM_GPU'
+blacklist virtio_gpu
+blacklist vmwgfx
+blacklist qxl
+blacklist vboxvideo
+blacklist bochs
+blacklist cirrus
+blacklist cirrus_qemu
+blacklist hyperv
+blacklist vkms
+NO_VM_GPU
+    fi
+    # Keep only the selected GPU. Real-GPU targets drop every other DRM driver;
+    # the VM target drops the native GPU drivers instead.
+    case $install_gpu in
+        amd) tmos_gpu_remove=(radeon i915 xe ast mgag200 gma500 udl gud vgem nouveau) ;;
+        intel) tmos_gpu_remove=(amdgpu radeon xe ast mgag200 gma500 udl gud vgem nouveau) ;;
+        vm) tmos_gpu_remove=(amdgpu radeon i915 xe ast mgag200 gma500 udl gud vgem nouveau) ;;
+        *) tmos_gpu_remove=() ;;
+    esac
+    for tmos_module in "${tmos_gpu_remove[@]}"; do
+        find "$target/usr/lib/modules/$kernel_version/kernel/drivers/gpu/drm" \
+            -type d -name "$tmos_module" -prune -exec rm -rf {} + 2>/dev/null || true
+        find "$target/usr/lib/modules/$kernel_version/kernel/drivers/gpu/drm" \
+            -name "$tmos_module.ko*" -delete 2>/dev/null || true
+    done
+    if [[ $graphics_enabled == on && $install_gpu == intel ]]; then
+        rm -rf "$target/usr/lib/firmware/xe"
+    fi
+    chroot "$target" depmod -a "$kernel_version" >/dev/null 2>&1 || true
+
+    # Keep the Fedora default hostonly initramfs: the fix for the OEM-logo to
+    # TMOS gap is the firmware-background (BGRT) theme, not a different dracut
+    # mode. Explicitly install the selected theme because the plymouth dracut
+    # module reads plymouthd.conf, but an incomplete or stale theme directory
+    # would otherwise produce a black boot with no diagnostic. List the theme
+    # files, not the directory: dracut --install does not recurse into a
+    # directory, so an older directory entry produced an initramfs with no
+    # theme files at all.
+    log "Building TMOS initramfs for installed kernel ${kernel_version} (hostonly)."
+    # Install the selected theme explicitly: the plymouth dracut module reads
+    # plymouthd.conf, but an incomplete or stale theme directory on the target
+    # would otherwise produce a black boot with no diagnostic. List the theme
+    # files, not the directory: dracut --install does not recurse into a
+    # directory, so the old directory entry produced an initramfs with no
+    # tmos.plymouth.
+    target_theme_dir="/usr/share/plymouth/themes/$plymouth_theme"
+    plymouth_install_files="/etc/plymouth/plymouthd.conf $target_theme_dir/$plymouth_theme.plymouth $target_theme_dir/watermark.png"
+    [[ ! -s $target$target_theme_dir/$plymouth_theme.script ]] || \
+        plymouth_install_files+=" $target_theme_dir/$plymouth_theme.script"
+    while IFS= read -r animation; do
+        [[ -n $animation ]] || continue
+        plymouth_install_files+=" ${animation#"$target"}"
+    done < <(find "$target$target_theme_dir" -maxdepth 1 -type f \
+        -name '*.png' ! -name 'watermark.png' -print 2>/dev/null | sort)
+    for plugin in "$target/usr/lib64/plymouth/script.so" "$target/usr/lib/plymouth/script.so" \
+                  "$target/usr/lib64/plymouth/two-step.so" "$target/usr/lib/plymouth/two-step.so" \
+                  "$target/usr/lib64/plymouth/details.so" "$target/usr/lib/plymouth/details.so" \
+                  "$target/usr/lib64/plymouth/text.so" "$target/usr/lib/plymouth/text.so" \
+                  "$target/usr/lib64/plymouth/renderers/drm.so" "$target/usr/lib/plymouth/renderers/drm.so" \
+                  "$target/usr/lib64/plymouth/renderers/frame-buffer.so" "$target/usr/lib/plymouth/renderers/frame-buffer.so"; do
+        [[ -s $plugin ]] || continue
+        plymouth_install_files+=" ${plugin#"$target"}"
+    done
+    # Include the selected real GPU driver so Plymouth gets KMS early on
+    # installed hardware (hostonly otherwise only includes the installer's
+    # virtio GPU).
+    if [[ $graphics_enabled == on ]]; then
+        gpu_initramfs_drivers=()
+        case $install_gpu in
+            # Keep the installed initramfs on simpledrm only (instant TMOS
+            # splash ~0.3s, no OEM logo). tmos-load-gpu.service loads
+            # amdgpu/i915 right before the display manager after plymouth deactivate.
+            amd|intel) gpu_initramfs_drivers=() ;;
+            # QEMU/KVM only: virtio-gpu, stdvga (bochs) and QXL. cirrus_qemu is
+            # optional and its module name differs across kernels, so it is not
+            # forced; simpledrm still covers it.
+            vm) gpu_initramfs_drivers=(virtio_gpu bochs qxl) ;;
+        esac
+        if ((${#gpu_initramfs_drivers[@]} > 0)); then
+            forced_boot_drivers+=("${gpu_initramfs_drivers[@]}")
+            initramfs_module_drivers+=("${gpu_initramfs_drivers[@]}")
+            log "Including ${gpu_initramfs_drivers[*]} in the installed-system initramfs for early Plymouth."
+        fi
+    fi
+    # The firmware framebuffer (simpledrm) must exist before the native GPU
+    # driver is ready, otherwise the target shows a black screen before Plymouth.
+    forced_boot_drivers+=("simpledrm")
+    dracut_omit_drivers="nouveau radeon virtio_gpu vmwgfx qxl vboxvideo bochs cirrus cirrus_qemu hyperv vkms xe ast mgag200 gma500 udl gud vgem intel_ish_ipc"
+    if [[ $install_gpu == vm ]]; then
+        # Keep QEMU display drivers; omit native GPUs and non-QEMU hypervisors.
+        dracut_omit_drivers="nouveau radeon amdgpu i915 xe ast mgag200 gma500 udl gud vgem vmwgfx vboxvideo hyperv vkms"
+    else
+        # simpledrm-only initramfs: native GPU drivers stay in rootfs and are
+        # loaded by tmos-load-gpu.service right before GDM.
+        dracut_omit_drivers+=" amdgpu i915"
+    fi
+    dracut_args=(--force --hostonly --add plymouth --kver "$kernel_version"
+        --compress zstd
+        --omit 'network network-legacy iscsi nfs nbd fcoe cifs lunmask mdraid dmraid lvm multipath crypt crypt-gpg crypt-loop resume fips fips-crypto-policies openssl nss-softokn tpm2-tss systemd-pcrextend memstrack systemd-battery-check prefixdevname virtfs virtiofs'
+        --omit-drivers "$dracut_omit_drivers"
+        --include "$target_theme_dir" "$target_theme_dir"
+        --include /usr/lib64/plymouth/two-step.so /usr/lib64/plymouth/two-step.so
+        --include /usr/share/plymouth/plymouthd.defaults /usr/share/plymouth/plymouthd.defaults
+        --include /etc/systemd/system/plymouth-start.service.d/10-tmos-early.conf /etc/systemd/system/plymouth-start.service.d/10-tmos-early.conf
+        --install "$plymouth_install_files")
+    if ((${#forced_boot_drivers[@]} > 0)); then
+        dracut_args+=(--force-drivers "${forced_boot_drivers[*]}")
+    fi
+    dracut_args+=(--fwdir /usr/lib/firmware "/boot/initramfs-${kernel_version}.img")
+    dracut_module_total=$(chroot "$target" find /usr/lib/dracut/modules.d -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l)
+    [[ $dracut_module_total =~ ^[1-9][0-9]*$ ]] || dracut_module_total=1
+    install_progress_run initramfs-dracut 'Generate installed-system initramfs' 15 dracut "$dracut_module_total" -- \
+        chroot "$target" dracut --verbose "${dracut_args[@]}"
+    initramfs="$target/boot/initramfs-${kernel_version}.img"
+    [[ -s $initramfs ]] || { log "Initramfs is missing for kernel ${kernel_version}."; exit 1; }
+    if command -v lsinitrd >/dev/null 2>&1; then
+        initrd_listing=$(lsinitrd "$initramfs")
+        for module_name in "${initramfs_module_drivers[@]}"; do
+            # Kernel module files may use a hyphen (virtio-gpu.ko) while the
+            # module name uses an underscore (virtio_gpu). Accept both.
+            module_file_pattern=$(printf '%s' "$module_name" | sed 's/_/[-_]/g')
+            grep -Eq "/${module_file_pattern}[.]ko([.]|$)" <<<"$initrd_listing" || {
+                log "Initramfs for ${kernel_version} is missing the ${module_name} driver."
+                exit 1
+            }
+        done
+        # Early KMS loads the selected vendor DRM driver from initramfs so
+        # Plymouth does not flicker when switching away from simpledrm.
+        # Only forbid firmware belonging to the other GPU vendor.
+        case $install_gpu in
+            amd)
+                if grep -Eq 'usr/lib/firmware/(i915|xe)/' <<<"$initrd_listing"; then
+                    log 'Installed AMD initramfs unexpectedly contains Intel GPU firmware.'
+                    exit 1
+                fi
+                ;;
+            intel)
+                if grep -Eq 'usr/lib/firmware/amdgpu/' <<<"$initrd_listing"; then
+                    log 'Installed Intel initramfs unexpectedly contains AMD GPU firmware.'
+                    exit 1
+                fi
+                ;;
+        esac
+        for plymouth_asset in \
+            /etc/plymouth/plymouthd.conf \
+            /usr/share/plymouth/themes/$plymouth_theme/$plymouth_theme.plymouth \
+            /usr/share/plymouth/themes/$plymouth_theme/watermark.png; do
+            grep -Fq "$plymouth_asset" <<<"$initrd_listing" || {
+                log "Initramfs for ${kernel_version} is missing $plymouth_asset."
+                exit 1
+            }
+        done
+        target_theme_files="$target/usr/share/plymouth/themes/$plymouth_theme"
+        if [[ -s $target_theme_files/$plymouth_theme.script ]]; then
+            grep -Fq "/usr/share/plymouth/themes/$plymouth_theme/$plymouth_theme.script" <<<"$initrd_listing" || {
+                log "Initramfs for ${kernel_version} is missing the theme script."
+                exit 1
+            }
+            grep -Fq '/usr/lib64/plymouth/script.so' <<<"$initrd_listing" || {
+                log "Initramfs for ${kernel_version} is missing the Plymouth script plugin."
+                exit 1
+            }
+        fi
+        if [[ -s $target_theme_files/animation-0001.png ]]; then
+            grep -Fq "/usr/share/plymouth/themes/$plymouth_theme/animation-0001.png" <<<"$initrd_listing" || {
+                log "Initramfs for ${kernel_version} is missing the two-step animation frames."
+                exit 1
+            }
+            grep -Fq "usr/share/plymouth/themes/$plymouth_theme/lock.png" <<<"$initrd_listing" || {
+                log "Initramfs for ${kernel_version} is missing the two-step lock.png asset."
+                exit 1
+            }
+            grep -Fq '/usr/lib64/plymouth/two-step.so' <<<"$initrd_listing" || {
+                log "Initramfs for ${kernel_version} is missing the Plymouth two-step plugin."
+                exit 1
+            }
+        fi
+        if [[ $wifi_support == off ]] && grep -Eq '/(drivers/net/wireless|drivers/staging/rtl8723bs|net/wireless|net/mac80211)/' <<<"$initrd_listing"; then
+            log "Initramfs for ${kernel_version} unexpectedly contains Wi-Fi modules."
+            exit 1
+        fi
+    else
+        log 'lsinitrd is unavailable in the live installer; verified the initramfs image exists and target module tree is complete.'
+    fi
+done
+rm -f "$target/etc/dracut.conf.d/99-tmos-installer-logging.conf"
+
+# Keep Fedora's signed shim and GRUB intact. grub2-install would replace
+# them with an unsigned executable and break Secure Boot.
+log 'Installing Fedora-signed shim and GRUB for Secure Boot...'
+mkdir -p "$target/boot/efi/EFI/BOOT" "$target/boot/efi/EFI/fedora"
+for efi_file in shimx64.efi grubx64.efi mmx64.efi; do
+    [[ -s $target/boot/efi/EFI/fedora/$efi_file ]] || {
+        log "Missing signed Fedora boot file: $efi_file"
+        exit 1
+    }
+done
+cp "$target/boot/efi/EFI/fedora/shimx64.efi" "$target/boot/efi/EFI/BOOT/BOOTX64.EFI"
+cp "$target/boot/efi/EFI/fedora/grubx64.efi" "$target/boot/efi/EFI/BOOT/grubx64.efi"
+cp "$target/boot/efi/EFI/fedora/mmx64.efi" "$target/boot/efi/EFI/BOOT/mmx64.efi"
+if [[ -s $target/usr/share/tmos/branding/boot/grub2/tmos-grub.png ]]; then
+    install -D -m 0644 "$target/usr/share/tmos/branding/boot/grub2/tmos-grub.png" \
+        "$target/boot/grub2/tmos-grub.png"
+    mkdir -p "$target/boot/grub2/themes/tmos"
+    install -D -m 0644 "$target/usr/share/tmos/branding/boot/grub2/tmos-grub.png" \
+        "$target/boot/grub2/themes/tmos/tmos-grub.png"
+    cat >"$target/boot/grub2/themes/tmos/theme.txt" <<'GRUBTHEME'
+desktop-image: "tmos-grub.png"
+title-text: ""
+GRUBTHEME
+fi
+run_tool chroot "$target" grub2-mkconfig -o /boot/grub2/grub.cfg
+if grep -Eq 'systemd[.]unit=multi-user[.]target' "$target/boot/grub2/grub.cfg" "$target/etc/default/grub"; then
+    log 'The live installer multi-user override leaked into the installed boot configuration.'
+    exit 1
+fi
+# Stage kernel + initramfs on the FAT32 ESP (/boot/efi/EFI/tmos) and write both
+# EFI/fedora/grub.cfg and EFI/BOOT/grub.cfg AFTER grub2-mkconfig so GRUB boots
+# directly from UEFI FAT32 (fast, matching Live USB) instead of 1 TB ext4.
+mkdir -p "$target/boot/efi/EFI/tmos"
+cp -f "$target/boot/vmlinuz-${kernel_version}" "$target/boot/efi/EFI/tmos/vmlinuz"
+cp -f "$target/boot/initramfs-${kernel_version}.img" "$target/boot/efi/EFI/tmos/initramfs.img"
+grub_cmdline_linux=$(sed -n 's/^GRUB_CMDLINE_LINUX="\(.*\)"$/\1/p' "$target/etc/default/grub")
+for efi_grub_cfg in "$target/boot/efi/EFI/fedora/grub.cfg" "$target/boot/efi/EFI/BOOT/grub.cfg"; do
+    cat >"$efi_grub_cfg" <<EFICFG
+set timeout=0
+set timeout_style=hidden
+set default=0
+set gfxmode=auto
+set gfxpayload=keep
+if [ ! -f /EFI/tmos/vmlinuz ]; then
+    search --no-floppy --fs-uuid --set=root $esp_uuid
+fi
+menuentry 'TMOS' {
+    linux /EFI/tmos/vmlinuz root=UUID=$root_uuid ro $grub_cmdline_linux
+    initrd /EFI/tmos/initramfs.img
+}
+EFICFG
+done
+
+log 'Registering TMOS as the default UEFI boot entry...'
+if ! mountpoint -q /sys/firmware/efi/efivars; then
+    mkdir -p /sys/firmware/efi/efivars
+    mount -t efivarfs efivarfs /sys/firmware/efi/efivars
+fi
+# /sys was bound before efivarfs could be mounted; bind the firmware variables
+# explicitly so the target's efibootmgr can access the live firmware.
+mkdir -p "$target/sys/firmware/efi/efivars"
+mount --bind /sys/firmware/efi/efivars "$target/sys/firmware/efi/efivars"
+efi_state=$(chroot "$target" efibootmgr --create --disk "$disk" --part 1 \
+    --label TMOS --loader '\EFI\fedora\shimx64.efi')
+log "$efi_state"
+if [[ $efi_state =~ BootOrder:[[:space:]]*([[:xdigit:]]{4}) ]]; then
+    tmos_boot_entry=${BASH_REMATCH[1]}
+else
+    log 'Could not determine the newly registered TMOS UEFI boot entry.'
+    exit 1
+fi
+# Remove optical installer boot entries, preserving other disks and their
+# firmware entries. TMOS remains first in BootOrder even if firmware later
+# discovers the still-attached installer CD again.
+efi_entries=$(chroot "$target" efibootmgr --verbose)
+while IFS= read -r entry; do
+    if [[ $entry =~ ^Boot([[:xdigit:]]{4}) ]] && \
+       [[ ${entry^^} == *'CDROM('* || ${entry^^} == *'DVD-ROM'* || ${entry^^} == *'CD-ROM'* ]]; then
+        optical_boot_entry=${BASH_REMATCH[1]}
+        [[ $optical_boot_entry == "$tmos_boot_entry" ]] && continue
+        log "Removing installer optical UEFI boot entry ${optical_boot_entry}."
+        chroot "$target" efibootmgr --bootnum "$optical_boot_entry" --delete-bootnum
+    fi
+done <<<"$efi_entries"
+chroot "$target" efibootmgr --bootnext "$tmos_boot_entry"
+complete_step_task
+
+# Retain signed bootloader packages and their files for Fedora security updates.
+
+log 'Applying SELinux labels to the installed filesystem...'
+relabel_total=$(find "$target" -xdev 2>/dev/null | wc -l)
+[[ $relabel_total =~ ^[1-9][0-9]*$ ]] || relabel_total=1
+install_progress_run initramfs-relabel 'Apply SELinux labels to the installed filesystem' 10 relabel "$relabel_total" -- \
+    chroot "$target" setfiles -v -F \
+    -e /dev -e /proc -e /sys -e /run -e /boot/efi \
+    /etc/selinux/targeted/contexts/files/file_contexts /
+# Pre-warm ldconfig, hwdb, journal catalog, and /etc/.updated + /var/.updated
+# so first boot does not block sysinit.target / the display manager rebuilding caches.
+chroot "$target" ldconfig 2>/dev/null || true
+chroot "$target" systemd-hwdb update 2>/dev/null || true
+chroot "$target" journalctl --update-catalog 2>/dev/null || true
+chroot "$target" /usr/lib/systemd/systemd-update-done 2>/dev/null || true
+complete_step_task
+
+step_done
+step_header 'Installation complete'
+log "Installation completed on ${disk}. Return to the installer screen to close the result screen."
+emit_event "$current_step_id" DONE 'Installation finished; waiting for Enter to close the result screen.'
+current_step=
+current_step_id=
+# The parent installer owns the result screen and waits for Enter to close it.
+# The EXIT trap saves the log and unmounts the target before returning.
+exit 0

@@ -1,0 +1,25 @@
+# tmos-tmt-server.service — TMOS Terminal backend (PTY sessions + stream).
+[Unit]
+Description=TMOS Terminal server (PTY sessions, loopback API)
+After=local-fs.target
+
+[Service]
+Type=simple
+RuntimeDirectory=tmos/var/tmt
+ExecStartPre=/usr/bin/mkdir -p /run/tmos/var/tmt
+ExecStart=/opt/tmos/bin/td-tmt --serve 8252
+Environment=LC_ALL=C
+# The payload links libtd-core.so.1 with no RPATH; the loader path has to be
+# set here because /opt/tmos/lib is not a default library directory.
+Environment=LD_LIBRARY_PATH=/opt/tmos/lib
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=no
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+# Terminals need to open their own PTY pairs and signal their own children;
+# PrivateDevices would remove /dev/ptmx, so it is deliberately not set.
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,8 @@
+# LeakSanitizer suppressions for `make asan` (see tools/asan-test.sh).
+#
+# The dlopen'd Vulkan ICD (Mesa RADV / lavapipe) performs a one-time,
+# process-lifetime thread-local allocation during its lazy init (reached via
+# __pthread_once).  It is driver-owned, cannot be released from the compositor,
+# and is not a defect in libtd-*.  Everything allocated by libtd-* itself is
+# still leak-checked.
+leak:__pthread_once_slow

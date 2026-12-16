@@ -1,0 +1,91 @@
+# QEMU full image — td-login/PAM tree (2026-12-16)
+
+build=0 (28 modules); full=0 (75/75 checks); broker still denies (pam_systemd missing)
+
+         Starting tms-kms-broker.service - TMOS TMS DRM/KMS capture broker...
+[    3.004843] systemd[1]: Starting tms-kms-broker.service - TMOS TMS DRM/KMS capture broker...
+[  OK  ] Started tms-kms-broker.service - TMOS TMS DRM/KMS capture broker.
+[    3.026128] systemd[1]: Started tms-kms-broker.service - TMOS TMS DRM/KMS capture broker.
+[desk] PASS systemd-pid1
+[desk] PASS greeter-unit
+[desk] PASS greeter-up
+[desk] PASS greeter-login
+[    4.031604] td-login[383]: PAM unable to dlopen(/usr/lib64/security/pam_systemd.so): /usr/lib64/security/pam_systemd.so: cannot open shared object file: No such file or directory
+[    4.034487] td-login[383]: PAM adding faulty module: /usr/lib64/security/pam_systemd.so
+[desk] PASS greeter-handoff
+[desk] PASS session-after-login
+[desk] PASS session-settingsd
+[desk] PASS session-trayd
+[desk] PASS session-portal
+[desk] PASS session-bus-names
+[desk] PASS tray-state
+[desk] PASS tray-symbols
+[desk] PASS tray-activate
+[desk] PASS tray-menu
+[desk] PASS tray-menu-close
+[desk] PASS portal-dialog
+[desk] PASS portal-select
+[desk] PASS portal-response
+[!p]104\[?7h[!p]104\[?7h]3008;start=ef78b3cc46b246288f017c7fe2d2522d;user=root;hostname=tmos-td;machineid=9d3bc0d5d0f14f39a5a24f6a1b7e9c23;bootid=a62ef562332a4173bdc04307e1184147;pid=331;pidfdid=118;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=395d2998f65d4fd9a4c65b495e6f6d6d;type=service\P+q6E616D65\[desk] PASS portal-multi
+[desk] PASS portal-navigate
+[desk] PASS portal-nested
+[desk] PASS portal-filters
+[desk] PASS portal-filter-response
+[desk] PASS audio-osd
+[desk] PASS audio-mute
+[desk] PASS audio-output
+[desk] PASS mpris-state
+[desk] PASS mpris-discover
+[desk] PASS mpris-toggle
+[desk] PASS mpris-paused
+[desk] PASS clipboard-state
+[!p]104\[?7h[!p]104\[?7h]3008;start=93d69e925b3347a18949b03ce23deab3;user=root;hostname=tmos-td;machineid=9d3bc0d5d0f14f39a5a24f6a1b7e9c23;bootid=a62ef562332a4173bdc04307e1184147;pid=558;pidfdid=4405;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=048f1d2721344867a100b679d83ab04b;type=service\P+q6E616D65\[desk] PASS clipboard-open
+[desk] PASS clipboard-select
+[!p]104\[?7h[desk] PASS polkit-prompt
+[desk] PASS polkit-response
+[desk] PASS polkit-body
+[desk] PASS workspace-switch
+[desk] PASS workspace-visibility
+[   16.850423] tms-kms-broker[333]: Rejected KMS peer pid=802 uid=0: no unique active Wayland session (caller_socket_env=invalid)
+[desk] PASS tms-kms-broker
+[desk] tms-kms: broker active, caller denied (TD session is not a logind Wayland session)
+[desk] PASS drm-card0
+[desk] PASS scanout-flip
+[desk] PASS scanout-pixels
+[desk] PASS panel-up
+[desk] PASS evdev-open
+[desk] PASS input-motion
+[desk] PASS input-button
+[desk] PASS input-key
+[desk] PASS overview-open
+[desk] PASS input-search
+[desk] PASS app-launch
+[desk] PASS shortcut-overview
+[desk] PASS shortcut-control-center
+[desk] PASS settings-window
+[desk] PASS settings-persist
+[desk] PASS settings-config-file
+[desk] PASS logout-request
+[desk] PASS logout-greeter
+[!p]104\[?7h[!p]104\[?7h[   40.357666] td-login[970]: PAM unable to dlopen(/usr/lib64/security/pam_systemd.so): /usr/lib64/security/pam_systemd.so: cannot open shared object file: No such file or directory
+[   40.361176] td-login[970]: PAM adding faulty module: /usr/lib64/security/pam_systemd.so
+]3008;start=1c10be7b9462472dacd31b68170f0668;user=root;hostname=tmos-td;machineid=9d3bc0d5d0f14f39a5a24f6a1b7e9c23;bootid=a62ef562332a4173bdc04307e1184147;pid=822;pidfdid=354;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=f410824fe9da4aaa82da569653eeee43;type=service\P+q6E616D65\[desk] PASS relogin-session
+[desk] PASS relogin-panel
+[desk] PASS dbus-socket
+[desk] PASS logind-active
+[desk] PASS dbus-system-bus
+[desk] PASS enabled-tmos-tmc-server.service
+[desk] PASS enabled-tmos-tmgit-server.service
+[desk] PASS enabled-tmos-tmt-server.service
+[desk] PASS enabled-tmos-tmsystem-server.service
+[desk] PASS enabled-tmos-tmf-server.service
+[desk] PASS enabled-tmos-tmv-server.service
+[desk] PASS enabled-tmos-tms-server.service
+[desk] PASS enabled-tmos-tml-server.service
+[desk] PASS enabled-tmos-tmg-server.service
+[desk] PASS enabled-td-greeter.service
+[desk] PASS svc-tmc-health
+[desk] PASS package-manifest (149 packages)
+[desk] PASS package-manifest-gnome-free
+[desk] RESULT PASS
+         Stopping tms-kms-broker.service - TMOS TMS DRM/KMS capture broker...

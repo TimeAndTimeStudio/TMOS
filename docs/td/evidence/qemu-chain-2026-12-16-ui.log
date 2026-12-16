@@ -1,0 +1,86 @@
+# QEMU chain r16 — UI fixes verified (2026-12-16)
+
+build=0   m8d=0 (36/36)   full=0 (75/75)
+neg=0 (failed as designed)   base=0 (PASS)   m1=0 (rc=0)
+acc=0 (12/12, hardware NOT RUN)
+
+[desk] PASS systemd-pid1
+[desk] PASS greeter-unit
+[desk] PASS greeter-up
+[desk] PASS greeter-login
+[desk] PASS greeter-handoff
+[desk] PASS session-after-login
+[desk] PASS session-settingsd
+[desk] PASS session-trayd
+[desk] PASS session-portal
+[desk] PASS session-bus-names
+[desk] PASS tray-state
+[desk] PASS tray-symbols
+[desk] tray: tray: reload n=1 title0=""
+[desk] PASS tray-activate
+[desk] tray: tray: activate spec=:seed/StatusNotifierItem
+[desk] PASS tray-menu
+[desk] PASS tray-menu-close
+[desk] tray: tray: close spec=:seed/StatusNotifierItem
+[desk] PASS portal-dialog
+[desk] PASS portal-select
+[desk] PASS portal-response
+[!p]104\[?7h[!p]104\[?7h]3008;start=fa308ff1fa864026a3326b88b6d39ee9;user=root;hostname=tmos-td;machineid=9d3bc0d5d0f14f39a5a24f6a1b7e9c23;bootid=912bfd49253e47e2884e209986c18625;pid=330;pidfdid=132;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=86934444060947f0a23efe381d9516cc;type=service\P+q6E616D65\[desk] PASS portal-multi
+[desk] PASS portal-navigate
+[desk] PASS portal-nested
+[desk] PASS portal-filters
+[desk] PASS portal-filter-response
+[desk] PASS audio-osd
+[desk] PASS audio-mute
+[desk] PASS audio-output
+[desk] PASS mpris-state
+[desk] PASS mpris-discover
+[desk] PASS mpris-toggle
+[desk] PASS mpris-paused
+[desk] PASS clipboard-state
+[!p]104\[?7h[!p]104\[?7h]3008;start=f73eb6bba5cb4b66b651b3659300af27;user=root;hostname=tmos-td;machineid=9d3bc0d5d0f14f39a5a24f6a1b7e9c23;bootid=912bfd49253e47e2884e209986c18625;pid=562;pidfdid=4422;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=9605df2b909d47779eb613894eab16a7;type=service\P+q6E616D65\[desk] PASS clipboard-open
+[desk] PASS clipboard-select
+[!p]104\[?7h[desk] PASS polkit-prompt
+[desk] PASS polkit-response
+[desk] PASS polkit-body
+[desk] PASS workspace-switch
+[desk] PASS workspace-visibility
+[desk] PASS tms-kms-broker
+[desk] tms-kms: broker active, caller denied (TD session is not a logind Wayland session)
+[desk] PASS drm-card0
+[desk] PASS scanout-flip
+[desk] PASS scanout-pixels
+[desk] PASS panel-up
+[desk] PASS evdev-open
+[desk] PASS input-motion
+[desk] PASS input-button
+[desk] PASS input-key
+[desk] PASS overview-open
+[desk] PASS input-search
+[desk] PASS app-launch
+[desk] PASS shortcut-overview
+[desk] PASS shortcut-control-center
+[desk] PASS settings-window
+[desk] PASS settings-persist
+[desk] PASS settings-config-file
+[desk] PASS logout-request
+[desk] PASS logout-greeter
+[!p]104\[?7h[!p]104\[?7h[desk] PASS relogin-session
+[desk] PASS relogin-panel
+[desk] PASS dbus-socket
+[desk] PASS logind-active
+[desk] PASS dbus-system-bus
+[desk] PASS enabled-tmos-tmc-server.service
+[desk] PASS enabled-tmos-tmgit-server.service
+[desk] PASS enabled-tmos-tmt-server.service
+[desk] PASS enabled-tmos-tmsystem-server.service
+[desk] PASS enabled-tmos-tmf-server.service
+[desk] PASS enabled-tmos-tmv-server.service
+[desk] PASS enabled-tmos-tms-server.service
+[desk] PASS enabled-tmos-tml-server.service
+[desk] PASS enabled-tmos-tmg-server.service
+[desk] PASS enabled-td-greeter.service
+[desk] PASS svc-tmc-health
+[desk] PASS package-manifest (149 packages)
+[desk] PASS package-manifest-gnome-free
+[desk] RESULT PASS

@@ -1,0 +1,50 @@
+=== TMOS LIVE STATUS ===
+started: 2026-11-23 19:20 +07
+phase: published build COMPLETE (20/20)
+log: /tmp/opencode/build52.log
+image dir: /home/timeandtime/Documents/EDIT/TMOS-data/output/TMOS/usb/
+------------------------------------------------------------
+FIXES IN THIS ROUND
+- GDM: square password glyph, centered, fixed 6 px spacing, no startup fade
+- GDM: failed password stays on the password prompt (no user list)
+- sudo/polkit: square glyph, peek icon hidden, centered (padding 12px 14px)
+- Super+A: clock non-clickable/non-hover; second Super+A closes
+- Power: new modal menu (Log Out / Restart / Power Off / Cancel), width 380px
+- Log Out returns to the GDM login prompt (verified in VM)
+- Timezone locked to Asia/Bangkok (UTC+7)
+- GDM builder: replace_once() no longer corrupts the JS tail
+- Cloud image listing: accepts absolute-path hrefs
+- Plymouth: GRUB background /boot/grub2/tmos-grub.png fills the pre-Plymouth gap
+- TMF: stale/reused mount path no longer returns Internal server error
+- TMF app tarball restaged (App/TMF/update.sh) before build51
+- Power menu: removed title/subtitle; Cancel is a new full-width row
+- Power menu: Log Out / Cancel sit 50 px from top/bottom/side edges
+------------------------------------------------------------
+PASSED IN VM (build 48 stack with patched UI files)
+- GDM 8 glyphs: 21x21 px, center 1015.5, spacing 29.0 before/after Confirm
+- wrong password -> still password prompt (72-wrong-after.png)
+- power modal + Log Out -> GDM login (100/103/105 png)
+- polkit 8 glyphs: center 639.0, spacing 14.0 (94-polkit-eight.png)
+- evidence: docs/evidence/2026-11-23-vm/round2/
+------------------------------------------------------------
+FINAL IMAGE
+- sha256: b237259f3cd65d53f8a371d553b6e0e900538bcb288b8e55eecdcb26c9604d38
+- output: TMOS-data/output/TMOS/usb/tmos-1.0.0-x86_64.img
+- N100 hardware re-test (TMS KMS capture, Plymouth capture)
+
+------------------------------------------------------------
+IMPLEMENTED round 3 (GDM fade / polkit / Wi-Fi / topbar / TMS first_fd / preview stability)
+- docs/tmos-fix-plan-2026-11-23-round3.md section 13
+- TMA shell rebuilt with preview-hold + capture-mask writer
+- live USB BGRT installer theme + GDM Plymouth retain unit
+
+PUBLISHED: 2026-11-24 20:38 build 20261124-203859-172035 (20/20, 2156s)
+sha256: 4cd2c6c05368055052e2f909f7df43489c03214a29515bb99aa37f5788f8821d
+installed GNOME Plymouth: tmos script theme (tribar fallback removed)
+TMS shell: 5d53900044aa0d0eb464f808d44d0b168a128e6d165aeeb0cd655de8f6af6bfc
+image checks: 37/37 PASS
+installed boot: GRUB keeps firmware framebuffer + Plymouth tmos-bgrt (OEM logo -> TMOS)
+GDM wallpaper: original gdm.svg
+installer reboot: completed frame stays until reset
+polkit: wiggle pinned (dots do not shift)
+capture mask: TMA writer + media reader + GPU compositor runtime-tested

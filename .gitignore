@@ -1,0 +1,40 @@
+# TMOS — source control hygiene
+# License: GPL-2.0-only (see LICENSE).
+
+# ---- build outputs -------------------------------------------------------
+/build/tmos-app-stage
+/dist/
+/gpu-amd/
+/gpu-intel/
+*.o
+*.so
+*.so.[0-9]
+*.so.[0-9].*
+App/*/build/
+App/TD/modules/*/build/
+App/TD/modules/*/packages/
+__pycache__/
+*.pyc
+.cache/
+
+# ---- nested repositories (components carry their own history) ------------
+App/*/.git/
+App/*/.tms-local-git/
+
+# ---- large third-party payloads / generated media -----------------------
+App/TML/bundled-instances/
+App/TMV/uploads/
+App/TMV/output/
+*.img
+*.iso
+*.tar.gz
+*.tar.xz
+*.rpm
+*.jar
+*.mp4
+*.AppImage
+
+# ---- local editor / session state ---------------------------------------
+.agents/
+.codex/
+.freebuff/

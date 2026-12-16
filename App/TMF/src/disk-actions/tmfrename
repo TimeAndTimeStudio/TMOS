@@ -1,0 +1,5 @@
+#!/bin/sh
+# Owner: Time And Time Studio
+set -eu
+TMF_ACTION_DIR="$(CDPATH= cd -- "$(/usr/bin/dirname -- "$0")" && pwd)"
+exec /usr/bin/node "$TMF_ACTION_DIR/../disk-worker.js" rename

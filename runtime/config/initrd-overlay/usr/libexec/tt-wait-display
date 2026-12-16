@@ -1,0 +1,8 @@
+#!/bin/bash
+set -u
+
+# The live installer is TTY-only and the live policy blacklists amdgpu/i915,
+# so there is no simpledrm -> native-DRM handoff to wait for. Make the VT that
+# owns installer input/output visible immediately.
+chvt 1 2>/dev/null || true
+exit 0

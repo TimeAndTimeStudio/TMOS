@@ -1,0 +1,13 @@
+[Unit]
+Description=TMF XDG FileChooser portal backend
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=org.freedesktop.impl.portal.desktop.tmf
+ExecStart=/path/to/tmf/portal/tmf-portal
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

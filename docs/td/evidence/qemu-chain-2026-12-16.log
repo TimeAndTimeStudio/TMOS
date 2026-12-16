@@ -1,0 +1,89 @@
+# QEMU verification chain — English-only UI (D14) — 2026-12-16
+
+build=0            build-all: built 27 modules
+verify=0           check-deps: OK (33 artifacts, allow-ABI only) / verify: M0 gate passed
+m8d=0              m8-desktop: 36 desktop checks passed
+full=0             full image: 72 desktop checks passed
+neg=0              negative control failed as designed (no input -> input checks FAIL)
+base=0             m8-boot-test: PASS (boot only)
+m1=0               qemu-m1-guest: QEMU exited rc=0
+acc=0              acceptance 12/12 gates, installed-desktop = pass, hardware = NOT RUN
+
+## Full-image serial (PASS lines)
+[desk] PASS systemd-pid1
+[desk] PASS greeter-unit
+[desk] PASS greeter-up
+[desk] PASS greeter-login
+[desk] PASS greeter-handoff
+[desk] PASS session-after-login
+[desk] PASS session-settingsd
+[desk] PASS session-trayd
+[desk] PASS session-portal
+[desk] PASS session-bus-names
+[desk] PASS tray-state
+[desk] PASS tray-activate
+[desk] PASS tray-menu
+[desk] PASS tray-menu-close
+[desk] PASS portal-dialog
+[desk] PASS portal-select
+[desk] PASS portal-response
+[!p]104\[?7h[!p]104\[?7h]3008;start=d48305999a524b909bea3211e2aba130;user=root;hostname=tmos-td;machineid=9d3bc0d5d0f14f39a5a24f6a1b7e9c23;bootid=d41262b744184a43bbc64e3a616d5743;pid=319;pidfdid=4226;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=e53ef55644cd4a379ff486030fb08f7c;type=service\P+q6E616D65\[desk] PASS portal-multi
+[desk] PASS portal-navigate
+[desk] PASS portal-nested
+[desk] PASS portal-filters
+[desk] PASS portal-filter-response
+[desk] PASS audio-osd
+[desk] audio: osd: volume key=115 level=60 muted=0
+[desk] PASS audio-mute
+[desk] audio: osd: mute key=113 muted=1 level=60
+[desk] PASS audio-output
+[desk] audio: audio: play pcm=/dev/snd/pcmC0D0p frames=4800 rc=0
+[desk] PASS mpris-state
+[desk] PASS mpris-toggle
+[desk] PASS mpris-paused
+[desk] PASS clipboard-state
+[!p]104\[?7h[!p]104\[?7h]3008;start=a8dabcd7c6df47e89f4a8db03c0bb5ca;user=root;hostname=tmos-td;machineid=9d3bc0d5d0f14f39a5a24f6a1b7e9c23;bootid=d41262b744184a43bbc64e3a616d5743;pid=548;pidfdid=4318;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=a8644c62d6fa430cb0a62bf623ab62db;type=service\P+q6E616D65\[desk] PASS clipboard-open
+[desk] PASS clipboard-select
+[desk] PASS polkit-prompt
+[desk] PASS polkit-response
+[desk] PASS polkit-body
+[desk] PASS workspace-switch
+[desk] workspace: workspace: active=1 visible=0
+[desk] PASS workspace-visibility
+[desk] PASS drm-card0
+[desk] PASS scanout-flip
+[desk] PASS scanout-pixels
+[desk] PASS panel-up
+[desk] PASS evdev-open
+[desk] PASS input-motion
+[desk] PASS input-button
+[desk] PASS input-key
+[desk] PASS overview-open
+[desk] PASS input-search
+[desk] PASS app-launch
+[desk] PASS shortcut-overview
+[desk] PASS shortcut-control-center
+[desk] PASS settings-window
+[desk] PASS settings-persist
+[desk] PASS settings-config-file
+[desk] PASS logout-request
+[desk] PASS logout-greeter
+[!p]104\[?7h[!p]104\[?7h[desk] PASS relogin-session
+[desk] PASS relogin-panel
+[desk] PASS dbus-socket
+[desk] PASS logind-active
+[desk] PASS dbus-system-bus
+[desk] PASS enabled-tmos-tmc-server.service
+[desk] PASS enabled-tmos-tmgit-server.service
+[desk] PASS enabled-tmos-tmt-server.service
+[desk] PASS enabled-tmos-tmsystem-server.service
+[desk] PASS enabled-tmos-tmf-server.service
+[desk] PASS enabled-tmos-tmv-server.service
+[desk] PASS enabled-tmos-tms-server.service
+[desk] PASS enabled-tmos-tml-server.service
+[desk] PASS enabled-tmos-tmg-server.service
+[desk] PASS enabled-td-greeter.service
+[desk] PASS svc-tmc-health
+[desk] PASS package-manifest (149 packages)
+[desk] PASS package-manifest-gnome-free
+[desk] RESULT PASS

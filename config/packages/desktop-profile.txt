@@ -1,0 +1,40 @@
+# Fedora package roots for the TD desktop image (M8 replacement for
+# gnome-profile.txt).  Installed by runtime/config/install/desktop.sh.
+#
+# Trimmed to what the TD payload actually needs.  The complete external link
+# closure of every td-*/libtd-* binary is libc, libm, libffi, libwayland-client
+# and libwayland-server; Vulkan ICDs are dlopen'ed and audio talks raw ALSA
+# ioctls, so neither libasound nor the X11/GTK/GNOME stack is requested here.
+#
+# Deliberately absent: gdm, gnome-shell, mutter, gnome-session,
+# gnome-settings-daemon, gnome-control-center, xdg-desktop-portal-gnome, nodejs,
+# pipewire, steam, GTK/dconf, X11.  tools/check-desktop-clean.sh enforces that
+# on the image tree and on this file.
+#
+# Archiving tools used by TMF/TMGit at runtime.
+tar
+zip
+unzip
+# Wayland client/server: the only non-base libraries linked by the payload.
+libwayland-client
+libwayland-server
+# Mesa's Vulkan ICDs (RADV/ANV/lavapipe) found by libtd-render's ICD scan;
+# the loader stays for Chromium/TMB's GPU path.
+mesa-vulkan-drivers
+vulkan-loader
+# Intel SOF/HDA audio firmware for the N100 class machines (kernel-loaded).
+alsa-sof-firmware
+# Disk management for TMSystem.
+parted
+e2fsprogs
+dosfstools
+exfatprogs
+# Fonts: Kanit is NOT a Fedora package.  The TTFs are vendored in this repo
+# (runtime/config/desktop/usr/share/fonts/tmos/kanit) and installed by
+# runtime/config/install/desktop.sh together with the fontconfig rules.
+fontconfig
+default-fonts-core-sans
+# PAM for td-lock/td-greeter (libtd-widget dlopens libpam.so.0).
+pam
+# System D-Bus broker: logind/polkit and the session services (M7).
+dbus-broker

@@ -1,0 +1,39 @@
+# Installer environment package roots (target Fedora, x86_64).
+# Kept separate from installed-system.txt; resolve dependencies with Fedora DNF.
+
+# Basic live environment. The boot kernel and initramfs are stored separately
+# on the ISO; target GRUB is installed from packages in installed-system.txt.
+systemd
+bash
+coreutils
+util-linux
+
+# C installer build/runtime and local RPM installation support
+glibc
+glibc-gconv-extra
+rpm
+dnf5
+# Disk discovery, GPT, ESP and ext4 operations
+parted
+e2fsprogs
+dosfstools
+
+# Wired network status and DHCP in the installer
+NetworkManager
+kmod
+# Firmware comes from the selected Fedora RPM set, not the build host.
+# The initramfs/live root needs AMD, Intel GPU and wired NIC firmware.
+amd-gpu-firmware
+intel-gpu-firmware
+linux-firmware
+
+# Plymouth splash for the live installer. The script plugin runs the custom
+# pixel animation from the initramfs and remains available after switch-root.
+plymouth
+plymouth-plugin-script
+# The live default theme is the firmware-background (BGRT) two-step theme:
+# it keeps the OEM logo visible while the TMOS installer watermark is drawn
+# over it, so the firmware logo grows into the TMOS splash without a black
+# frame. The label plugins are two-step's text renderers.
+plymouth-plugin-two-step
+plymouth-plugin-label

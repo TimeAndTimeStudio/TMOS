@@ -1,0 +1,64 @@
+# Root package requests for the installed OS (target Fedora, x86_64).
+# Fedora's solver must resolve the full dependency closure at build time.
+# One package name per line; comments explain why each root is present.
+
+# Bootable command-line base. Optional command-line tools and applications
+# can be added later with DNF.
+# No swap partition/file or zram is used; runtime/config/no-swap enforces this.
+kernel
+# Weak dependencies are disabled, so explicitly install the bootable kernel
+# module tree required by dracut when Plymouth rebuilds the initramfs.
+kernel-modules-core
+kernel-modules
+# Fedora's firmware package is pruned during install to AMD GPU firmware and
+# this machine's Realtek RTL8125B wired-LAN firmware only.
+linux-firmware
+# GPU-specific firmware is selected by tt-install from the detected GPU.
+systemd
+bash
+coreutils
+shadow-utils
+util-linux
+
+# Package management and Fedora identity/trust
+dnf5
+sudo
+fedora-release
+fedora-repos
+fedora-gpg-keys
+ca-certificates
+
+# Security packages from Fedora @core (firewalld is a default group package).
+audit
+policycoreutils
+selinux-policy-targeted
+# RPM applies SELinux file labels through this plugin. selinux-policy only
+# requires it conditionally as "(rpm-plugin-selinux if rpm-libs)", and dnf5's
+# offline "download --resolve" pass drops providers it cannot satisfy without
+# failing, so the snapshot would otherwise omit it and the guest's base-system
+# transaction would abort. Request it explicitly instead of relying on the
+# resolver.
+rpm-plugin-selinux
+firewalld
+
+# Wired DHCP/DNS after first boot; wireless and Bluetooth userspace are omitted.
+NetworkManager
+iproute
+chrony
+
+# Static script themes are used on both the installer and installed system.
+plymouth
+plymouth-plugin-script
+plymouth-plugin-two-step
+plymouth-system-theme
+plymouth-theme-spinner
+
+# Keep Fedora's signed shim/GRUB installed so security updates refresh them.
+shim-x64
+grub2-efi-x64
+# Used to register the TMOS firmware boot entry during installation.
+efibootmgr
+# Vulkan loader and the OpenCL ICD are GNOME-only desktop runtimes. The
+# installer adds vulkan-loader for GNOME and ocl-icd only for GNOME + AMD;
+# minimal and server never install a graphics stack.
+systemd-pam

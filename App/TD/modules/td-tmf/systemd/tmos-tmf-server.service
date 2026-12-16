@@ -1,0 +1,31 @@
+# tmos-tmf-server.service — TMOS Files loopback JSON API.
+#
+# TMF is the only app server that mutates the filesystem, so its root is a
+# dedicated per-boot directory: a path resolved through the API can never reach
+# the image's own /etc or /opt, even if a request escapes via `..`.
+[Unit]
+Description=TMOS Files server (loopback JSON API)
+After=local-fs.target
+
+[Service]
+Type=simple
+# /run is a fresh tmpfs every boot, so a restart never inherits stale files the
+# previous run left behind. RuntimeDirectory creates the writable path before
+# ExecStartPre runs: under ProtectSystem=strict the rest of /run is read-only
+# and ReadWritePaths= on a not-yet-existing path aborts namespace setup.
+RuntimeDirectory=tmos/var/tmf
+ExecStartPre=/usr/bin/mkdir -p /run/tmos/var/tmf/root
+ExecStart=/opt/tmos/bin/td-tmf --serve /run/tmos/var/tmf/root 8254
+Environment=LC_ALL=C
+# The payload links libtd-core.so.1 with no RPATH; the loader path has to be
+# set here because /opt/tmos/lib is not a default library directory.
+Environment=LD_LIBRARY_PATH=/opt/tmos/lib
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

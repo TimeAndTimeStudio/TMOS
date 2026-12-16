@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.tmf
+Exec=/path/to/tmf/portal/tmf-portal
+SystemdService=xdg-desktop-portal-tmf.service

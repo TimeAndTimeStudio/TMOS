@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <style>html,body{background:#0a0a0a;color-scheme:dark}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0d0f">
+  <title>Time Mini Video</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app" data-view="edit">
+  <header class="topbar">
+    
+    <label class="project-name-wrap"><span>PROJECT</span><input id="project-name" type="text" value="Untitled project" maxlength="80" autocomplete="off"></label><button id="projects-btn" class="tool-btn" type="button">Projects</button>
+    <div class="top-actions"><button id="docs-btn" class="tool-btn" type="button" title="Keyboard shortcuts and usage">Docs</button><select id="mic-select" class="tool-select" title="Select microphone" aria-label="Select microphone"><option value="">Default mic</option></select><button id="voiceover-btn" class="tool-btn" type="button" title="Record a voiceover with TMS noise reduction">Record voiceover</button><button id="undo-btn" class="icon-btn" title="Undo"><span data-icon="undo"></span></button><button id="redo-btn" class="icon-btn" title="Redo"><span data-icon="redo"></span></button><span class="separator"></span>
+      <label class="setting-label">FORMAT<div class="dropdown" id="format-dropdown"><button type="button" class="dropdown-toggle" aria-haspopup="listbox" aria-expanded="false"><span class="dropdown-value">Landscape · 1920 × 1080</span></button><div class="dropdown-menu" role="listbox" hidden><button type="button" class="dropdown-item is-active" role="option" data-value="landscape" aria-selected="true">Landscape · 1920 × 1080</button><button type="button" class="dropdown-item" role="option" data-value="portrait" aria-selected="false">Portrait · 1080 × 1920</button></div></div></label>
+      <span class="fps-badge">60 FPS</span><button id="export-btn" class="btn btn-primary">Export video</button>
+    </div>
+  </header>
+  <main id="editor-workspace">
+    <aside class="media-dock panel"><div class="panel-title"><div><small>YOUR PROJECT</small><h2>Media</h2></div><span id="media-count" class="count">0</span></div>
+      <button id="import-btn" class="import-btn"><span data-icon="plus"></span> Import media</button><input id="file-input" type="file" multiple accept="video/*,audio/*,image/png,image/jpeg,image/webp" hidden>
+      <label class="search"><span data-icon="search"></span><input id="media-search" type="text" placeholder="Search media…" autocomplete="off"></label>
+      <div id="media-library"></div><div id="media-empty" class="empty">Import video, image, or audio<br>to start editing.</div>
+    </aside>
+    <section class="preview-dock">
+      <div class="preview-toolbar"><div><small>PLAYER</small><strong id="preview-size">1920 × 1080</strong></div><nav class="workspace-nav" aria-label="Workspace"><button id="edit-page-btn" type="button" aria-pressed="true">Edit</button><button id="animation-page-btn" type="button" aria-pressed="false" disabled title="Select a video, image, or text clip first">Animation</button></nav></div>
+      <div id="preview-panel"><canvas id="preview-canvas" width="960" height="540"></canvas><div id="preview-selection" hidden></div><div id="preview-empty" class="empty preview-empty">Add media to the timeline<br>to see your edit.</div></div>
+      <div class="transport"><button id="frame-back" class="frame-step" type="button" title="Previous frame (←)" aria-label="Previous frame"><span data-icon="left"></span></button><button id="play-btn" class="play-btn" title="Play or pause"><span data-icon="play"></span></button><button id="frame-forward" class="frame-step" type="button" title="Next frame (→)" aria-label="Next frame"><span data-icon="right"></span></button><span id="timecode">00:00.00 / 00:00.00</span><span class="muted">← / → · 1 frame</span></div>
+    </section>
+    <aside class="inspector panel"><div class="panel-title"><div><small>CLIP CONTROLS</small><h2>Inspector</h2></div><button id="delete-clip-btn" class="icon-btn danger" hidden title="Delete clip"><span data-icon="close"></span></button></div><div id="inspector-body" class="inspector-body"><div class="empty">Select a clip<br>to adjust its timing and sound.</div></div></aside>
+  </main>
+  <section id="timeline-dock">
+    <div class="timeline-header"><div><small id="timeline-kicker">EDIT</small><h2 id="timeline-title">Timeline</h2></div><div id="export-status" role="status" aria-live="polite"></div><div class="timeline-tools"><div id="edit-timeline-tools" class="timeline-tool-group"><button id="split-btn" class="tool-btn" title="Split at playhead"><span data-icon="split"></span><span>Split</span></button><button id="freeze-btn" class="tool-btn" title="Freeze a frame at the playhead (F)"><span data-icon="freeze"></span><span>Freeze</span></button><button id="add-text-btn" class="tool-btn" type="button"><span data-icon="plus"></span><span>Text</span></button><button data-add-track="media" class="tool-btn" title="Add a track for video, images, text, or audio"><span data-icon="plus"></span><span>Track</span></button></div><span class="separator"></span><button id="zoom-out" class="icon-btn"><span data-icon="minus"></span></button><span id="zoom-label">80 px/s</span><button id="zoom-in" class="icon-btn"><span data-icon="plus"></span></button></div></div>
+    <div id="timeline-panel"><div id="timeline-content"><div class="ruler-row"><div class="track-label ruler-label">TIME</div><div id="timeline-ruler" class="ruler"></div></div><div id="track-list"></div><div id="timeline-playhead" class="playhead"><button type="button" class="playhead-grip" aria-label="Drag playhead"></button></div></div></div>
+  </section>
+  <section id="animation-page" hidden aria-label="Animation editor">
+    <header class="animation-page-heading"><button id="back-to-edit" class="tool-btn" type="button"><span data-icon="left"></span>Back to Edit</button><div><small>ANIMATION EDITOR</small><h1 id="animation-clip-title">Select a clip</h1></div><p>Choose a clip, move the playhead, then adjust its animation.</p></header>
+    <div id="animation-workspace">
+      <aside class="animation-clips panel"><div class="panel-title"><div><small>ON THE TIMELINE</small><h2>Clips</h2></div></div><div id="animation-clip-list"></div></aside>
+      <div id="animation-preview-slot"></div><div id="animation-inspector-slot"></div>
+    </div>
+    <div id="animation-timeline-slot"></div>
+  </section>
+</div>
+<dialog id="projects-dialog"><form method="dialog" class="project-dialog-head"><h2>Projects</h2><button class="icon-btn" aria-label="Close"><span data-icon="close"></span></button></form><div class="project-create"><input id="new-project-name" type="text" placeholder="Project name" autocomplete="off"><button id="create-project-btn" class="btn btn-primary" type="button">Create project</button></div><div id="project-list"></div></dialog>
+<dialog id="project-delete-dialog"><h2>Delete project?</h2><p>Delete <strong id="delete-project-name"></strong> and its imported media, cache, and exports?</p><p id="delete-project-error" class="field-error" role="status"></p><div class="dialog-actions"><button type="button" id="cancel-delete-project" class="btn">Cancel</button><button type="button" id="confirm-delete-project" class="btn danger">Delete project</button></div></dialog>
+<dialog id="docs-dialog" aria-labelledby="docs-title"><div class="docs-head"><h2 id="docs-title">Time Mini Video · Guide and shortcuts</h2><button id="close-docs-btn" class="icon-btn" type="button" aria-label="Close"><span data-icon="close"></span></button></div><div class="docs-content">
+  <section><h3>Getting started</h3><ol><li>Click <b>Import media</b> and choose video, image, or audio files</li><li>Drag media from the Media panel onto a Timeline track</li><li>Drag clips to move them, trim either edge, or click <b>Split</b> at the playhead</li><li>Select an object in Preview, drag its frame to move or resize it, and drag the top handle to rotate it. Use Inspector for precise values</li><li>Click <b>Text</b> to add a title, then click <b>Export video</b> to export</li></ol></section>
+  <section><h3>Keyboard shortcuts</h3><div class="docs-shortcuts"><div><kbd>Space</kbd><span>Play / pause</span></div><div><kbd>← / →</kbd><span>Step one frame</span></div><div><kbd>S</kbd><span>Split at the playhead</span></div><div><kbd>F</kbd><span>Freeze frame at the playhead</span></div><div><kbd>Delete / Backspace</kbd><span>Delete selected clip</span></div><div><kbd>Ctrl + C</kbd><span>Copy selected clip</span></div><div><kbd>Ctrl + V</kbd><span>Paste at playhead; reuse the current track when possible</span></div><div><kbd>Ctrl + Z</kbd><span>Undo</span></div><div><kbd>Ctrl + Shift + Z</kbd><span>Redo</span></div></div></section>
+  <section><h3>Scroll and zoom the Timeline</h3><div class="docs-shortcuts"><div><kbd>Ctrl + mouse wheel</kbd><span>Zoom around the pointer</span></div><div><kbd>Mouse wheel</kbd><span>Scroll horizontally</span></div><div><kbd>Shift + mouse wheel</kbd><span>Scroll vertically</span></div></div></section>
+  <p>Place the playhead inside a video or image clip and press <b>Freeze</b> (or <kbd>F</kbd>) to hold that exact frame. The clip is split, a still is inserted at the playhead, and later clips on the same track move to make room. Adjust the hold time in the Inspector.</p>
+  <p>Click <b>Record voiceover</b> to record from the microphone. Click again to stop. Audio is processed with TMS noise reduction and added to the Timeline without speech recognition.</p>
+  <p>Select a clip and open Animation to edit Position, Size, Rotation, and Blur. Use Size keyframes to animate scale. Select a keyframe and press Delete to remove it. You can move images beyond the frame; only the visible area is shown.</p>
+  <p>Click the diamond beside a property to add a keyframe at the playhead; click the same keyframe again to remove it. Property buttons enable animation. Once a property has keyframes, changing its value at another time adds a keyframe automatically. Existing keyframes are updated. Values before the first keyframe use the first value; values after the last use the last value. A single keyframe holds for the entire clip.</p>
+  <p class="docs-note">Projects are saved automatically. Output is 1920 × 1080 or 1080 × 1920 at 60 FPS.</p>
+</div></dialog>
+<script src="/color-wheel.js"></script><script src="/model.js"></script><script src="/editor.js"></script>
+</body>
+</html>

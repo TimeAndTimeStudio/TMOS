@@ -1,0 +1,299 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+LOG_ROOT=/var/test/log
+STATE_ROOT=/var/lib/tmos/first-boot-test
+GPU=unknown
+PROFILE=unknown
+WIFI=unknown
+PASS_COUNT=0
+FAIL_COUNT=0
+WARN_COUNT=0
+SKIP_COUNT=0
+test_complete=0
+started_at=$(date -u +%Y%m%dT%H%M%SZ 2>/dev/null || printf unknown)
+mkdir -p -m 0755 "$LOG_ROOT" "$STATE_ROOT" || exit 1
+log_file="$LOG_ROOT/tmos-first-boot-${started_at}.log"
+package_inventory="$LOG_ROOT/tmos-package-inventory-${started_at}.tsv"
+umask 022
+exec > >(tee -a "$log_file") 2>&1
+chmod 0644 "$log_file"
+ln -sfn "$(basename -- "$log_file")" "$LOG_ROOT/latest.log"
+
+finish() {
+    local rc=$?
+    printf '\nSUMMARY PASS=%s FAIL=%s WARN=%s SKIP=%s\n' \
+        "$PASS_COUNT" "$FAIL_COUNT" "$WARN_COUNT" "$SKIP_COUNT"
+    if ((test_complete)); then
+        printf 'completed_at=%s\nlog=%s\npass=%s\nfail=%s\nwarn=%s\nskip=%s\n' \
+            "$(date -u +%FT%TZ)" "$log_file" "$PASS_COUNT" "$FAIL_COUNT" \
+            "$WARN_COUNT" "$SKIP_COUNT" >"$STATE_ROOT/complete.tmp"
+        chmod 0644 "$STATE_ROOT/complete.tmp"
+        mv -f "$STATE_ROOT/complete.tmp" "$STATE_ROOT/complete"
+        printf 'RESULT=complete\nLOG=%s\n' "$log_file"
+    else
+        printf 'RESULT=incomplete exit=%s; service will retry on next boot\n' "$rc"
+    fi
+}
+trap finish EXIT
+trap 'exit 130' INT TERM
+
+pass() { PASS_COUNT=$((PASS_COUNT + 1)); printf '[PASS] %s\n' "$*"; }
+fail() { FAIL_COUNT=$((FAIL_COUNT + 1)); printf '[FAIL] %s\n' "$*"; }
+warn() { WARN_COUNT=$((WARN_COUNT + 1)); printf '[WARN] %s\n' "$*"; }
+skip() { SKIP_COUNT=$((SKIP_COUNT + 1)); printf '[SKIP] %s\n' "$*"; }
+
+check() {
+    local label=$1
+    shift
+    printf '\n--- %s ---\n' "$label"
+    if "$@"; then pass "$label"; else fail "$label (exit=$?)"; fi
+}
+
+check_optional() {
+    local label=$1
+    shift
+    printf '\n--- %s ---\n' "$label"
+    if "$@"; then pass "$label"; else warn "$label (exit=$?)"; fi
+}
+
+check_package() {
+    rpm -q --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n' "$@"
+}
+
+check_root_filesystem() {
+    local fs
+    fs=$(findmnt -n -o FSTYPE /) || return 1
+    printf 'root filesystem: %s\n' "$fs"
+    [[ $fs == ext4 ]]
+}
+
+check_boot_target() {
+    local target
+    target=$(systemctl get-default) || return 1
+    printf 'default target: %s\n' "$target"
+    if [[ $PROFILE == gnome ]]; then [[ $target == graphical.target ]]; else [[ $target == multi-user.target ]]; fi
+}
+
+check_installer_settings() {
+    [[ $PROFILE == minimal || $PROFILE == gnome || $PROFILE == server ]] &&
+        [[ $WIFI == on || $WIFI == off ]] || return 1
+    if [[ $PROFILE == gnome ]]; then
+        [[ $GPU == amd || $GPU == intel || $GPU == vm ]]
+    else
+        [[ $GPU == none ]]
+    fi
+}
+
+check_no_graphics_stack() {
+    local package
+    for package in tmos-amd-mesa tmos-intel-mesa tmos-libva tmos-ffmpeg \
+        tmos-tms-kms vulkan-loader ocl-icd; do
+        if rpm -q "$package" >/dev/null 2>&1; then
+            echo "unexpected graphics package: $package"
+            return 1
+        fi
+    done
+}
+
+check_gpu_media_packages() {
+    case $GPU in
+        intel) rpm -q tmos-intel-media ;;
+        amd) rpm -q ocl-icd ;;
+        vm) rpm -q tmos-vm-mesa ;;
+        *) return 1 ;;
+    esac
+}
+
+check_installed_apps() {
+    local desktop exec_line executable found=0
+    shopt -s nullglob
+    local entries=(/usr/share/applications/*.desktop)
+    shopt -u nullglob
+    for desktop in "${entries[@]}"; do
+        exec_line=$(sed -n 's/^Exec=//p' "$desktop" | head -n 1)
+        [[ $exec_line == /opt/tmos/apps/* ]] || continue
+        executable=${exec_line%%[[:space:]]*}
+        if [[ -x $executable ]]; then
+            printf 'launcher=%s executable=%s\n' "${desktop##*/}" "$executable"
+            found=$((found + 1))
+        else
+            printf 'missing launcher executable: %s (%s)\n' "$executable" "${desktop##*/}"
+            return 1
+        fi
+    done
+    printf 'TMOS desktop launchers checked: %s\n' "$found"
+    if [[ $PROFILE == gnome ]]; then ((found > 0)); else return 0; fi
+}
+
+find_selected_render_node() {
+    local node vendor wanted
+    case $GPU in
+        amd) wanted=0x1002 ;;
+        intel) wanted=0x8086 ;;
+        vm) wanted= ;;
+        *) return 1 ;;
+    esac
+    shopt -s nullglob
+    for node in /sys/class/drm/renderD*; do
+        if [[ -z $wanted ]]; then
+            printf '/dev/dri/%s\n' "${node##*/}"
+            return 0
+        fi
+        [[ -e $node/device/vendor ]] || continue
+        vendor=$(<"$node/device/vendor")
+        if [[ ${vendor,,} == "$wanted" ]]; then
+            printf '/dev/dri/%s\n' "${node##*/}"
+            return 0
+        fi
+    done
+    return 1
+}
+
+check_selected_gpu() {
+    local render
+    [[ -d /sys/class/drm && -d /dev/dri ]] || { echo 'DRM/KMS device directory is missing.'; return 1; }
+    shopt -s nullglob
+    local cards=(/sys/class/drm/card[0-9]*)
+    shopt -u nullglob
+    ((${#cards[@]} > 0)) || { echo 'No DRM card was enumerated.'; return 1; }
+    if [[ $GPU == vm ]]; then
+        # QEMU's bochs/virtio-gpu display may expose card0 without a renderD
+        # node. Plymouth, GDM (kms_swrast) and the TMS KMS broker capture the
+        # card/planes, so a render node is optional on the VM target.
+        for card in "${cards[@]}"; do
+            [[ ${card##*/} =~ ^card[0-9]+$ ]] || continue
+            [[ -e $card/device/driver ]] || continue
+            printf 'card=%s driver=%s\n' "${card##*/}" \
+                "$(basename "$(readlink -f "$card/device/driver")")"
+        done
+        render=$(find_selected_render_node) || true
+        printf 'VM target: DRM card enumerated; render node=%s\n' "${render:-none}"
+        return 0
+    fi
+    for card in "${cards[@]}"; do
+        [[ ${card##*/} =~ ^card[0-9]+$ ]] || continue
+        [[ -e $card/device/driver ]] || continue
+        printf 'card=%s driver=%s vendor=%s\n' "${card##*/}" \
+            "$(basename "$(readlink -f "$card/device/driver")")" \
+            "$(cat "$card/device/vendor" 2>/dev/null || printf unknown)"
+    done
+    render=$(find_selected_render_node) || { echo "No render node for selected GPU '$GPU'."; return 1; }
+    [[ -r $render && -w $render ]] || { echo "Selected render node is not accessible to root: $render"; return 1; }
+    printf 'selected GPU=%s render node=%s\n' "$GPU" "$render"
+}
+
+run_vaapi_smoke() {
+    local render
+    render=$(find_selected_render_node) || { echo "No $GPU render node is available."; return 1; }
+    [[ -x /usr/bin/ffmpeg ]] || { echo '/usr/bin/ffmpeg is missing.'; return 1; }
+    timeout 45 /usr/bin/ffmpeg -hide_banner -loglevel warning \
+        -init_hw_device "vaapi=va:$render" -filter_hw_device va \
+        -f lavfi -i 'color=c=black:s=256x256:d=0.04' -frames:v 1 \
+        -vf 'format=nv12,hwupload' -c:v h264_vaapi -f null -
+}
+
+check_amd_opencl_runtime() {
+    local icd=/etc/OpenCL/vendors/tmos-rusticl.icd
+    [[ -s /usr/lib64/libRusticlOpenCL.so ]] || { echo 'Rusticl OpenCL library is missing.'; return 1; }
+    [[ -e /usr/lib64/libOpenCL.so.1 ]] || { echo 'OpenCL loader is missing.'; return 1; }
+    [[ -s $icd ]] || { echo "Rusticl ICD registration is missing: $icd"; return 1; }
+    [[ $(<"$icd") == /usr/lib64/libRusticlOpenCL.so ]] || { echo 'Rusticl ICD path is invalid.'; return 1; }
+}
+
+printf 'TMOS first-boot diagnostic, started %s\n' "$(date -u +%FT%TZ)"
+printf 'Log file: %s\n' "$log_file"
+printf 'Privacy: no passwords, browser data, full journal, MAC addresses, or disk serial numbers are collected.\n'
+
+if [[ -r /etc/tmos/install.conf ]]; then
+    # This file is written by the TMOS installer and contains only fixed enum values.
+    # shellcheck disable=SC1091
+    source /etc/tmos/install.conf
+    GPU=${GPU:-unknown}
+    PROFILE=${PROFILE:-unknown}
+    WIFI=${WIFI:-unknown}
+else
+    fail 'TMOS installation configuration is missing'
+fi
+printf 'Fedora target=%s GPU=%s profile=%s Wi-Fi=%s\n' \
+    "$(sed -n 's/^VERSION_ID=//p' /etc/os-release | tr -d '"' | head -n 1)" \
+    "$GPU" "$PROFILE" "$WIFI"
+
+printf '\n--- Installed RPM inventory ---\n'
+inventory_tmp="$package_inventory.tmp"
+if {
+    printf '# tmos-package-inventory=1\n'
+    printf '# profile=%s gpu=%s wifi=%s fedora=%s\n' "$PROFILE" "$GPU" "$WIFI" \
+        "$(sed -n 's/^VERSION_ID=//p' /etc/os-release | tr -d '"' | head -n 1)"
+    printf '# columns=name\tepoch\tversion\trelease\tarch\tsummary\n'
+    rpm -qa --qf '%{NAME}\t%{EPOCHNUM}\t%{VERSION}\t%{RELEASE}\t%{ARCH}\t%{SUMMARY}\n' |
+        LC_ALL=C sort -t $'\t' -k1,1 -k5,5 |
+        awk -F '\t' 'BEGIN { OFS="\t" } $1 ~ /^gpg-pubkey/ { next } { for (i=6; i<=NF; i++) gsub(/[\t\r\n]/, " ", $i); print }'
+} >"$inventory_tmp"; then
+    chmod 0644 "$inventory_tmp"
+    mv -f "$inventory_tmp" "$package_inventory"
+    printf 'Actual installed RPM inventory: %s (%s packages)\n' "$package_inventory" \
+        "$(grep -vc '^#' "$package_inventory")"
+else
+    rm -f "$inventory_tmp"
+    warn 'Could not export the installed RPM inventory'
+fi
+
+check 'TMOS operating-system identity' grep -Fxq 'ID=tmos' /etc/os-release
+check 'installer profile and GPU settings' check_installer_settings
+check 'RPM database integrity' rpm --verifydb
+check 'root filesystem is ext4' check_root_filesystem
+check 'EFI system partition is mounted when present' bash -c \
+    'mountpoint -q /boot/efi || [[ ! -d /sys/firmware/efi ]]'
+check 'configured default boot target' check_boot_target
+if [[ $PROFILE == gnome ]]; then
+    check 'TMOS graphics and media RPMs' check_package \
+        "tmos-${GPU}-mesa" tmos-libva tmos-ffmpeg tmos-tms-kms vulkan-loader
+    check_optional 'selected GPU media RPMs' check_gpu_media_packages
+    check_optional 'TMS KMS broker service active' systemctl is-active tms-kms-broker.service
+else
+    check 'no graphics stack on this profile' check_no_graphics_stack
+    skip 'Graphics, VA-API, and DRM checks apply to the GNOME profile only.'
+fi
+check 'NetworkManager enabled' systemctl is-enabled NetworkManager.service
+check_optional 'firewall service active' systemctl is-active firewalld.service
+check_optional 'SELinux enforcing' bash -c '[[ $(getenforce 2>/dev/null) == Enforcing ]]'
+check_optional 'TMOS branding service active' systemctl is-active tmos-branding.service
+check 'system reports no failed units' bash -c '[[ -z $(systemctl --failed --no-legend --plain) ]]'
+check_optional 'block-device summary' lsblk -dn -o NAME,TYPE,SIZE,FSTYPE,LABEL
+check_optional 'network device state (no addresses or MACs)' nmcli -t -f DEVICE,TYPE,STATE device status
+check_optional 'installed TMOS application launchers' check_installed_apps
+
+if [[ $PROFILE == gnome ]]; then
+    check 'selected GPU and DRM render node' check_selected_gpu
+    if [[ $GPU == vm ]]; then
+        skip 'VA-API H.264 encode requires a real AMD/Intel GPU; the VM target uses software rendering.'
+        skip 'OpenCL is not installed for the VM GNOME profile.'
+    else
+        check_optional 'VA-API H.264 encode smoke' run_vaapi_smoke
+        if [[ $GPU == amd ]]; then
+            check_optional 'AMD Rusticl OpenCL runtime' check_amd_opencl_runtime
+        else
+            skip 'OpenCL is not installed for the Intel GNOME profile.'
+        fi
+    fi
+fi
+
+if [[ $PROFILE == gnome ]]; then
+    check_optional 'GNOME and GDM packages' rpm -q gdm gnome-shell gnome-session-wayland-session
+    skip 'GNOME shell, PipeWire session audio, lock screen, and interactive KMS capture require a logged-in desktop session; run the documented post-login checks.'
+else
+    skip 'Desktop-only app, PipeWire session, and interactive KMS checks do not apply to this profile.'
+fi
+
+if [[ $PROFILE == server ]]; then
+    check 'TMSystem service enabled' systemctl is-enabled tmsystem.service
+    check_optional 'TMSystem firewall port configured' firewall-cmd --permanent --query-port=8005/tcp
+    check 'SSH server absent' bash -c '! systemctl is-enabled sshd.service >/dev/null 2>&1'
+else
+    skip 'Server-only TMSystem checks do not apply to this profile.'
+fi
+
+printf '\nCOMPLETE test run finished without changing system configuration.\n'
+test_complete=1
+exit 0

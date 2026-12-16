@@ -1,0 +1,14 @@
+[Unit]
+Description=Mount TMOS installation media
+DefaultDependencies=no
+After=systemd-udev-trigger.service
+Before=tt-live-root.service
+
+[Service]
+Type=oneshot
+ExecStartPre=-/usr/bin/plymouth update --status=tmos-stage-media
+ExecStart=/usr/libexec/tt-mount-media
+RemainAfterExit=yes
+
+[Install]
+WantedBy=initrd.target

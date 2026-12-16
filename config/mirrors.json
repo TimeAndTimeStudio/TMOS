@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "default": "official",
+  "mirrors": {
+    "official": {
+      "label": "Fedora official (dl.fedoraproject.org)",
+      "releases": "https://dl.fedoraproject.org/pub/fedora/linux/releases",
+      "updates": "https://dl.fedoraproject.org/pub/fedora/linux/updates",
+      "cloud": "https://download.fedoraproject.org/pub/fedora/linux/releases"
+    },
+    "huawei": {
+      "label": "Huawei Cloud (mirrors.huaweicloud.com)",
+      "releases": "https://mirrors.huaweicloud.com/repository/fedora/releases",
+      "updates": "https://mirrors.huaweicloud.com/repository/fedora/updates",
+      "cloud": "https://mirrors.huaweicloud.com/repository/fedora/releases"
+    },
+    "freedif": {
+      "label": "freedif (mirror.freedif.org)",
+      "releases": "https://mirror.freedif.org/fedora/fedora/linux/releases",
+      "updates": "https://mirror.freedif.org/fedora/fedora/linux/updates",
+      "cloud": "https://mirror.freedif.org/fedora/fedora/linux/releases"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+#!/bin/sh
+set -eu
+
+mountpoint=/run/install/media
+usb_mount=/run/install/usb
+attempt=0
+mkdir -p "$mountpoint" "$usb_mount"
+
+valid_media() {
+    [ -s "$mountpoint/repo/fedora-direct.repo" ] &&
+    [ -s "$mountpoint/repo/packages/installed-system.txt" ] &&
+    [ -s "$mountpoint/repo/keys/fedora-release" ] &&
+    [ -s "$mountpoint/images/LiveOS/rootfs.squashfs" ]
+}
+# Both mounts survive switch-root under /run.
+if valid_media; then
+    echo 'TMOS USB installation media is already mounted.'
+    exit 0
+fi
+
+while [ "$attempt" -lt 30 ]; do
+    for device in /dev/disk/by-label/TMOS; do
+        [ -e "$device" ] || continue
+        if mount -t vfat -o ro "$device" "$usb_mount"; then
+            if [ -s "$usb_mount/media.squashfs" ] &&
+               mount -t squashfs -o ro,loop "$usb_mount/media.squashfs" "$mountpoint"; then
+                if valid_media; then
+                    printf 'Mounted TMOS USB installation media from %s\n' "$device"
+                    exit 0
+                fi
+                umount "$mountpoint"
+            fi
+            umount "$usb_mount"
+        fi
+    done
+    sleep 1
+    attempt=$((attempt + 1))
+done
+printf 'Could not find the TMOS USB installation media.\n' >&2
+exit 1
