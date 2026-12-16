@@ -1,7 +1,7 @@
 # แผน: ตัววาด HTML/CSS และรัน JS สำหรับ App/ เขียนเองด้วย C (GPL-2.0-only)
 
 วันที่: 2026-12-16
-สถานะ: เริ่ม (P0)
+สถานะ: P0 เสร็จ, P1 เริ่มแล้ว (tokenizer + DOM + entity decode) — 2026-12-16
 ที่มา: คำสั่งผู้ใช้ — TMOS ต้องมี engine ของตัวเองสำหรับ UI ใน `App/` ทั้งหมด
 (HTML/CSS/JS เท่าที่แอปใช้จริง) เขียนด้วย C ไม่ใช้โค้ดของบุคคลที่สาม
 และเริ่ม push ขึ้น GitHub เพื่อ backup (GPL-2.0-only)
@@ -33,10 +33,14 @@
 - fixture runner: โหลดไฟล์ HTML เข้า engine แล้วเก็บภาพ/ลог
 - ตั้ง repo + LICENSE + CI พื้นฐาน
 
-### P1 — HTML + DOM (3–5 วัน)
-- tokenizer/parser (tags ที่ใช้จริง), attribute, text, entity
-- DOM tree, query โดย id/class/tag, innerText/innerHTML (subset)
-- ตัวอ่าน `<link>`/`<script>` จาก asset dir (ไม่ต่อ network)
+### P1 — HTML + DOM (3–5 วัน) — **กำลังทำ**
+- [x] tokenizer: tags/attributes/text/comment/doctype, raw text
+      (`script`/`style`), void elements
+- [x] entity decode (`&amp;` `&#65;` `&#x1F600;` ฯลฯ)
+- [x] DOM tree + query `id`/`class`/`tag` + `text` aggregation
+- [x] tests `tests/test-web.c` (token/DOM/entity) ผ่านใน `make test`
+- [ ] `<link>`/`<script>` loader จาก asset dir (ไม่ต่อ network)
+- [ ] innerHTML/textContent setter (ต้องมี JS ก่อน)
 
 ### P2 — CSS + layout + paint (5–8 วัน)
 - selector: tag/class/id/descendant, pseudo เฉพาะที่ใช้
