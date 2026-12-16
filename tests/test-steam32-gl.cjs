@@ -33,7 +33,7 @@ test('the bundle builder prunes VM drivers and records its inputs', () => {
 });
 
 test('gnome.sh installs the bundle and wraps only the Steam launcher', () => {
-  const gnome = read('runtime/config/install/gnome.sh');
+  const gnome = read('runtime/config/install/desktop.sh');
   assert.match(gnome, /install -m 0755 steam-launcher\/bin_steam[.]sh \/usr\/lib\/steam\/bin_steam[.]sh/);
   assert.match(gnome, /tar -xzf \/var\/tmp\/tmos-steam32-gl[.]tar[.]gz -C \/opt\/tmos/);
   assert.match(gnome, /LD_LIBRARY_PATH="\$bundle\/lib\$\{LD_LIBRARY_PATH:\+:\$LD_LIBRARY_PATH\}"/);
@@ -44,12 +44,12 @@ test('gnome.sh installs the bundle and wraps only the Steam launcher', () => {
 });
 
 test('the payload carries the i686 bundle inputs but not as installed packages', () => {
-  const profile = read('config/packages/gnome-profile.txt');
+  const profile = read('config/packages/desktop-profile.txt');
   for (const name of ['mesa-libGL.i686', 'mesa-dri-drivers.i686', 'libglvnd-glx.i686',
     'llvm-libs.i686', 'libstdc++.i686', 'libxcb.i686']) {
     assert.match(profile, new RegExp(`^${name.replace(/[.+]/g, '\\$&')}$`, 'm'));
   }
-  const gnome = read('runtime/config/install/gnome.sh');
+  const gnome = read('runtime/config/install/desktop.sh');
   assert.doesNotMatch(gnome, /^\s+mesa-libGL\.i686\s*$/m,
     'the i686 Mesa stack must not be installed as system packages');
 });

@@ -16,7 +16,7 @@ const read = (...parts) => fs.readFileSync(path.join(root, ...parts), 'utf8');
 const installer = read('installer', 'src', 'main.c');
 const target = read('runtime', 'config', 'initrd-overlay', 'usr', 'libexec', 'tt-install-target');
 const serverProfile = read('config', 'packages', 'server-profile.txt');
-const gnomeProfile = read('config', 'packages', 'gnome-profile.txt');
+const gnomeProfile = read('config', 'packages', 'desktop-profile.txt');
 const verify = read('build', 'verify-usb.sh');
 
 test('the Intel GNOME installer asks about Bluetooth, defaulting to yes', () => {

@@ -9,9 +9,9 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const patcher = fs.readFileSync(
-    path.join(ROOT, 'runtime/config/gnome/usr/libexec/tmos-patch-user-settings'), 'utf8');
+    path.join(ROOT, 'runtime/config/desktop/usr/libexec/tmos-patch-user-settings'), 'utf8');
 const gnome = fs.readFileSync(
-    path.join(ROOT, 'runtime/config/install/gnome.sh'), 'utf8');
+    path.join(ROOT, 'runtime/config/install/desktop.sh'), 'utf8');
 
 test('the user-settings patcher hides Language and Add User', () => {
   assert.match(patcher, /id="language_row"/);
@@ -31,7 +31,7 @@ test('GNOME installation runs the user-settings patcher', () => {
 
 test('useradd/adduser are replaced by the TMOS block wrapper', () => {
   const wrapper = fs.readFileSync(
-      path.join(ROOT, 'runtime/config/gnome/usr/libexec/tmos-block-useradd'), 'utf8');
+      path.join(ROOT, 'runtime/config/desktop/usr/libexec/tmos-block-useradd'), 'utf8');
   assert.match(wrapper, /creating additional user accounts is disabled/);
   assert.match(gnome, /mv \/usr\/sbin\/useradd \/usr\/sbin\/useradd\.tmos-real/);
   assert.match(gnome, /install -m 0755 \/usr\/libexec\/tmos-block-useradd \/usr\/sbin\/useradd/);

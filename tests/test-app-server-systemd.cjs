@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const UNIT_DIR = path.join(ROOT, 'runtime/config/gnome/etc/systemd/user');
+const UNIT_DIR = path.join(ROOT, 'runtime/config/desktop/etc/systemd/user');
 const APPS = ['tmc', 'tmf', 'tmg', 'tml', 'tms', 'tmt', 'tmv'];
 const PORTS = {
   tmc: 8650, tmf: 8651, tmg: 8652, tml: 8653,
@@ -104,7 +104,7 @@ test('TMC stop uses systemctl before closing the window', () => {
 });
 
 test('stopping a backend closes its window', () => {
-  const helper = path.join(ROOT, 'runtime/config/gnome/usr/libexec/tmos-app-server-stopped');
+  const helper = path.join(ROOT, 'runtime/config/desktop/usr/libexec/tmos-app-server-stopped');
   assert.ok(fs.existsSync(helper), 'stop helper exists');
   assert.ok((fs.statSync(helper).mode & 0o111) !== 0, 'stop helper is executable');
   const script = fs.readFileSync(helper, 'utf8');

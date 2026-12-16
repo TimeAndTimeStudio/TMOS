@@ -29,7 +29,7 @@ bash -n "$VERIFY" || fail 'tmos-verify-desktop has a syntax error'
 # profile is kept only as a reference that the checker must reject.
 bash "$CLEAN" --packages "$PROFILE" >/dev/null ||
     fail 'desktop-profile.txt contains GNOME/nodejs packages'
-if bash "$CLEAN" --packages "$ROOT/config/packages/gnome-profile.txt" \
+if bash "$CLEAN" --packages "$ROOT/config/packages/desktop-profile.txt" \
         >/dev/null 2>&1; then
     fail 'the GNOME profile was accepted (checker is not catching gdm/nodejs)'
 fi

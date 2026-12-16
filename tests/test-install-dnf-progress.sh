@@ -76,7 +76,7 @@ fi
 grep -Fq 'source /usr/libexec/tt-install-dnf-progress.sh' \
     "$ROOT/runtime/config/initrd-overlay/usr/libexec/tt-install-target"
 grep -Fq 'tt_install_dnf_progress_run gnome-profile "$phase_id" dnf --color=never' \
-    "$ROOT/runtime/config/install/gnome.sh"
+    "$ROOT/runtime/config/install/desktop.sh"
 for phase in \
     gnome-dnf-install-download gnome-dnf-install-transaction \
     gnome-dnf-remove-download gnome-dnf-remove-transaction \
@@ -85,7 +85,7 @@ for phase in \
 done
 if grep -Eq 'gnome-dnf-(check-upgrade|upgrade)' \
     "$ROOT/runtime/config/initrd-overlay/usr/libexec/tt-install-target" \
-    "$ROOT/runtime/config/install/gnome.sh"; then
+    "$ROOT/runtime/config/install/desktop.sh"; then
     echo 'Online GNOME upgrade phases must not remain in the offline snapshot installer.' >&2
     exit 1
 fi

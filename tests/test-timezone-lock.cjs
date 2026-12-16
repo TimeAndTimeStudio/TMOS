@@ -10,12 +10,12 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const install = fs.readFileSync(
-    path.join(ROOT, 'runtime/config/install/gnome.sh'), 'utf8');
+    path.join(ROOT, 'runtime/config/install/desktop.sh'), 'utf8');
 const target = fs.readFileSync(
     path.join(ROOT, 'runtime/config/initrd-overlay/usr/libexec/tt-install-target'), 'utf8');
 const rule = fs.readFileSync(
     path.join(ROOT,
-        'runtime/config/gnome/etc/polkit-1/rules.d/70-tmos-timezone-lock.rules'),
+        'runtime/config/desktop/etc/polkit-1/rules.d/70-tmos-timezone-lock.rules'),
     'utf8');
 
 test('the installed system writes Bangkok as localtime and /etc/timezone', () => {

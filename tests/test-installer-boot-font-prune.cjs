@@ -13,7 +13,7 @@ const ROOT = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
 test('font pruning cannot cascade into the GNOME stack', () => {
-  const text = read('runtime/config/install/gnome.sh');
+  const text = read('runtime/config/install/desktop.sh');
   assert.doesNotMatch(text, /run_dnf remove[^\n]*installed_font_packages/);
   assert.match(text, /rpm -e --nodeps --allmatches "\$\{installed_font_packages\[@\]\}"/);
   assert.match(text, /fontconfig Requires font\(:lang=en\)/);
@@ -22,7 +22,7 @@ test('font pruning cannot cascade into the GNOME stack', () => {
 });
 
 test('the keybinding step refreshes schemas and survives a missing schema', () => {
-  const text = read('runtime/config/install/gnome.sh');
+  const text = read('runtime/config/install/desktop.sh');
   assert.match(text, /glib-compile-schemas \/usr\/share\/glib-2\.0\/schemas/);
   assert.match(text, /Skipping unavailable GNOME keybinding schema/);
   assert.doesNotMatch(text, /Could not enumerate GNOME keybindings in schema/);

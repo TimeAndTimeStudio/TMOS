@@ -111,9 +111,9 @@ test('AMD Mesa RPM includes the OpenCL ICD registration file from its payload', 
 
 test('OpenCL is AMD-only and FFmpeg is built without OpenCL', () => {
   const installedSystem = fs.readFileSync(path.join(ROOT, 'config/packages/installed-system.txt'), 'utf8');
-  const gnomeProfile = fs.readFileSync(path.join(ROOT, 'config/packages/gnome-profile.txt'), 'utf8');
+  const gnomeProfile = fs.readFileSync(path.join(ROOT, 'config/packages/desktop-profile.txt'), 'utf8');
   const amdProfile = fs.readFileSync(path.join(ROOT, 'config/packages/amd-profile.txt'), 'utf8');
-  const gnomeInstaller = fs.readFileSync(path.join(ROOT, 'runtime/config/install/gnome.sh'), 'utf8');
+  const gnomeInstaller = fs.readFileSync(path.join(ROOT, 'runtime/config/install/desktop.sh'), 'utf8');
   const targetInstaller = fs.readFileSync(path.join(ROOT, 'runtime/config/initrd-overlay/usr/libexec/tt-install-target'), 'utf8');
   const ffmpegBuilder = fs.readFileSync(path.join(ROOT, 'build/build-amd-media-stack.sh'), 'utf8');
   const ffmpegRpm = fs.readFileSync(path.join(ROOT, 'build/build-ffmpeg-rpm.sh'), 'utf8');
@@ -553,10 +553,10 @@ test('installer labels target filesystems TMOS and keeps UUID-based mounts', () 
 });
 
 test('GNOME physical power key remains interactive and requires fresh admin auth', () => {
-  const installGnome = fs.readFileSync(path.join(ROOT, 'runtime/config/install/gnome.sh'), 'utf8');
-  const powerDefaults = fs.readFileSync(path.join(ROOT, 'runtime/config/gnome/etc/dconf/db/local.d/10-tmos-power-button'), 'utf8');
-  const powerLocks = fs.readFileSync(path.join(ROOT, 'runtime/config/gnome/etc/dconf/db/local.d/locks/10-tmos-power-button'), 'utf8');
-  const polkit = fs.readFileSync(path.join(ROOT, 'runtime/config/gnome/etc/polkit-1/rules.d/80-tmos-power-auth.rules'), 'utf8');
+  const installGnome = fs.readFileSync(path.join(ROOT, 'runtime/config/install/desktop.sh'), 'utf8');
+  const powerDefaults = fs.readFileSync(path.join(ROOT, 'runtime/config/desktop/etc/dconf/db/local.d/10-tmos-power-button'), 'utf8');
+  const powerLocks = fs.readFileSync(path.join(ROOT, 'runtime/config/desktop/etc/dconf/db/local.d/locks/10-tmos-power-button'), 'utf8');
+  const polkit = fs.readFileSync(path.join(ROOT, 'runtime/config/desktop/etc/polkit-1/rules.d/80-tmos-power-auth.rules'), 'utf8');
   assert.match(installGnome, /org\.gnome\.settings-daemon\.plugins\.media-keys:power-static[\s\S]*?key_value="\['XF86PowerOff'\]"/);
   assert.match(powerDefaults, /power-button-action='interactive'/);
   assert.match(powerLocks, /^\/org\/gnome\/settings-daemon\/plugins\/power\/power-button-action\s*$/m);
@@ -629,7 +629,7 @@ test('zero-progress build steps emit real per-phase counters', () => {
 test('GNOME pre-format check matches the tarball app layout on the media', () => {
   const installer = fs.readFileSync(path.join(ROOT, 'runtime/config/initrd-overlay/usr/libexec/tt-install-target'), 'utf8');
   const staging = fs.readFileSync(path.join(ROOT, 'build/stage-tmos-apps.cjs'), 'utf8');
-  const gnome = fs.readFileSync(path.join(ROOT, 'runtime/config/install/gnome.sh'), 'utf8');
+  const gnome = fs.readFileSync(path.join(ROOT, 'runtime/config/install/desktop.sh'), 'utf8');
   // The media ships "<app>-<version>.tar.gz" archives plus app-versions.json /
   // installed-apps.txt; the old apps/TMA..apps/TMV directory names never exist
   // there, so a GNOME install failed before formatting the target disk.
