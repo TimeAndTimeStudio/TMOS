@@ -196,7 +196,7 @@ int td_web_paint(const td_web_node *root, const td_web_stylesheet *sheet,
 
 /* ---- document loader (P1) --------------------------------------------- */
 
-typedef struct {
+typedef struct td_web_document {
   td_web_node *root;
   td_web_stylesheet *sheet;
   char **scripts;      /* concatenated external + inline script sources */

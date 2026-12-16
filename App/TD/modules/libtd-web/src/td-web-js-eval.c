@@ -4,6 +4,7 @@
  * small builtin surface (console.log, String, Number, Math.*).  DOM bindings
  * are added by the P4 host bridge; nothing here talks to the network.
  */
+#include "td-web.h"
 #include "td-web-js.h"
 
 #include <stdio.h>
@@ -40,7 +41,8 @@ typedef enum {
   V_NUM,
   V_STR,
   V_OBJ,
-  V_FUNC
+  V_FUNC,
+  V_NODE
 } vtype;
 
 typedef struct obj obj;
@@ -55,6 +57,7 @@ typedef struct {
   const char *str; /* arena-owned */
   obj *o;
   func *fn;
+  void *node; /* td_web_node* for V_NODE */
 } value;
 
 struct prop {
@@ -75,7 +78,10 @@ struct obj {
 struct func {
   td_js_node *node; /* TD_JS_FUNC / TD_JS_FUNC_EXPR */
   scope *closure;
-  int native;       /* 0 = script function; 1 = json(); 2 = text() */
+  int native;       /* 0 = script function; >0 = host method id */
+  const char *self_str;
+  obj *self_obj;
+  void *self_node;
 };
 
 struct binding {
@@ -92,7 +98,6 @@ struct scope {
 typedef struct {
   scope *scopes;
   obj *objects;
-  prop *props;
   char **strings;
   size_t string_count;
   size_t string_cap;
@@ -106,7 +111,13 @@ typedef struct {
   int continue_flag;
   int return_flag;
   value ret;
+  td_web_node *root;
 } ctx;
+
+static void class_add(td_web_node *node, const char *cls);
+static void class_remove(td_web_node *node, const char *cls);
+static int class_contains(const char *list, const char *cls);
+static void set_node_text(ctx *c, td_web_node *node, const char *text);
 
 static value v_undef(void) {
   value v;
@@ -206,8 +217,6 @@ static void obj_set(ctx *c, value v, const char *key, value val) {
   }
   n->key = arena_str(c, key);
   n->val = val;
-  n->next = c->props;
-  c->props = n;
   n->next = v.o->props;
   v.o->props = n;
 }
@@ -327,6 +336,216 @@ static void scope_set(ctx *c, scope *s, const char *name, value v) {
   scope_define(c, s, name, v);
 }
 
+
+/* ---- DOM host bridge --------------------------------------------------- */
+
+static value v_node(td_web_node *node) {
+  value v = v_undef();
+  v.type = V_NODE;
+  v.node = node;
+  return v;
+}
+
+static value make_native(ctx *c, int id, const char *str, obj *o,
+                         td_web_node *node) {
+  func *f = calloc(1, sizeof(*f));
+  if (f == NULL) {
+    ctx_error(c, "out of memory");
+    return v_undef();
+  }
+  f->native = id;
+  f->self_str = str;
+  f->self_obj = o;
+  f->self_node = node;
+  value v = v_undef();
+  v.type = V_FUNC;
+  v.fn = f;
+  return v;
+}
+
+static int selector_matches(const char *sel, const td_web_node *node) {
+  if (sel == NULL || node == NULL || node->name == NULL) {
+    return 0;
+  }
+  if (sel[0] == '#') {
+    return node->id != NULL && strcmp(node->id, sel + 1) == 0;
+  }
+  if (sel[0] == '.') {
+    if (node->class_name == NULL) {
+      return 0;
+    }
+    const char *want = sel + 1;
+    size_t want_len = strlen(want);
+    const char *p = node->class_name;
+    while (*p != '\0') {
+      while (*p == ' ') {
+        p++;
+      }
+      const char *start = p;
+      while (*p != '\0' && *p != ' ') {
+        p++;
+      }
+      if ((size_t)(p - start) == want_len &&
+          memcmp(start, want, want_len) == 0) {
+        return 1;
+      }
+    }
+    return 0;
+  }
+  if (sel[0] == '[') {
+    size_t n = strlen(sel);
+    if (n < 3 || sel[n - 1] != ']') {
+      return 0;
+    }
+    char name[64];
+    size_t k = 0;
+    for (size_t i = 1; i < n - 1 && k + 1 < sizeof(name); i++) {
+      if (sel[i] == '=') {
+        break;
+      }
+      name[k++] = sel[i];
+    }
+    name[k] = '\0';
+    return td_web_node_attr(node, name) != NULL;
+  }
+  return strcmp(node->name, sel) == 0;
+}
+
+static td_web_node *find_first(td_web_node *node, const char *sel) {
+  for (td_web_node *n = node; n != NULL; n = n->next_sibling) {
+    if (selector_matches(sel, n)) {
+      return n;
+    }
+    td_web_node *hit = find_first(n->first_child, sel);
+    if (hit != NULL) {
+      return hit;
+    }
+  }
+  return NULL;
+}
+
+static void collect_all(td_web_node *node, const char *sel, obj *out, ctx *c) {
+  for (td_web_node *n = node; n != NULL; n = n->next_sibling) {
+    if (selector_matches(sel, n)) {
+      array_push(c, out, v_node(n));
+    }
+    collect_all(n->first_child, sel, out, c);
+  }
+}
+
+static value node_text_value(ctx *c, td_web_node *node) {
+  char buf[1024];
+  size_t n = 0;
+  if (node->text != NULL) {
+    n = strlen(node->text);
+    size_t copy = n < sizeof(buf) - 1 ? n : sizeof(buf) - 1;
+    memcpy(buf, node->text, copy);
+    buf[copy] = '\0';
+  } else {
+    td_web_dom_text(node, buf, sizeof(buf));
+  }
+  return v_str(arena_str(c, buf));
+}
+
+static void set_node_text(ctx *c, td_web_node *node, const char *text) {
+  (void)c;
+  if (node == NULL) {
+    return;
+  }
+  td_web_node *child = node->first_child;
+  while (child != NULL) {
+    td_web_node *next = child->next_sibling;
+    child->next_sibling = NULL;
+    td_web_dom_free(child);
+    child = next;
+  }
+  node->first_child = NULL;
+  node->last_child = NULL;
+  td_web_node *t = calloc(1, sizeof(*t));
+  if (t == NULL) {
+    return;
+  }
+  t->text = strdup(text != NULL ? text : "");
+  t->parent = node;
+  node->first_child = t;
+  node->last_child = t;
+}
+
+static int class_contains(const char *list, const char *cls) {
+  if (list == NULL) {
+    return 0;
+  }
+  size_t want = strlen(cls);
+  const char *p = list;
+  while (*p != '\0') {
+    while (*p == ' ') {
+      p++;
+    }
+    const char *start = p;
+    while (*p != '\0' && *p != ' ') {
+      p++;
+    }
+    if ((size_t)(p - start) == want && memcmp(start, cls, want) == 0) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+static void class_add(td_web_node *node, const char *cls) {
+  if (node == NULL || class_contains(node->class_name, cls)) {
+    return;
+  }
+  size_t old = node->class_name != NULL ? strlen(node->class_name) : 0;
+  char *joined = malloc(old + strlen(cls) + 2);
+  if (joined == NULL) {
+    return;
+  }
+  if (old > 0) {
+    snprintf(joined, old + strlen(cls) + 2, "%s %s", node->class_name, cls);
+  } else {
+    snprintf(joined, old + strlen(cls) + 2, "%s", cls);
+  }
+  free(node->class_name);
+  node->class_name = joined;
+}
+
+static void class_remove(td_web_node *node, const char *cls) {
+  if (node == NULL || node->class_name == NULL) {
+    return;
+  }
+  size_t want = strlen(cls);
+  char *out = malloc(strlen(node->class_name) + 1);
+  if (out == NULL) {
+    return;
+  }
+  size_t o = 0;
+  const char *p = node->class_name;
+  int first = 1;
+  while (*p != '\0') {
+    while (*p == ' ') {
+      p++;
+    }
+    const char *start = p;
+    while (*p != '\0' && *p != ' ') {
+      p++;
+    }
+    size_t n = (size_t)(p - start);
+    if (n == want && memcmp(start, cls, want) == 0) {
+      continue;
+    }
+    if (!first) {
+      out[o++] = ' ';
+    }
+    memcpy(out + o, start, n);
+    o += n;
+    first = 0;
+  }
+  out[o] = '\0';
+  free(node->class_name);
+  node->class_name = o > 0 ? out : (free(out), NULL);
+}
+
 /* ---- prototypes -------------------------------------------------------- */
 
 static value eval_expr(ctx *c, scope *s, td_js_node *n);
@@ -338,7 +557,21 @@ static value call_function(ctx *c, value fn, value *args, size_t argc) {
     return v_undef();
   }
   if (fn.fn->native != 0) {
-    if (fn.fn->native == 2) {
+    int id = fn.fn->native;
+    td_web_node *self = fn.fn->self_node;
+    if (id >= 50 && id <= 52) {
+      const char *cls = argc > 0 ? to_str(c, args[0]) : "";
+      if (id == 50) {
+        class_add(self, cls);
+        return v_undef();
+      }
+      if (id == 51) {
+        class_remove(self, cls);
+        return v_undef();
+      }
+      return v_bool(self != NULL && class_contains(self->class_name, cls));
+    }
+    if (id == 2) {
       return v_str("");
     }
     obj *empty = obj_new(c, 0);
@@ -430,6 +663,11 @@ static value make_native_obj(ctx *c, int ok, int status, int json_native,
 static value eval_call(ctx *c, scope *s, td_js_node *n) {
   td_js_node *callee = n->kids[0];
   if (callee->type == TD_JS_IDENT && callee->name != NULL &&
+      strcmp(callee->name, "setTimeout") == 0 && n->nkids > 1) {
+    value fn = eval_expr(c, s, n->kids[1]);
+    return call_function(c, fn, NULL, 0);
+  }
+  if (callee->type == TD_JS_IDENT && callee->name != NULL &&
       strcmp(callee->name, "fetch") == 0) {
     return make_native_obj(c, 1, 200, 1, 2);
   }
@@ -470,6 +708,41 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
     }
     log_newline(c);
     return v_undef();
+  }
+  if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
+      callee->nkids == 1 && callee->kids[0]->type == TD_JS_IDENT &&
+      callee->kids[0]->name != NULL &&
+      strcmp(callee->kids[0]->name, "document") == 0) {
+    if (strcmp(callee->name, "getElementById") == 0 && n->nkids > 1) {
+      value idv = eval_expr(c, s, n->kids[1]);
+      return v_node(td_web_dom_by_id(c->root, to_str(c, idv)));
+    }
+    if (strcmp(callee->name, "querySelector") == 0 && n->nkids > 1) {
+      value sel = eval_expr(c, s, n->kids[1]);
+      return v_node(find_first(c->root, to_str(c, sel)));
+    }
+    if (strcmp(callee->name, "querySelectorAll") == 0 && n->nkids > 1) {
+      value sel = eval_expr(c, s, n->kids[1]);
+      obj *list = obj_new(c, 1);
+      collect_all(c->root, to_str(c, sel), list, c);
+      value out = v_undef();
+      out.type = V_OBJ;
+      out.o = list;
+      return out;
+    }
+  }
+  if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
+      callee->nkids == 1) {
+    value base = eval_expr(c, s, callee->kids[0]);
+    if (base.type == V_OBJ && base.o != NULL && base.o->is_array &&
+        strcmp(callee->name, "forEach") == 0 && n->nkids > 1) {
+      value fn = eval_expr(c, s, n->kids[1]);
+      for (size_t i = 0; i < base.o->len; i++) {
+        value arg = base.o->items[i];
+        call_function(c, fn, &arg, 1);
+      }
+      return v_undef();
+    }
   }
   if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
       callee->nkids == 1 && callee->kids[0]->type == TD_JS_IDENT &&
@@ -634,6 +907,18 @@ static void assign_target(ctx *c, scope *s, td_js_node *t, value v) {
   }
   if (t->type == TD_JS_MEMBER && t->name != NULL) {
     value base = eval_expr(c, s, t->kids[0]);
+    if (base.type == V_NODE && base.node != NULL) {
+      td_web_node *bn = base.node;
+      if (strcmp(t->name, "textContent") == 0) {
+        set_node_text(c, bn, to_str(c, v));
+        return;
+      }
+      if (strcmp(t->name, "className") == 0) {
+        free(bn->class_name);
+        bn->class_name = strdup(to_str(c, v));
+        return;
+      }
+    }
     obj_set(c, base, t->name, v);
     return;
   }
@@ -835,6 +1120,55 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
     }
     case TD_JS_MEMBER: {
       value base = eval_expr(c, s, n->kids[0]);
+      if (base.type == V_NODE && n->name != NULL) {
+        td_web_node *node = base.node;
+        if (strcmp(n->name, "textContent") == 0) {
+          return node != NULL ? node_text_value(c, node) : v_str("");
+        }
+        if (strcmp(n->name, "id") == 0) {
+          return v_str(node != NULL && node->id != NULL ? node->id : "");
+        }
+        if (strcmp(n->name, "className") == 0) {
+          return v_str(node != NULL && node->class_name != NULL
+                           ? node->class_name
+                           : "");
+        }
+        if (strcmp(n->name, "classList") == 0) {
+          obj *o = obj_new(c, 0);
+          value out = v_undef();
+          out.type = V_OBJ;
+          out.o = o;
+          obj_set(c, out, "add", make_native(c, 50, NULL, NULL, node));
+          obj_set(c, out, "remove", make_native(c, 51, NULL, NULL, node));
+          obj_set(c, out, "contains", make_native(c, 52, NULL, NULL, node));
+          return out;
+        }
+        if (strcmp(n->name, "dataset") == 0) {
+          obj *o = obj_new(c, 0);
+          value out = v_undef();
+          out.type = V_OBJ;
+          out.o = o;
+          if (node != NULL) {
+            for (size_t i = 0; i < node->attr_count; i++) {
+              if (strncmp(node->attr_names[i], "data-", 5) == 0) {
+                const char *key = node->attr_names[i] + 5;
+                char camel[64];
+                size_t k = 0;
+                for (; key[k] != '\0' && k + 1 < sizeof(camel); k++) {
+                  camel[k] = key[k] == '-' ? (char)(key[k + 1] - 32) : key[k];
+                  if (key[k] == '-') {
+                    key++;
+                  }
+                }
+                camel[k] = '\0';
+                obj_set(c, out, camel, v_str(node->attr_values[i]));
+              }
+            }
+          }
+          return out;
+        }
+        return v_undef();
+      }
       if (base.type == V_OBJ && base.o != NULL && base.o->is_array &&
           n->name != NULL && strcmp(n->name, "length") == 0) {
         return v_num((double)base.o->len);
@@ -973,15 +1307,15 @@ static void ctx_free(ctx *c) {
   obj *o = c->objects;
   while (o != NULL) {
     obj *next = o->arena_next;
+    prop *p = o->props;
+    while (p != NULL) {
+      prop *pn = p->next;
+      free(p);
+      p = pn;
+    }
     free(o->items);
     free(o);
     o = next;
-  }
-  prop *p = c->props;
-  while (p != NULL) {
-    prop *pn = p->next;
-    free(p);
-    p = pn;
   }
   for (size_t i = 0; i < c->string_count; i++) {
     free(c->strings[i]);
@@ -989,8 +1323,8 @@ static void ctx_free(ctx *c) {
   free(c->strings);
 }
 
-int td_web_js_run(const char *src, size_t len, char *log, size_t log_cap,
-                  char *err, size_t err_cap) {
+static int run_program(const char *src, size_t len, td_web_node *root,
+                       char *log, size_t log_cap, char *err, size_t err_cap) {
   char parse_err[192] = "";
   td_js_node *program = td_web_js_parse(src, len, parse_err, sizeof(parse_err));
   if (program == NULL) {
@@ -1006,11 +1340,12 @@ int td_web_js_run(const char *src, size_t len, char *log, size_t log_cap,
   if (log != NULL && log_cap > 0) {
     log[0] = '\0';
   }
-  scope *root = scope_push(&c, NULL);
-  c.scopes = root;
-  hoist_functions(&c, root, program);
+  scope *top = scope_push(&c, NULL);
+  c.scopes = top;
+  c.root = root;
+  hoist_functions(&c, top, program);
   for (size_t i = 0; i < program->nkids && !c.failed; i++) {
-    exec_stmt(&c, root, program->kids[i]);
+    exec_stmt(&c, top, program->kids[i]);
   }
   int rc = c.failed ? -1 : 0;
   if (c.failed && err != NULL) {
@@ -1019,4 +1354,20 @@ int td_web_js_run(const char *src, size_t len, char *log, size_t log_cap,
   ctx_free(&c);
   td_web_js_free(program);
   return rc;
+}
+
+int td_web_js_run(const char *src, size_t len, char *log, size_t log_cap,
+                  char *err, size_t err_cap) {
+  return run_program(src, len, NULL, log, log_cap, err, err_cap);
+}
+
+int td_web_js_run_dom(const td_web_document *doc, const char *src, size_t len,
+                      char *log, size_t log_cap, char *err, size_t err_cap) {
+  if (doc == NULL) {
+    if (err != NULL) {
+      snprintf(err, err_cap, "no document");
+    }
+    return -1;
+  }
+  return run_program(src, len, doc->root, log, log_cap, err, err_cap);
 }

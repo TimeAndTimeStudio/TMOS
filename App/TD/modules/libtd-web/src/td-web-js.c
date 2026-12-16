@@ -367,12 +367,9 @@ static td_js_node *parse_template(parser *p) {
     advance(p);
     return NULL;
   }
-  size_t chunks = 1;
-  for (size_t i = 0; i + 1 < len; i++) {
-    if (raw[i] == '$' && raw[i + 1] == '{') {
-      chunks++;
-    }
-  }
+  /* Upper bound: every other byte could start an interpolation; the exact
+   * count is only known after the scanner below. */
+  size_t chunks = len / 2 + 4;
   n->keys = calloc(chunks, sizeof(*n->keys));
   if (n->keys == NULL) {
     advance(p);
@@ -926,7 +923,30 @@ static td_js_node *parse_var(parser *p) {
   td_js_node *block = node_new(TD_JS_BLOCK);
   for (;;) {
     td_js_node *decl = node_new(TD_JS_VAR);
-    decl->name = take_ident(p);
+    if (p->cur.type == TK_PUNCT &&
+        (p->cur.start[0] == '[' || p->cur.start[0] == '{')) {
+      /* destructuring pattern: parsed and dropped for now */
+      char open = p->cur.start[0];
+      char close = open == '[' ? ']' : '}';
+      int depth_p = 0;
+      while (p->cur.type != TK_EOF && !p->failed) {
+        if (p->cur.type == TK_PUNCT) {
+          char c = p->cur.start[0];
+          if (c == open) {
+            depth_p++;
+          } else if (c == close) {
+            depth_p--;
+            if (depth_p == 0) {
+              advance(p);
+              break;
+            }
+          }
+        }
+        advance(p);
+      }
+    } else {
+      decl->name = take_ident(p);
+    }
     if (accept(p, "=")) {
       node_push(decl, parse_expression(p), NULL);
     }
@@ -1029,6 +1049,31 @@ static td_js_node *parse_statement(parser *p) {
       }
     } else {
       advance(p);
+    }
+    /* for (const x of expr) / for (const k in obj) */
+    if (init != NULL ||
+        p->cur.type == TK_IDENT) {
+      int is_of = peek_ident(p, "of");
+      int is_in = peek_ident(p, "in");
+      if (is_of || is_in) {
+        td_js_node *target = init;
+        if (target != NULL && target->type == TD_JS_BLOCK &&
+            target->nkids == 1) {
+          target = target->kids[0];
+        }
+        if (target == NULL) {
+          target = node_new(TD_JS_IDENT);
+          target->name = take_ident(p);
+        }
+        advance(p); /* of/in */
+        td_js_node *iter = parse_expression(p);
+        (void)expect(p, ")");
+        td_js_node *loop = node_new(is_of ? TD_JS_FOR_OF : TD_JS_FOR_IN);
+        node_push(loop, target, NULL);
+        node_push(loop, iter, NULL);
+        node_push(loop, parse_statement(p), NULL);
+        return loop;
+      }
     }
     node_push(n, init, NULL);
     td_js_node *cond = NULL;

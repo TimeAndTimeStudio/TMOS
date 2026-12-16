@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "td-web.h"
+#include "td-web-js.h"
 
 struct line {
   int y;
@@ -76,6 +77,27 @@ int main(int argc, char **argv) {
   }
   printf("grid: %s\n", title != NULL ? (title->name != NULL ? title->name : "?")
                                       : "(missing)");
+
+  if (getenv("TD_WEB_RUN") != NULL) {
+    char log[2048] = "";
+    for (size_t i = 0; i < doc->script_count; i++) {
+      char jerr[192] = "";
+      int rc = td_web_js_run_dom(doc, doc->scripts[i],
+                                 strlen(doc->scripts[i]), log, sizeof(log),
+                                 jerr, sizeof(jerr));
+      printf("js[%zu]: rc=%d err=%s\n", i, rc, jerr);
+      if (log[0] != '\0') {
+        printf("log: %.200s\n", log);
+      }
+      log[0] = '\0';
+    }
+  }
+
+  if (getenv("TD_WEB_NO_PAINT") != NULL) {
+    printf("done (no paint)\n");
+    td_web_document_free(doc);
+    return 0;
+  }
 
   struct rec rec;
   memset(&rec, 0, sizeof(rec));

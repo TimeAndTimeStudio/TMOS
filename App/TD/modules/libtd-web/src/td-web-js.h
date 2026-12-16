@@ -42,7 +42,9 @@ typedef enum {
   TD_JS_ARRAY,     /* kids = elements */
   TD_JS_FUNC_EXPR, /* like TD_JS_FUNC, anonymous when name is NULL */
   TD_JS_TEMPLATE,  /* keys[] = literal chunks, kids[] = interpolations */
-  TD_JS_THROW      /* kids[0] value */
+  TD_JS_THROW,     /* kids[0] value */
+  TD_JS_FOR_OF,    /* kids[0] target, kids[1] iterable, kids[2] body */
+  TD_JS_FOR_IN     /* kids[0] target, kids[1] object, kids[2] body */
 } td_js_type;
 
 typedef struct td_js_node td_js_node;
@@ -66,6 +68,15 @@ void td_web_js_free(td_js_node *node);
  * returns 0 on success, -1 on a parse/runtime error (err is filled). */
 int td_web_js_run(const char *src, size_t len, char *log, size_t log_cap,
                   char *err, size_t err_cap);
+
+struct td_web_document;
+
+/* Run a script with the document host bridge: document.getElementById /
+ * querySelector / querySelectorAll, element.textContent, classList,
+ * addEventListener (no-op), timers, and fetch() over the page's own files. */
+int td_web_js_run_dom(const struct td_web_document *doc, const char *src,
+                      size_t len, char *log, size_t log_cap, char *err,
+                      size_t err_cap);
 
 #ifdef __cplusplus
 }
