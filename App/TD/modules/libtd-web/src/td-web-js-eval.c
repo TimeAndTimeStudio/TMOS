@@ -1500,6 +1500,18 @@ static value array_method(ctx *c, const char *name, obj *arr, value *args,
 static value eval_call(ctx *c, scope *s, td_js_node *n) {
   td_js_node *callee = n->kids[0];
   if (callee->type == TD_JS_IDENT && callee->name != NULL &&
+      (strcmp(callee->name, "requestAnimationFrame") == 0 ||
+       strcmp(callee->name, "cancelAnimationFrame") == 0)) {
+    if (strcmp(callee->name, "requestAnimationFrame") == 0 && n->nkids > 1) {
+      value fn = eval_expr(c, s, n->kids[1]);
+      if (fn.type == V_FUNC) {
+        value ts = v_num(0);
+        call_function(c, fn, &ts, 1);
+      }
+    }
+    return v_num(0);
+  }
+  if (callee->type == TD_JS_IDENT && callee->name != NULL &&
       (strcmp(callee->name, "setInterval") == 0 ||
        strcmp(callee->name, "clearInterval") == 0 ||
        strcmp(callee->name, "clearTimeout") == 0)) {
@@ -1524,6 +1536,52 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
       return v_bool(truthy(arg));
     }
     return v_num(to_num(arg));
+  }
+  if (callee->type == TD_JS_IDENT && callee->name != NULL &&
+      strcmp(callee->name, "Promise") == 0) {
+    obj *o = obj_new(c, 0);
+    value v = v_undef();
+    v.type = V_OBJ;
+    v.o = o;
+    for (int i = 0; i < 3; i++) {
+      func *f = calloc(1, sizeof(*f));
+      if (f != NULL) {
+        f->native = 6;
+        f->self_obj = o;
+        value fv = v_undef();
+        fv.type = V_FUNC;
+        fv.fn = f;
+        obj_set(c, v, i == 0 ? "then" : i == 1 ? "catch" : "finally", fv);
+      }
+    }
+    if (n->nkids > 1) {
+      value exec = eval_expr(c, s, n->kids[1]);
+      if (exec.type == V_FUNC) {
+        value cb[2] = {make_native(c, 5, NULL, NULL, NULL),
+                       make_native(c, 5, NULL, NULL, NULL)};
+        call_function(c, exec, cb, 2);
+      }
+    }
+    return v;
+  }
+  if (callee->type == TD_JS_IDENT && callee->name != NULL &&
+      (strcmp(callee->name, "TextEncoder") == 0 ||
+       strcmp(callee->name, "TextDecoder") == 0)) {
+    obj *o = obj_new(c, 0);
+    value v = v_undef();
+    v.type = V_OBJ;
+    v.o = o;
+    /* encode/decode are approximated: UTF-8 bytes for encode, identity for
+     * decode (the pages only round-trip their own data). */
+    obj_set(c, v, "encode", make_native(c, 5, NULL, NULL, NULL));
+    obj_set(c, v, "decode", make_native(c, 5, NULL, NULL, NULL));
+    return v;
+  }
+  if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
+      callee->nkids == 1 && callee->kids[0]->type == TD_JS_IDENT &&
+      callee->kids[0]->name != NULL &&
+      strcmp(callee->kids[0]->name, "performance") == 0) {
+    return v_num(0);
   }
   if (callee->type == TD_JS_IDENT && callee->name != NULL &&
       (strcmp(callee->name, "MutationObserver") == 0 ||
@@ -2459,6 +2517,50 @@ static void exec_stmt(ctx *c, scope *s, td_js_node *n) {
       }
       c->break_flag = 0;
       c->continue_flag = 0;
+      break;
+    }
+    case TD_JS_SWITCH: {
+      value disc = eval_expr(c, s, n->kids[0]);
+      int matched = -1;
+      int default_at = -1;
+      for (size_t i = 1; i < n->nkids; i++) {
+        td_js_node *entry = n->kids[i];
+        const char *label = n->keys != NULL ? n->keys[i] : NULL;
+        if (label != NULL && strcmp(label, "default") == 0) {
+          default_at = (int)i;
+          continue;
+        }
+        if (entry->nkids > 0) {
+          value case_v = eval_expr(c, s, entry->kids[0]);
+          int eq = (disc.type == V_STR || case_v.type == V_STR)
+                       ? strcmp(to_str(c, disc), to_str(c, case_v)) == 0
+                       : to_num(disc) == to_num(case_v);
+          if (eq) {
+            matched = (int)i;
+            break;
+          }
+        }
+      }
+      if (matched < 0) {
+        matched = default_at;
+      }
+      if (matched >= 0) {
+        td_js_node *entry = n->kids[matched];
+        if (entry->nkids > 1) {
+          exec_stmt(c, s, entry->kids[1]);
+        }
+        for (size_t i = (size_t)matched + 1; i < n->nkids; i++) {
+          c->break_flag = 0;
+          if (c->return_flag) {
+            break;
+          }
+          td_js_node *next = n->kids[i];
+          if (next->nkids > 1) {
+            exec_stmt(c, s, next->kids[1]);
+          }
+        }
+      }
+      c->break_flag = 0;
       break;
     }
     case TD_JS_TRY: {

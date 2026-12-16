@@ -205,7 +205,39 @@ static void lex_next(lexer *lx, token *t) {
     size_t start = ++lx->pos;
     while (lx->pos < lx->len && lx->src[lx->pos] != '`') {
       if (lx->src[lx->pos] == '\\' && lx->pos + 1 < lx->len) {
-        lx->pos++;
+        lx->pos += 2;
+        continue;
+      }
+      if (lx->src[lx->pos] == '$' && lx->pos + 1 < lx->len &&
+          lx->src[lx->pos + 1] == '{') {
+        /* Skip the interpolation so nested templates inside it do not end
+         * the outer literal. */
+        lx->pos += 2;
+        int depth_p = 1;
+        int quote = 0;
+        while (lx->pos < lx->len && depth_p > 0) {
+          char d = lx->src[lx->pos];
+          if (quote != 0) {
+            if (d == '\\') {
+              lx->pos += 2;
+              continue;
+            }
+            if (d == quote) {
+              quote = 0;
+            }
+            lx->pos++;
+            continue;
+          }
+          if (d == '"' || d == '\'' || d == '`') {
+            quote = d;
+          } else if (d == '{') {
+            depth_p++;
+          } else if (d == '}') {
+            depth_p--;
+          }
+          lx->pos++;
+        }
+        continue;
       }
       lx->pos++;
     }
@@ -445,8 +477,14 @@ static td_js_node *parse_template(parser *p) {
       for (; j < len; j++) {
         char c = raw[j];
         if (quote != 0) {
-          if (c == quote && raw[j - 1] != '\\') {
-            quote = 0;
+          if (c == quote) {
+            size_t bs = 0;
+            for (size_t k = j; k > 0 && raw[k - 1] == '\\'; k--) {
+              bs++;
+            }
+            if ((bs % 2) == 0) {
+              quote = 0;
+            }
           }
           continue;
         }
@@ -462,7 +500,10 @@ static td_js_node *parse_template(parser *p) {
         }
       }
       if (j >= len) {
-        parse_error(p, "unterminated template expression");
+        char tmsg[96];
+      snprintf(tmsg, sizeof(tmsg), "unterminated template expression at line %d",
+               p->lx.line);
+      parse_error(p, tmsg);
         break;
       }
       /* Parse the embedded expression with a nested parser. */
@@ -761,6 +802,25 @@ static td_js_node *parse_primary(parser *p) {
                  p->lx.line, p->lx.src + off);
         parse_error(p, msg);
         break;
+      }
+      if (peek_is(p, "(")) {
+        /* method shorthand: { name(args) { ... } } */
+        td_js_node *fn = node_new(TD_JS_FUNC_EXPR);
+        (void)expect(p, "(");
+        while (!p->failed && !peek_is(p, ")")) {
+          node_push(fn, parse_one_param(p), NULL);
+          if (!accept(p, ",")) {
+            break;
+          }
+        }
+        (void)expect(p, ")");
+        node_push(fn, parse_block(p), NULL);
+        node_push(n, fn, key);
+        key = NULL;
+        if (!accept(p, ",")) {
+          break;
+        }
+        continue;
       }
       if (!accept(p, ":")) {
         /* shorthand property: { id } means { id: id } */
@@ -1227,6 +1287,56 @@ static td_js_node *parse_statement(parser *p) {
       accept(p, ";");
       return NULL;
     }
+  }
+  if (peek_ident(p, "switch")) {
+    advance(p);
+    td_js_node *n = node_new(TD_JS_SWITCH);
+    node_push(n, parse_paren_expr(p), NULL);
+    if (!expect(p, "{")) {
+      return n;
+    }
+    while (!p->failed && !peek_is(p, "}") && p->cur.type != TK_EOF) {
+      char *label = NULL;
+      if (peek_ident(p, "case")) {
+        advance(p);
+        td_js_node *value = parse_expression(p);
+        (void)expect(p, ":");
+        label = malloc(strlen("case") + 1);
+        if (label != NULL) {
+          snprintf(label, strlen("case") + 1, "%s", "case");
+        }
+        td_js_node *body = node_new(TD_JS_BLOCK);
+        while (!p->failed && !peek_is(p, "}") && !peek_ident(p, "case") &&
+               !peek_ident(p, "default")) {
+          td_js_node *stmt = parse_statement(p);
+          if (stmt != NULL) {
+            node_push(body, stmt, NULL);
+          }
+        }
+        td_js_node *entry = node_new(TD_JS_BLOCK);
+        node_push(entry, value, NULL);
+        node_push(entry, body, NULL);
+        node_push(n, entry, label);
+      } else if (peek_ident(p, "default")) {
+        advance(p);
+        (void)expect(p, ":");
+        td_js_node *body = node_new(TD_JS_BLOCK);
+        while (!p->failed && !peek_is(p, "}") && !peek_ident(p, "case") &&
+               !peek_ident(p, "default")) {
+          td_js_node *stmt = parse_statement(p);
+          if (stmt != NULL) {
+            node_push(body, stmt, NULL);
+          }
+        }
+        char *label = strdup("default");
+        node_push(n, body, label);
+      } else {
+        parse_error(p, "bad switch body");
+        break;
+      }
+    }
+    (void)expect(p, "}");
+    return n;
   }
   if (peek_ident(p, "try")) {
     advance(p);
