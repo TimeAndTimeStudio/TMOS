@@ -2220,6 +2220,11 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
       return out;
     }
     case TD_JS_UNARY: {
+      if (strcmp(n->op, "spread") == 0) {
+        /* Spread in a call/array argument: the value itself (arrays are
+         * flattened by the consumer). */
+        return eval_expr(c, s, n->kids[0]);
+      }
       value a = eval_expr(c, s, n->kids[0]);
       if (strcmp(n->op, "await") == 0) {
         if (a.type == V_OBJ && a.o != NULL) {
