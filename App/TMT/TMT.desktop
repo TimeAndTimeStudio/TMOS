@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=TMT
+GenericName=Terminal Emulator
+Comment=Time Mini Terminal
+Exec=/opt/tmos/apps/tmt/run-tmt.sh
+Icon=tmt
+Terminal=false
+Categories=System;TerminalEmulator;
+StartupWMClass=TMT
+X-TMOS-Version=1.0.0

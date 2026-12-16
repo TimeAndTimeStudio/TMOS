@@ -78,6 +78,13 @@ int main(void) {
              "Name=Not TMOS\n"
              "NotShowIn=TMOS;\n"
              "Exec=notshow\n");
+  /* No trailing newline: the parser used to dereference the NULL returned by
+   * strchr(line, '\n') and crash the whole App Center catalog. */
+  write_file(dir, "nonl.desktop",
+             "[Desktop Entry]\n"
+             "Type=Application\n"
+             "Name=No Newline App\n"
+             "Exec=nonl");
   write_file(dir, "sub/nested.desktop",
              "[Desktop Entry]\n"
              "Type=Application\n"
@@ -93,11 +100,12 @@ int main(void) {
   CHECK_EQ_INT(tmc_run(args, out, sizeof(out), &status), 0);
   CHECK_EQ_INT(status, 0);
 
-  CHECK(strstr(out, "apps=4") != NULL);
+  CHECK(strstr(out, "apps=5") != NULL);
   CHECK(strstr(out, "app id=visible name=Visible App "
                     "categories=Utility;TerminalEmulator; terminal=1") != NULL);
   CHECK(strstr(out, "app id=thai name=ชื่อไทย") != NULL);
   CHECK(strstr(out, "app id=onlymatch name=Only TMOS") != NULL);
+  CHECK(strstr(out, "app id=nonl name=No Newline App") != NULL);
   CHECK(strstr(out, "app id=sub/nested name=Nested App") != NULL);
   CHECK(strstr(out, "Hidden App") == NULL);
   CHECK(strstr(out, "No Display App") == NULL);
@@ -111,13 +119,13 @@ int main(void) {
   CHECK_EQ_INT(tmc_run(missing, out, sizeof(out), &status), 0);
   CHECK_EQ_INT(status, 3);
 
-  for (int i = 0; i < 9; i++) {
+  for (int i = 0; i < 10; i++) {
     static const char *names[] = {
         "visible.desktop", "thai.desktop",    "hidden.desktop",
         "nodisplay.desktop", "link.desktop",  "only.desktop",
-        "onlymatch.desktop", "notshow.desktop"};
+        "onlymatch.desktop", "notshow.desktop", "nonl.desktop"};
     char path[4096];
-    if (i < 8) {
+    if (i < 9) {
       int m = snprintf(path, sizeof(path), "%s/%s", dir, names[i]);
       CHECK(m > 0 && (size_t)m < sizeof(path));
       remove(path);

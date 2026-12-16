@@ -115,7 +115,7 @@ static const char *localized(const char *text, const char *base,
       value[rawlen] = '\0';
       return trim(value);
     }
-    if (*end == '\0') {
+    if (end == NULL) {
       break;
     }
     line = end + 1;
@@ -152,7 +152,7 @@ static const char *find_value(const char *text, const char *key) {
         }
       }
     }
-    if (*end == '\0') {
+    if (end == NULL) {
       break;
     }
     line = end + 1;

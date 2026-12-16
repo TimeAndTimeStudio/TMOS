@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- Owner: Time And Time Studio — Date: 2026-10-15 15:40 +0700 -->
+<html lang="en">
+<head>
+  <style>html,body{background:#0a0a0a;color-scheme:dark}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>TMT — Time Mini Terminal</title>
+<!-- App branding is rendered inline. -->
+<link rel="stylesheet" href="/css/style.css?v=4">
+</head>
+<body>
+<div id="screen" role="log" aria-label="Terminal output">
+  <div id="scrollback"></div>
+  <div id="viewport">
+    <div id="rows"></div>
+    <div id="cursor" aria-hidden="true"></div>
+  </div>
+  <div id="probe" aria-hidden="true">Xg</div>
+</div>
+<div id="overlay" class="hidden"><div id="overlay-text"></div></div>
+<textarea id="input" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Terminal input"></textarea>
+<script type="module" src="/js/app.js?v=6"></script>
+</body>
+</html>

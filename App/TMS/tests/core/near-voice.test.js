@@ -1,0 +1,2 @@
+import test from'node:test';import assert from'node:assert/strict';import{normalizeNearVoice}from'../../src/core/config.js';
+test('close voice focus validates and defaults independently of gain',()=>{assert.equal(normalizeNearVoice(),40);assert.equal(normalizeNearVoice(0),0);assert.equal(normalizeNearVoice(100),100);for(const bad of [-1,101,NaN,5.5,'50'])assert.throws(()=>normalizeNearVoice(bad));});

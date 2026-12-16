@@ -1,0 +1,2 @@
+@font-face{font-family:Kanit;src:url('../fonts/kanit/Kanit-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
+html,body{margin:0;background:transparent;font:16px Kanit,sans-serif;color:#f1f1f4}.badge{display:inline-flex;align-items:center;gap:16px;margin:20px;padding:16px 22px;background:#141417e8;border:1px solid #ff8a1e}b{color:#ff8a1e;font-size:14px}time{font-variant-numeric:tabular-nums;color:#9c9ca6}

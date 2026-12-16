@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <style>html,body{background:#0a0a0a;color-scheme:dark}</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>TML — Time Mini Launcher</title>
+  <!-- ?v= เป็น placeholder — server เขียนทับจาก mtime ของ style.css/app.js ทุกครั้งที่เสิร์ฟ (ไม่ต้อง bump เอง) -->
+  <link rel="stylesheet" href="/css/style.css?v=1" />
+  <link rel="preload" href="/fonts/kanit/Kanit-Regular.ttf" as="font" type="font/ttf" crossorigin />
+  <!-- Kanit is bundled locally for offline use. -->
+
+
+</head>
+<body>
+  <div class="app">
+    <div class="shell">
+      <nav class="sidebar" aria-label="Main navigation">
+        <p class="sidebar-label">Launcher</p>
+        <button class="nav-item is-active" type="button" data-view="instances">
+          <span class="nav-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="1.8" y="1.8" width="12.4" height="12.4" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="5" y="5" width="6" height="6" fill="currentColor"/></svg></span> Instances
+        </button>
+        <button class="nav-item" type="button" data-view="servers">
+          <span class="nav-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="1.8" y="2.4" width="12.4" height="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="1.8" y="9" width="12.4" height="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="4.6" cy="4.7" r="1" fill="currentColor"/><circle cx="4.6" cy="11.3" r="1" fill="currentColor"/></svg></span> Servers
+        </button>
+        <button class="nav-item" type="button" data-view="settings">
+          <span class="nav-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.6v2.2M8 12.2v2.2M1.6 8h2.2M12.2 8h2.2M3.5 3.5l1.6 1.6M10.9 10.9l1.6 1.6M12.5 3.5l-1.6 1.6M5.1 10.9l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span> Settings
+        </button>
+        <button class="nav-item" type="button" id="accountsNavBtn">
+          <span class="nav-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 0 0 12.4Z" fill="currentColor"/></svg></span> Accounts
+        </button>
+
+        <!-- รายการ instance ลัด (Modrinth-style quick switcher) — สร้างจาก JS -->
+        <div class="side-quick" id="sideQuick" hidden>
+          <p class="sidebar-label">Instances</p>
+          <div class="side-quick-list" id="sideQuickList"></div>
+        </div>
+
+        <div class="sidebar-foot">
+          <div class="side-status">
+            <span class="pill pill-muted" id="versionPill">v—</span>
+          </div>
+          <div class="side-account">
+            <button class="pill pill-muted" id="accountPill" type="button">SIGN IN</button>
+            <button class="btn btn-ghost btn-small" id="skinOpenBtn" type="button" hidden>SKIN</button>
+          </div>
+        </div>
+      </nav>
+
+      <main class="main">
+        <section class="view is-active" id="view-instances" data-view-panel="instances">
+          <div class="view-head view-head-row">
+            <div>
+              <h1>Instances</h1>
+            </div>
+            <div class="view-head-actions">
+              <button class="btn" id="createInstanceBtn" type="button">Create Instance</button>
+              <button class="btn btn-primary" id="importInstanceBtn" type="button">Import Instance</button>
+            </div>
+          </div>
+
+          <div class="instance-grid" id="instancesGrid" hidden></div>
+
+          <div class="empty-state card" id="instancesEmpty">
+            <div class="empty-glyph" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 16 16"><rect x="1.8" y="1.8" width="12.4" height="12.4" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="5" y="5" width="6" height="6" fill="currentColor"/></svg></div>
+            <h2>No instances yet</h2>
+            <p class="muted">Create a fresh instance or import a <code>.zip</code> you exported earlier.</p>
+            <div class="empty-actions">
+              <button class="btn btn-primary" type="button" data-open-create>Create Instance</button>
+              <button class="btn" type="button" data-open-import>Import Instance</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-servers" data-view-panel="servers" hidden>
+          <div class="view-head view-head-row">
+            <div>
+              <h1>Servers</h1>
+            </div>
+            <div class="view-head-actions">
+              <button class="btn" id="createServerBtn" type="button">Create Server</button>
+              <button class="btn btn-primary" id="importServerBtn" type="button">Import Server</button>
+            </div>
+          </div>
+
+          <div class="instance-grid" id="serversGrid" hidden></div>
+
+          <div class="empty-state card" id="serversEmpty">
+            <div class="empty-glyph" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 16 16"><rect x="1.8" y="2.4" width="12.4" height="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="1.8" y="9" width="12.4" height="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="4.6" cy="4.7" r="1" fill="currentColor"/><circle cx="4.6" cy="11.3" r="1" fill="currentColor"/></svg></div>
+            <h2>No servers yet</h2>
+            <p class="muted">Create a Fabric server or import a <code>.zip</code> you exported earlier — files install on first START.</p>
+            <div class="empty-actions">
+              <button class="btn btn-primary" type="button" data-open-create-server>Create Server</button>
+              <button class="btn" type="button" data-open-server-import>Import Server</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-instance" data-view-panel="instance" hidden>
+          <div class="view-head view-head-row">
+            <div class="instance-head-main">
+              <div class="instance-icon-wrap">
+                <button class="instance-icon-btn" id="iIconBtn" type="button"
+                  title="Change icon — saved as icon.png in this instance folder (PNG/JPG/GIF/WebP, up to 2 MB)">
+                  <img id="iIcon" class="instance-detail-icon" alt="" hidden />
+                  <span id="iIconFallback" class="instance-detail-icon instance-icon-fallback">?</span>
+                </button>
+                <button class="instance-icon-del" id="iIconDeleteBtn" type="button" title="Remove custom icon" hidden>
+                  <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" /></svg>
+                </button>
+              </div>
+              <div>
+                <button class="link-back" id="instanceBackBtn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3.5M7.5 4 3.5 8l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> <span id="instanceBackLabel">Instances</span></button>
+                <h1 id="instanceTitle">Instance</h1>
+                <p class="muted" id="instanceSubtitle">—</p>
+              </div>
+            </div>
+            <div class="view-head-actions">
+              <button class="btn btn-primary" id="iPlayBtn" type="button">PLAY</button>
+              <button class="btn" id="iOpenFolderBtn" type="button">OPEN FOLDER</button>
+              <button class="btn" id="iExportBtn" type="button">EXPORT</button>
+              <button class="btn btn-danger" id="iDeleteBtn" type="button">DELETE</button>
+            </div>
+          </div>
+
+          <!-- แท็บใต้หัวหน้า (Modrinth instance page) — OVERVIEW/START ขึ้นกับชนิด (JS สลับ hidden) -->
+          <div class="tab-bar">
+            <button class="tab" id="iOverviewBtn" type="button">OVERVIEW</button>
+            <button class="tab" id="iStartBtn" type="button" hidden>START</button>
+            <button class="tab" id="iModsBtn" type="button">MODS</button>
+            <button class="tab" id="iResourcesBtn" type="button">RESOURCES</button>
+            <button class="tab" id="iShadersBtn" type="button">SHADERS</button>
+            <button class="tab" id="iUpdatesBtn" type="button">UPDATES</button>
+            <button class="tab" id="iSettingsBtn" type="button">SETTINGS</button>
+          </div>
+
+          <!-- สลับ list / หน้าโหลด-ค้นหา — โชว์เฉพาะตอนอยู่ในแท็บ MODS / RESOURCES / SHADERS -->
+          <div class="segmented kind-subnav" id="kindSubNav" hidden>
+            <button class="seg is-active" type="button" data-kind-view="list">INSTALLED</button>
+            <button class="seg" type="button" data-kind-view="get">GET</button>
+          </div>
+
+          <div class="card" id="instancePanelOverview">
+            <h3>Overview</h3>
+            <dl class="facts" id="instanceFacts"></dl>
+            <div class="panel-toolbar client-log-heading">
+              <h3>Client log</h3>
+              <button class="btn btn-small" id="clientLogClearBtn" type="button">CLEAR</button>
+            </div>
+            <pre class="server-console client-console" id="clientConsole" aria-label="Client log output"></pre>
+          </div>
+
+          <!-- แท็บ START ของ server: สถานะ + EULA + console สด -->
+          <div class="card" id="instancePanelStart" hidden>
+            <h3>Server <span class="pill pill-muted" id="srvStatePill">Stopped</span></h3>
+            <div class="panel-toolbar srv-primary-actions">
+              <span class="muted small" id="srvStatus" hidden></span>
+            </div>
+            <dl class="facts" id="srvFacts"></dl>
+            <div class="srv-eula" id="srvEulaBanner" hidden>
+              <p>You must accept the Minecraft EULA before the server can start.</p>
+              <button class="btn btn-primary btn-small" id="srvEulaBtn" type="button">ACCEPT EULA</button>
+            </div>
+            <pre class="server-console" id="srvConsole" aria-label="Server console output"></pre>
+            <form id="srvCommandForm" class="server-command"><input type="text" id="srvCommand" aria-label="Server command" placeholder="Server command" autocomplete="off"/><button class="btn" type="submit">Send</button></form>
+            <div class="panel-toolbar">
+              <button class="btn btn-small" id="srvClearBtn" type="button">CLEAR</button>
+              <span class="muted small">Live output from the server process — the server accepts commands here.</span>
+            </div>
+          </div>
+
+          <div class="card" id="instancePanelMods" hidden>
+            <h3>Mods <span class="pill pill-muted" id="modCountPill">—</span></h3>
+            <div class="panel-toolbar">
+              <button class="btn btn-small" type="button" id="modCheckBtn"
+                title="Scan each file's SHA-1 hash against Modrinth's catalog">CHECK UPDATES</button>
+              <button class="btn btn-primary btn-small" type="button" id="modUpdateAllBtn" hidden>UPDATE ALL</button>
+              <span class="muted small" id="modCheckStatus" hidden></span>
+            </div>
+            <div class="check-progress" id="modCheckProgress" hidden>
+              <div class="check-progress-track"><div class="check-progress-fill" id="modCheckProgressFill"></div></div>
+              <span class="check-progress-label" id="modCheckProgressLabel"></span>
+            </div>
+            <label class="installed-search"><input type="text" id="modInstalledSearch" aria-label="Search installed mods" placeholder="Search installed mods…" autocomplete="off" /></label>
+            <div class="mod-list" id="modList"><p class="muted">Loading mods…</p></div>
+          </div>
+
+          <div class="card" id="instancePanelModsGet" hidden>
+            <h3>Get mods</h3>
+            <div class="mod-search-block">
+              <h4>Modrinth — popular mods &amp; search</h4>
+              <form class="mod-install" id="modSearchForm">
+                <input type="search" id="modSearchInput" spellcheck="false"
+                  placeholder="e.g. sodium, iris, create-fabric — leave empty for popular mods" />
+                <button class="btn" type="submit">SEARCH</button>
+              </form>
+              <p class="muted small import-error" id="modSearchError" hidden></p>
+              <div class="mod-results" id="modResults" hidden></div>
+            </div>
+          </div>
+
+          <div class="card" id="instancePanelRp" hidden>
+            <h3>Resource packs <span class="pill pill-muted" id="rpCountPill">0</span></h3>
+            <div class="panel-toolbar">
+              <button class="btn btn-small" type="button" id="rpCheckBtn"
+                title="Scan each file's SHA-1 hash against Modrinth's catalog">CHECK UPDATES</button>
+              <button class="btn btn-primary btn-small" type="button" id="rpUpdateAllBtn" hidden>UPDATE ALL</button>
+              <span class="muted small" id="rpCheckStatus" hidden></span>
+            </div>
+            <div class="check-progress" id="rpCheckProgress" hidden>
+              <div class="check-progress-track"><div class="check-progress-fill" id="rpCheckProgressFill"></div></div>
+              <span class="check-progress-label" id="rpCheckProgressLabel"></span>
+            </div>
+            <label class="installed-search"><input type="text" id="rpInstalledSearch" aria-label="Search installed resource packs" placeholder="Search installed resource packs…" autocomplete="off" /></label>
+            <div class="mod-list" id="rpList"><p class="muted">No resource packs installed in this instance.</p></div>
+          </div>
+
+          <div class="card" id="instancePanelRpGet" hidden>
+            <h3>Get resource packs</h3>
+            <div class="mod-search-block">
+              <h4>Modrinth — popular resource packs &amp; search</h4>
+              <form class="mod-install" id="rpSearchForm">
+                <input type="search" id="rpSearchInput" spellcheck="false"
+                  placeholder="e.g. faithful, stay true — leave empty for popular" />
+                <button class="btn btn-primary" type="submit">SEARCH</button>
+              </form>
+              <p class="muted small import-error" id="rpSearchError" hidden></p>
+              <div class="mod-results" id="rpResults" hidden></div>
+            </div>
+          </div>
+
+          <div class="card" id="instancePanelSp" hidden>
+            <h3>Shaders <span class="pill pill-muted" id="spCountPill">0</span></h3>
+            <div class="panel-toolbar">
+              <button class="btn btn-small" type="button" id="spCheckBtn"
+                title="Scan each file's SHA-1 hash against Modrinth's catalog">CHECK UPDATES</button>
+              <button class="btn btn-primary btn-small" type="button" id="spUpdateAllBtn" hidden>UPDATE ALL</button>
+              <span class="muted small" id="spCheckStatus" hidden></span>
+            </div>
+            <div class="check-progress" id="spCheckProgress" hidden>
+              <div class="check-progress-track"><div class="check-progress-fill" id="spCheckProgressFill"></div></div>
+              <span class="check-progress-label" id="spCheckProgressLabel"></span>
+            </div>
+            <label class="installed-search"><input type="text" id="spInstalledSearch" aria-label="Search installed shaders" placeholder="Search installed shaders…" autocomplete="off" /></label>
+            <div class="mod-list" id="spList"><p class="muted">No shaders installed in this instance.</p></div>
+          </div>
+
+          <div class="card" id="instancePanelSpGet" hidden>
+            <h3>Get shaders</h3>
+            <div class="mod-search-block">
+              <h4>Modrinth — popular shaders &amp; search</h4>
+              <form class="mod-install" id="spSearchForm">
+                <input type="search" id="spSearchInput" spellcheck="false"
+                  placeholder="e.g. BSL, complementary — leave empty for popular" />
+                <button class="btn btn-primary" type="submit">SEARCH</button>
+              </form>
+              <p class="muted small import-error" id="spSearchError" hidden></p>
+              <div class="mod-results" id="spResults" hidden></div>
+            </div>
+          </div>
+
+          <div class="card" id="instancePanelUpdates" hidden>
+            <h3>Updates <span class="pill pill-muted" id="updCountPill">Not checked</span></h3>
+            <div class="panel-toolbar">
+              <span class="field-label">Update to</span>
+              <div class="dropdown" id="updVersionDropdown">
+                <button type="button" class="dropdown-toggle" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="dropdown-value">—</span>
+                </button>
+                <div class="dropdown-menu" hidden>
+                  <input type="search" class="dropdown-filter" placeholder="Type to filter…" spellcheck="false" />
+                  <ul class="dropdown-list" role="listbox"></ul>
+                  <p class="dropdown-empty muted small">Loading list…</p>
+                </div>
+              </div>
+              <input type="hidden" id="updVersion" value="" />
+              <button class="btn btn-small" type="button" id="updRevertBtn" hidden></button>
+              <button class="btn btn-small" type="button" id="updCheckBtn"
+                title="Scan every mod and shader against Modrinth for the selected version">CHECK UPDATES</button>
+              <button class="btn btn-primary btn-small" type="button" id="updConfirmBtn" hidden>UPDATE SELECTED</button>
+              <span class="muted small" id="updCheckStatus" hidden></span>
+            </div>
+            <div class="check-progress" id="updCheckProgress" hidden>
+              <div class="check-progress-track"><div class="check-progress-fill" id="updCheckProgressFill"></div></div>
+              <span class="check-progress-label" id="updCheckProgressLabel"></span>
+            </div>
+            <div class="upd-list" id="updList">
+              <p class="muted">No scan yet — press CHECK UPDATES to scan mods and shaders for the selected version.</p>
+            </div>
+            <div class="upd-removed" id="updRemoved" hidden>
+              <div class="upd-removed-head">
+                <h4 class="upd-group-title" id="updRemovedTitle">Removed — restorable</h4>
+                <button class="btn btn-small" type="button" id="updRestoreAllBtn">RESTORE ALL</button>
+              </div>
+              <div class="upd-removed-list" id="updRemovedList"></div>
+            </div>
+          </div>
+
+          <div class="card" id="instancePanelSettings" hidden>
+            <h3>Settings</h3>
+            <form id="instanceSettingsForm">
+              <label class="field">
+                <span class="field-label">Name</span>
+                <input type="text" id="isName" maxlength="80" required spellcheck="false" />
+              </label>
+              <div class="grid grid-2">
+                <label class="field">
+                  <span class="field-label">Memory min</span>
+                  <input type="text" id="isMemMin" spellcheck="false" placeholder="512M" />
+                </label>
+                <label class="field">
+                  <span class="field-label">Memory max</span>
+                  <input type="text" id="isMemMax" spellcheck="false" placeholder="4096M" />
+                </label>
+              </div>
+              <label class="field">
+                <span class="field-label">Extra JVM arguments</span>
+                <input type="text" id="isJvmArgs" spellcheck="false"
+                  placeholder="-XX:+UseCompactObjectHeaders -XX:+AlwaysPreTouch -XX:+UseStringDeduplication -XX:+UseZGC" />
+              </label>
+              <p class="muted small">Mojang default-user-jvm flags load here when available. Save this field to apply them; removed flags are not passed to Java. Space separated; wrap values that contain spaces in quotes.</p>
+              <label class="field" id="isPortField" hidden>
+                <span class="field-label">Server port</span>
+                <input type="text" id="isPort" inputmode="numeric" spellcheck="false" placeholder="25565" />
+              </label>
+              <table class="table">
+                <tbody>
+                  <tr><th>Instance id</th><td id="isId">—</td></tr>
+                  <tr><th>Loader</th><td id="isLoader">—</td></tr>
+                  <tr><th>Java</th><td id="isJava">—</td></tr>
+                </tbody>
+              </table>
+              <button class="btn btn-primary" type="submit">SAVE</button>
+            </form>
+            <p class="muted small import-error" id="instanceSettingsError" hidden></p>
+            <section class="server-properties-section" id="serverPropertiesSection" hidden>
+              <h4>server.properties</h4>
+              <p class="muted small">Edit all values from server.properties. Every value uses a text field; most changes take effect after restarting the server.</p>
+              <form id="serverPropertiesForm">
+                <div class="grid grid-2" id="serverPropertiesFields"></div>
+                <div class="panel-toolbar server-properties-actions">
+                  <button class="btn btn-primary" id="serverPropertiesSaveBtn" type="submit">SAVE SERVER SETTINGS</button>
+                  <button class="btn" id="serverPropertiesReloadBtn" type="button">RELOAD</button>
+                  <span class="muted small" id="serverPropertiesStatus" role="status" aria-live="polite" hidden></span>
+                </div>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-create" data-view-panel="create" hidden>
+          <div class="view-head view-head-row">
+            <div>
+              <button class="link-back" id="createBackBtn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3.5M7.5 4 3.5 8l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> <span id="createBackLabel">Instances</span></button>
+              <h1 id="createTitle">Create Instance</h1>
+              <p class="muted" id="createSubtitle">Name it, pick a Minecraft version and a loader, then hit CREATE.</p>
+            </div>
+          </div>
+          <div class="card create-card">
+            <form id="createForm">
+              <label class="field">
+                <span class="field-label">Name</span>
+                <input type="text" id="createName" maxlength="80" placeholder="My Pack" required spellcheck="false" />
+              </label>
+              <div class="grid grid-2">
+                <div class="field">
+                  <span class="field-label">Minecraft version</span>
+                  <div class="dropdown" id="createMcDropdown">
+                    <button type="button" class="dropdown-toggle" aria-haspopup="listbox" aria-expanded="false">
+                      <span class="dropdown-value"></span>
+                    </button>
+                    <div class="dropdown-menu" hidden>
+                      <input type="search" class="dropdown-filter" placeholder="Type to filter…" spellcheck="false" />
+                      <ul class="dropdown-list" role="listbox"></ul>
+                      <p class="dropdown-empty muted small">Loading list…</p>
+                    </div>
+                  </div>
+                  <input type="hidden" id="createMc" value="" />
+                </div>
+                <div class="field">
+                  <span class="field-label">Loader version</span>
+                  <div class="dropdown" id="createFabricDropdown">
+                    <button type="button" class="dropdown-toggle" aria-haspopup="listbox" aria-expanded="false">
+                      <span class="dropdown-value"></span>
+                    </button>
+                    <div class="dropdown-menu" hidden>
+                      <input type="search" class="dropdown-filter" placeholder="Type to filter…" spellcheck="false" />
+                      <ul class="dropdown-list" role="listbox"></ul>
+                      <p class="dropdown-empty muted small">Loading list…</p>
+                    </div>
+                  </div>
+                  <input type="hidden" id="createFabric" value="" />
+                  <p class="muted small">Fabric loader .jar for client &amp; server is downloaded from <code>https://maven.fabricmc.net/</code> (metadata: <code>https://meta.fabricmc.net/v2</code>) — vanilla Minecraft jars from <code>https://piston-meta.mojang.com/</code>.</p>
+                </div>
+              </div>
+              <p class="muted small import-error" id="createError" hidden></p>
+              <div class="form-actions">
+                <button class="btn" id="createCancelBtn" type="button">CANCEL</button>
+                <button class="btn btn-primary" id="createSubmitBtn" type="submit">CREATE</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="view" id="view-settings" data-view-panel="settings" hidden>
+          <div class="view-head">
+            <h1>Settings</h1>
+          </div>
+
+          <div class="card">
+            <h3>Launcher</h3>
+            <table class="table" id="configTable">
+              <tbody>
+                <tr><th>Version</th><td data-config="version">—</td></tr>
+                <tr><th>Data directory</th><td data-config="dataDir">—</td></tr>
+                <tr><th>Instances directory</th><td data-config="instancesDir">—</td></tr>
+                <tr><th>Cache directory</th><td data-config="cacheDir">—</td></tr>
+                <tr><th>Java runtime</th><td data-config="javaRuntime">—</td></tr>
+              </tbody>
+            </table>
+
+            <form id="serverConfigForm">
+              <div class="grid grid-2">
+                <label class="field">
+                  <span class="field-label">Host</span>
+                  <input type="text" id="cfgHost" spellcheck="false" required placeholder="127.0.0.1" />
+                </label>
+                <label class="field">
+                  <span class="field-label">Port</span>
+                  <input type="text" id="cfgPort" inputmode="numeric" required />
+                </label>
+              </div>
+              <div class="field">
+                <span class="field-label">Log level</span>
+                <div class="dropdown" id="cfgLogLevelDropdown">
+                  <button type="button" class="dropdown-toggle" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="dropdown-value">info</span>
+                  </button>
+                  <div class="dropdown-menu" hidden>
+                    <ul class="dropdown-list" role="listbox"></ul>
+                    <p class="dropdown-empty muted small">No entries</p>
+                  </div>
+                </div>
+                <input type="hidden" id="cfgLogLevel" value="info" />
+              </div>
+              <button class="btn btn-primary" type="submit">SAVE</button>
+            </form>
+            <p class="muted small import-error" id="serverConfigError" hidden></p>
+          </div>
+
+          <div class="card">
+            <h3>Data directory</h3>
+            <p class="muted small">
+              Move every instance, account, export and setting to a new folder. TML keeps using
+              the current folder until you restart it.
+            </p>
+            <form id="dataDirForm">
+              <label class="field">
+                <span class="field-label">New data directory</span>
+                <input type="text" id="cfgDataDir" spellcheck="false" autocomplete="off" placeholder="/path/to/tml-data" required />
+              </label>
+              <button class="btn btn-primary" type="submit">MOVE DATA</button>
+            </form>
+            <p class="muted small import-error" id="dataDirError" hidden></p>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <h3>Java Runtime <span class="pill pill-muted" id="javaRtPill">…</span></h3>
+              <p class="muted small">
+                Microsoft Java runtimes for Linux — PLAY uses the selected downloaded version.
+              </p>
+              <p class="muted small" id="javaRtHint" hidden></p>
+              <div class="dropdown" id="javaRtDropdown">
+                <button type="button" class="dropdown-toggle" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="dropdown-value">Select a runtime…</span>
+                </button>
+                <div class="dropdown-menu" hidden>
+                  <ul class="dropdown-list" role="listbox"></ul>
+                  <p class="dropdown-empty muted small">Loading list…</p>
+                </div>
+              </div>
+              <input type="hidden" id="javaRtValue" value="" />
+              <table class="table">
+                <tbody>
+                  <tr><th>Java</th><td id="javaRtVersion">…</td></tr>
+                  <tr><th>Released</th><td id="javaRtReleased">…</td></tr>
+                  <tr><th>Status</th><td id="javaRtState">…</td></tr>
+                </tbody>
+              </table>
+              <div class="java-card-actions">
+                <button class="btn btn-primary" id="javaRtActionBtn" type="button">SELECT</button>
+                <button class="btn btn-danger" id="javaRtDeleteBtn" type="button" hidden>DELETE</button>
+              </div>
+              <p class="muted small import-error" id="javaRtError" hidden></p>
+            </div>
+            <div class="card">
+              <h3>Accounts</h3>
+              <p class="muted">Sign in with a Microsoft account from the sidebar.</p>
+              <form id="offlineNameForm">
+                <label class="field">
+                  <span class="field-label">Offline name</span>
+                  <input type="text" id="cfgOfflineName" maxlength="16" spellcheck="false" autocomplete="off" placeholder="Player" />
+                </label>
+                <p class="muted small">Used while signed out — 3–16 characters (a–z, A–Z, 0–9, _). Hidden once you sign in.</p>
+                <button class="btn btn-primary" type="submit">SAVE</button>
+              </form>
+              <p class="muted small import-error" id="offlineNameError" hidden></p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Server</h3>
+            <dl class="facts" id="serverFacts">
+              <div><dt>Endpoint</dt><dd id="factEndpoint">—</dd></div>
+              <div><dt>Uptime</dt><dd id="factUptime">—</dd></div>
+              <div><dt>Node</dt><dd id="factNode">—</dd></div>
+              <div><dt>Platform</dt><dd id="factPlatform">—</dd></div>
+            </dl>
+          </div>
+
+          <div class="card">
+            <h3>Network access</h3>
+            <p class="muted small">
+              Every remote host TML may reach — fixed by an allowlist and used
+              only when the matching feature runs; any other host is refused.
+              The UI itself talks only to this machine, its one remote image
+              source being Modrinth icons (pinned by the page's
+              Content-Security-Policy). No telemetry, no analytics.
+            </p>
+            <table class="table" id="networkSources">
+              <tbody>
+                <tr><td class="muted small">Loading…</td></tr>
+              </tbody>
+            </table>
+            <p class="muted small">
+              Opened in your own browser during sign-in:
+              <strong>microsoft.com/link</strong>.
+              Never contacted: <strong>textures.minecraft.net</strong> (skins
+              are read from the local cache) and <strong>account.mojang.com</strong>
+              (only a comment inside <code>eula.txt</code>).
+              The running game makes its own connections, as any Minecraft
+              client does.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="launch-overlay" id="launchOverlay" hidden>
+    <div class="launch-box" role="status" aria-live="polite">
+      <p class="launch-title" id="launchTitle">Launching…</p>
+      <p class="launch-stage" id="launchStage">Preparing…</p>
+      <div class="progress-track" id="launchTrack">
+        <div class="progress-fill" id="launchProgressFill"></div>
+      </div>
+      <p class="launch-meta"><span id="launchPercent">—</span></p>
+    </div>
+  </div>
+
+  <div class="launch-overlay" id="javaOverlay" hidden>
+    <div class="launch-box" role="status" aria-live="polite">
+      <p class="launch-title" id="javaOverlayTitle">Downloading Java runtime…</p>
+      <p class="launch-stage" id="javaOverlayStage">Preparing…</p>
+      <div class="progress-track">
+        <div class="progress-fill" id="javaOverlayFill"></div>
+      </div>
+      <p class="launch-meta"><span id="javaOverlayPercent">—</span></p>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" hidden>
+    <div class="modal card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+      <h2 id="confirmTitle">Confirm</h2>
+      <p class="muted" id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button class="btn" id="confirmCancelBtn" type="button">CANCEL</button>
+        <button class="btn btn-danger" id="confirmOkBtn" type="button">DELETE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- banner หลังเปลี่ยน data dir — ขึ้นจนกว่าจะ restart backend (renderConfig จัดการเอง) -->
+  <div class="pending-banner" id="pendingBanner" hidden>
+    <span>Data directory changed — restart TML to start using it.</span>
+    <button class="pending-banner-close" id="pendingBannerClose" type="button" aria-label="Dismiss">&times;</button>
+  </div>
+
+  <!-- หน้า error แยก — backend หลุด = overlay ทับทั้งจอ (ตรา offline: วงแหวน + plug ขาด + pulse) -->
+  <div class="disconnect-page" id="disconnectPage" hidden>
+    <div class="disconnect-box">
+      <svg class="disconnect-art" viewBox="0 0 320 240" fill="none" aria-hidden="true">
+        <circle class="dc-pulse" cx="160" cy="120" r="100" stroke-width="2" />
+        <circle class="dc-ring" cx="160" cy="120" r="112" stroke-width="2" stroke-dasharray="3 11" />
+        <circle class="dc-seat" cx="160" cy="120" r="86" />
+        <g class="dc-emblem" transform="translate(160 120) scale(0.78) translate(-130 -70)">
+          <path class="dc-cable" d="M66 70 C38 70 26 96 6 102" />
+          <path class="dc-cable" d="M194 70 C222 70 234 96 254 102" />
+          <rect class="dc-body" x="66" y="52" width="40" height="36" rx="5" />
+          <rect class="dc-prong" x="106" y="57" width="14" height="8" rx="2" />
+          <rect class="dc-prong" x="106" y="75" width="14" height="8" rx="2" />
+          <rect class="dc-body" x="154" y="52" width="40" height="36" rx="5" />
+          <rect class="dc-prong" x="140" y="57" width="14" height="8" rx="2" />
+          <rect class="dc-prong" x="140" y="75" width="14" height="8" rx="2" />
+          <path class="dc-spark" d="M134 38 L118 74 H129 L123 104 L143 66 H131 L138 38 Z" />
+          <rect class="dc-chip" x="112" y="28" width="7" height="7" transform="rotate(45 115.5 31.5)" />
+          <rect class="dc-chip" x="146" y="104" width="7" height="7" transform="rotate(45 149.5 107.5)" />
+        </g>
+      </svg>
+      <h1>DISCONNECTED</h1>
+      <p class="muted">Cannot reach the TML backend.</p>
+      <button class="btn btn-primary disconnect-retry" id="disconnectRetryBtn" type="button">RETRY</button>
+    </div>
+  </div>
+
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="importModal" hidden>
+    <div class="modal card" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+      <h2 id="importTitle">Import Instance</h2>
+
+      <div id="importStep1">
+        <p class="muted">Select a <code>.zip</code> exported from TML.</p>
+        <p class="wizard-path"><span class="is-active">Select .zip</span><span class="wizard-arrow"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Validate</span><span class="wizard-arrow"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Instance Name</span><span class="wizard-arrow"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Import</span></p>
+        <div class="import-pick">
+          <button class="btn choose-file-btn" type="button" id="importChooseBtn">
+            <svg class="choose-file-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 10.5V2.75M5 5.25 8 2.25l3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M2.75 9.75v3.5h10.5v-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>CHOOSE FILE</span>
+          </button>
+        </div>
+        <input type="file" id="importFile" accept=".zip,application/zip" hidden />
+        <p class="muted small import-error" id="importError" hidden></p>
+      </div>
+
+      <div id="importStep2" hidden>
+        <p class="wizard-path"><span class="is-done">Select .zip</span><span class="wizard-arrow"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="is-active">Validate</span><span class="wizard-arrow"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Instance Name</span><span class="wizard-arrow"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Import</span></p>
+        <div class="import-summary card-inner" id="importSummary"></div>
+        <label class="field">
+          <span class="field-label">Instance Name</span>
+          <input type="text" id="importName" maxlength="80" spellcheck="false" />
+        </label>
+      </div>
+
+      <div id="importStep3" hidden>
+        <div class="import-done">
+          <div class="empty-glyph" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 16 16"><path d="M2.5 8.5 6.5 12.5 13.5 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>Import complete</h3>
+          <p class="import-done-name" id="importDoneName">—</p>
+          <p class="muted" id="importDoneMeta">—</p>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn" id="importCancelBtn" type="button">CANCEL</button>
+        <button class="btn" id="importBrowseBtn" type="button" hidden>SELECT ANOTHER</button>
+        <button class="btn btn-primary" id="importConfirmBtn" type="button" hidden>IMPORT</button>
+        <button class="btn btn-primary" id="importDoneBtn" type="button" hidden>DONE</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="exportModal" hidden>
+    <div class="modal card" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+      <h2 id="exportTitle">Export Instance</h2>
+      <p class="muted small" id="exportSubtitle">—</p>
+      <form id="exportForm">
+        <label class="field">
+          <span class="field-label">Folder path</span>
+          <input type="text" id="exportPath" spellcheck="false" placeholder="/home/you/exports" required />
+        </label>
+        <label class="field">
+          <span class="field-label">File name</span>
+          <input type="text" id="exportName" maxlength="150" spellcheck="false" required />
+        </label>
+        <p class="muted small">Saved as <code id="exportPreview">—</code></p>
+        <p class="muted small import-error" id="exportError" hidden></p>
+        <div class="modal-actions">
+          <button class="btn" id="exportCancelBtn" type="button">CANCEL</button>
+          <button class="btn btn-primary" type="submit">EXPORT</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="authModal" hidden>
+    <div class="modal card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <h2 id="authTitle">Microsoft Account</h2>
+
+      <div id="authSignedOut" hidden>
+
+        <div id="authCodeStep" hidden>
+          <div class="auth-code-row">
+            <div class="auth-code" id="authUserCode">————</div>
+            <button class="btn auth-copy-btn" id="authCopyBtn" type="button">COPY</button>
+          </div>
+          <p class="muted">
+            A new TML window opens — the code is copied to your clipboard,
+            paste it there. If no window appeared, open
+            <span id="authLink">microsoft.com/link</span>
+            and paste the code:
+          </p>
+          <p class="small muted" id="authMessage"></p>
+          <p class="small auth-waiting" id="authWaiting" hidden>Waiting for approval…</p>
+        </div>
+
+        <p class="muted small import-error" id="authError" hidden></p>
+
+        <div class="modal-actions">
+          <button class="btn" id="authCancelBtn" type="button">CANCEL</button>
+          <button class="btn btn-primary" id="authStartBtn" type="button">START SIGN IN</button>
+        </div>
+      </div>
+
+      <div id="authSignedIn" hidden>
+        <dl class="facts" id="authFacts"></dl>
+        <p class="muted small import-error" id="authSessionError" hidden></p>
+
+        <p class="muted small">Change your skin from the <strong>SKIN</strong> button next to your name in the sidebar.</p>
+
+        <div class="modal-actions">
+          <button class="btn" id="authCloseBtn" type="button">CLOSE</button>
+          <button class="btn btn-danger" id="authSignOutBtn" type="button">SIGN OUT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="skinOverlay" hidden>
+    <div class="modal card skin-overlay" role="dialog" aria-modal="true" aria-labelledby="skinOverlayTitle">
+      <h2 id="skinOverlayTitle">Skin</h2>
+      <p class="muted small" id="skinOverlayMeta">Loading the skin in use…</p>
+      <canvas id="skinOverlayCanvas" width="440" height="400"></canvas>
+
+      <div class="skin-file-row">
+        <button class="btn choose-file-btn" type="button" id="skinChooseBtn">
+          <svg class="choose-file-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 10.5V2.75M5 5.25 8 2.25l3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M2.75 9.75v3.5h10.5v-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>CHOOSE FILE</span>
+        </button>
+        <span class="muted small" id="skinFileName">No file chosen</span>
+        <button class="btn btn-primary" id="skinUploadBtn" type="button" disabled>UPLOAD SKIN</button>
+        <input type="file" id="skinOverlayFile" accept="image/png,.png" hidden />
+      </div>
+
+      <div class="field">
+          <span class="field-label">Model</span>
+        <div class="dropdown" id="skinVariantDropdown">
+          <button type="button" class="dropdown-toggle" aria-haspopup="listbox" aria-expanded="false">
+            <span class="dropdown-value">Classic (wide arms)</span>
+          </button>
+          <div class="dropdown-menu" hidden>
+            <ul class="dropdown-list" role="listbox"></ul>
+            <p class="dropdown-empty muted small">No entries</p>
+          </div>
+        </div>
+        <input type="hidden" id="skinVariantValue" value="classic" />
+      </div>
+
+      <p class="muted small import-error" id="skinError" hidden></p>
+
+      <div class="modal-actions skin-actions">
+        <button class="btn btn-danger" id="skinResetBtn" type="button">RESET TO DEFAULT</button>
+        <button class="btn" id="skinOverlayClose" type="button">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="versionPickModal" hidden>
+    <div class="modal card" role="dialog" aria-modal="true" aria-labelledby="versionPickTitle">
+      <h2 id="versionPickTitle">Choose a version</h2>
+      <p class="muted small" id="versionPickMeta">—</p>
+      <p class="mod-side-warning version-pick-side-warning" id="versionPickSideWarning" role="alert" hidden></p>
+      <div class="version-pick-list" id="versionPickList"></div>
+      <p class="muted small import-error" id="versionPickError" hidden></p>
+      <div class="modal-actions">
+        <button class="btn" id="versionPickCancelBtn" type="button">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js?v=1"></script>
+</body>
+</html>

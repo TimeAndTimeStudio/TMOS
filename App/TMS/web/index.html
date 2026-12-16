@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <style>html,body{background:#0a0a0a;color-scheme:dark}</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>TMS — Time Mini Stream</title>
+  <link rel="stylesheet" href="/css/style.css?v=7" />
+  <link rel="preload" href="/fonts/kanit/Kanit-Regular.ttf" as="font" type="font/ttf" crossorigin />
+
+
+</head>
+<body>
+  <div class="app">
+    <header class="toolbar">
+      
+      <div class="toolbar-title"><span class="pill" id="statePill" data-state="idle" hidden>IDLE</span></div>
+      <div class="tts-status" id="ttsQueue" data-state="stopped" role="status" aria-live="polite" title="TikTok comment TTS status">Stopped · Queue 0 · Played 0 · Failed 0</div>
+      <button type="button" class="btn" id="ttsSettingsBtn">TTS Settings</button>
+      <button type="button" class="btn" id="ttsToggleBtn" aria-pressed="false" disabled>Start TTS</button>
+      <button type="button" class="btn btn-primary" id="startBtn" disabled>Start stream</button>
+    </header>
+    <main class="studio-layout">
+      <section class="stage-column" aria-label="Stream preview">
+        <section class="panel preview-panel">
+          <div class="panel-head"><h1>Screen preview</h1><span id="captureMeta" class="subtle">Screen off</span></div>
+          <div class="preview-frame" id="previewFrame">
+            <canvas id="preview" aria-label="Server-captured screen preview"></canvas>
+            <div id="androidLayer" class="scene-layer android-layer" role="group" aria-label="Android scene layer" tabindex="0" hidden><canvas id="androidPreview" aria-label="Android screen preview"></canvas></div>
+            <div id="overlayLayers" class="overlay-layers"></div>
+          </div>
+          <span id="micMeta" hidden></span>
+
+        </section>
+        <section class="panel stats-panel" id="streamOverview" aria-label="Stream statistics" hidden>
+          <div class="panel-head"><h2>Stream overview</h2><span class="subtle" id="statState" hidden>idle</span></div>
+          <dl class="stats-grid">
+            <div><dt>Duration</dt><dd id="statUptime">—</dd></div>
+            <div><dt>Encoded frame rate</dt><dd><span id="statFps">—</span><small> FPS</small></dd></div>
+            <div><dt>Encoded video bitrate</dt><dd><span id="statKbps">—</span><small> kbps</small></dd></div>
+            <div><dt>Frames encoded</dt><dd id="statFrames">—</dd></div>
+          </dl>
+          <dl class="stream-details"><div><dt>Dropped frames</dt><dd id="statDropped">—</dd></div><div><dt>Encoder</dt><dd id="statEncoder">—</dd></div><div><dt>Destination</dt><dd id="statTarget">—</dd></div></dl>
+        </section>
+        <p class="notice" id="notice" role="status" aria-live="polite"></p>
+      </section>
+      <aside class="controls-column" aria-label="Stream controls">
+        <section class="panel scene-panel">
+          <div class="panel-head"><h2>Scene</h2></div>
+          <div class="panel-body">
+            <label class="field-label" for="sceneSelect">Source</label><select id="sceneSelect"><option value="screen">Screen</option><option value="android">Android · scrcpy</option></select>
+            <div id="screenControls">
+              <label class="field-label" for="displaySelect">DRM/KMS display</label>
+              <div class="input-row"><select id="displaySelect" aria-label="DRM/KMS display"><option value="">Loading displays…</option></select><button type="button" class="btn btn-small" id="displayRefresh">Refresh</button></div>
+              <button type="button" class="btn" id="captureBtn">Capture screen</button>
+              <div class="control-block recording-control">
+                <div class="control-heading"><label for="recordBtn">Screen recording</label><output id="recordTime">00:00</output></div>
+                <button type="button" class="btn" id="recordBtn" disabled>Record screen</button>
+                <p class="hint" id="recordMeta">1920×1080 · 60 fps · H.264 MP4. Start capture first; RTMP is not required.</p>
+              </div>
+            </div>
+            <div class="control-block system-audio-control">
+              <div class="control-heading"><label for="systemVolume">Desktop output volume</label><output id="systemVolumeValue">100%</output></div>
+              <input id="systemVolume" type="range" min="0" max="200" step="5" value="100" aria-describedby="systemAudioHint" />
+              <div class="meter-label"><span>Captured output level</span><output id="desktopLevel">−∞ dBFS</output></div>
+              <div class="meter" role="meter" aria-label="Captured desktop output level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="desktopMeterTrack"><div class="meter-fill" id="desktopMeter"></div></div>
+              <p class="hint" id="systemAudioHint">Shows desktop output captured by TMS while previewing or streaming, including Android audio routed to the desktop.</p>
+            </div>
+            <div id="androidControls" hidden>
+              <label class="field-label" for="androidDevice">Android device</label>
+              <div class="input-row"><select id="androidDevice"><option value="">Connect an Android device</option></select><button class="btn btn-small" id="androidRefresh" type="button">Refresh</button></div>
+              <label class="field-label" for="androidBitrate">Video bitrate</label><select id="androidBitrate"><option value="50000000">50 Mbps · recommended</option><option value="24000000">24 Mbps</option><option value="12000000">12 Mbps</option><option value="8000000">8 Mbps</option><option value="4000000">4 Mbps</option></select>
+              <button class="btn" id="androidConnect" type="button">Connect</button>
+              <button class="btn" id="androidUpdate" type="button">Update scrcpy</button>
+              <p class="hint" id="androidFpsMeta">Target 60 FPS · Android frames 0 FPS</p>
+              <p class="hint">USB debugging required. Drag the image to move it; drag a corner to resize.</p>
+            </div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Destination</h2><span class="subtle">RTMP</span></div>
+          <div class="panel-body">
+            <label class="field-label" for="rtmpInput">Stream URL</label>
+            <div class="input-row"><input id="rtmpInput" type="text" spellcheck="false" autocomplete="off" placeholder="rtmp://server/app/streamkey" /><button type="button" class="btn btn-small" id="saveBtn">Save</button></div>
+            <label class="field-label" for="qualitySelect">Frame rate for all sources</label>
+            <select id="qualitySelect"></select>
+            <p class="hint">30 or 60 FPS applies to screen capture, Android, overlays, preview, and RTMP output. Change it before starting a stream.</p>
+          </div>
+        </section>
+        <section class="panel recordings-panel">
+          <div class="panel-head"><h2>Recordings</h2><button type="button" class="btn btn-small" id="recordingsRefresh">Refresh</button></div>
+          <div class="panel-body">
+            <p class="hint" id="recordingsEmpty">No recordings yet. Files are saved as MP4 in the recordings folder.</p>
+            <ul class="recordings-list" id="recordingsList"></ul>
+          </div>
+        </section>
+        <section class="panel overlay-panel">
+          <div class="panel-head"><h2>Web overlays</h2><button class="btn btn-small" id="overlayAdd" type="button">+ Add</button></div>
+          <div class="panel-body">
+            <div id="overlayList" class="overlay-list" aria-label="Web overlay layers"></div>
+            <div id="overlayControls" hidden>
+            <div class="overlay-actions"><label class="overlay-enable"><input type="checkbox" id="overlayEnabled" /> Show</label><button class="btn btn-small" id="overlay-up" type="button">Move up</button><button class="btn btn-small" id="overlay-down" type="button">Move down</button><button class="btn btn-small" id="overlayRemove" type="button">Remove</button></div>
+            <label class="field-label" for="overlayName">Name</label><input id="overlayName" type="text" maxlength="100" autocomplete="off" />
+            <label class="field-label" for="overlayUrl">Overlay URL</label>
+            <div class="input-row"><input id="overlayUrl" type="text" placeholder="https://example.com/overlay" autocomplete="off" spellcheck="false" /><button class="btn btn-small" id="overlayLoad" type="button">Load</button></div>
+            <label class="field-label" for="overlay-opacity">Opacity</label><input id="overlay-opacity" type="range" min="0" max="100" value="100" />
+            <button class="btn btn-small" id="overlayResetCrop" type="button">Reset crop</button>
+            <p class="hint">Drag to move. Drag a corner to resize. Shift + drag restores and keeps the original proportions. Ctrl + drag a corner to crop. The first item in the list is on top.</p>
+            </div>
+          </div>
+        </section>
+        <section class="panel microphone-panel">
+          <div class="panel-head"><h2>Microphone</h2><button type="button" class="btn btn-small" id="micBtn">Turn on</button></div>
+          <div class="panel-body">
+            <label class="field-label" for="micSelect">Microphone</label>
+            <select id="micSelect" aria-label="Microphone input device" disabled></select>
+            <div class="meter-label"><span>Input level</span><output id="micLevel">−∞ dBFS</output></div>
+            <div class="meter" role="meter" aria-label="Microphone input level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meterTrack"><div class="meter-fill" id="micMeter"></div><span class="gate-marker" id="gateMarker" hidden></span></div>
+            <div class="meter-scale"><span>Quiet</span><span id="gateState" hidden>Microphone off</span><span>Loud</span></div>
+            <div class="control-block">
+              <div class="control-heading"><label for="micVolume">Microphone sensitivity</label><output id="gainValue">150%</output></div>
+              <input id="micVolume" type="range" min="0" max="400" step="5" value="150" aria-describedby="sensitivityHint" />
+              <div class="range-labels"><span>0%</span><span>100%</span><span>400%</span></div>
+              <p class="hint" id="sensitivityHint">Adjust how strongly your microphone picks up your voice.</p>
+            </div>
+            <div class="control-block">
+              <div class="control-heading"><label for="gateLevel">Voice threshold</label><output id="gateValue">Off</output></div>
+              <input id="gateLevel" type="range" min="0" max="100" step="1" value="0" aria-describedby="gateHint" />
+              <div class="calibration-row"><p class="hint" id="gateHint">Cut quiet background sound between words.</p><button class="btn btn-ghost btn-small" id="calibrateBtn" type="button" disabled>Auto tune</button></div>
+            </div>
+            <div class="control-block">
+              <div class="control-heading"><label for="nearVoice">Close voice focus</label><output id="nearVoiceValue">40%</output></div>
+              <input id="nearVoice" type="range" min="0" max="100" step="1" value="40" />
+              <p class="hint">Raise to reject quieter voices in the background. Lower if your own voice gets cut off.</p>
+            </div>
+            <div class="noise-control">
+              <label class="switch-row" for="nsToggle"><span><strong>Voice noise reduction</strong><small>Reduce wind, fans and non-speech sounds.</small></span><input type="checkbox" id="nsToggle" checked /><span class="switch" aria-hidden="true"></span></label>
+              <p class="hint">TMS noise reduction with wind filtering and speech detection. The meter shows processed output.</p>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+    <main class="tts-settings-page" id="ttsSettingsPage" hidden>
+      <section class="panel tts-settings-panel">
+        <div class="panel-head"><h1>TTS Settings</h1><span class="subtle" id="ttsState">Stopped</span></div>
+        <div class="panel-body tts-settings-body">
+          <div class="tts-settings-grid">
+            <div class="tts-settings-group"><h2>TikTok gateway</h2>
+              <label class="field-label" for="tiktokUsername">TikTok username</label><input id="tiktokUsername" type="text" autocomplete="off" placeholder="username (without @)" />
+              <label class="field-label" for="eulerKey">EulerStream API key</label><input id="eulerKey" type="password" autocomplete="new-password" placeholder="Enter EulerStream API key" />
+              <p class="hint">The gateway starts 10 seconds after you press Start TTS. Your API key is stored locally with owner-only permissions.</p>
+            </div>
+            <div class="tts-settings-group"><h2>Azure Speech</h2>
+              <label class="field-label" for="ttsKey">Azure Speech key</label><input id="ttsKey" type="password" autocomplete="new-password" placeholder="Enter Azure Speech key" />
+              <p class="hint">Voice: Thai · Premwadee. Azure region: Southeast Asia.</p>
+              <div class="control-block">
+                <div class="control-heading"><label for="ttsRate">Reading speed</label><output id="ttsRateValue">100%</output></div>
+                <input id="ttsRate" type="range" min="0" max="100" step="1" value="50" aria-describedby="ttsRateHint" />
+                <div class="range-labels tts-speed-labels"><span>50%</span><span>100%</span><span>200%</span></div>
+                <p class="hint" id="ttsRateHint">Set speech speed from half speed to double speed.</p>
+              </div>
+            </div>
+          </div>
+          <div class="tts-settings-actions"><button class="btn" id="ttsSave" type="button">Save settings</button></div>
+          <div class="tts-test-row"><label class="field-label" for="ttsTestText">Test speech</label><div class="input-row"><input id="ttsTestText" type="text" maxlength="200" placeholder="Type a sentence" /><button class="btn btn-small" id="ttsTest" type="button">Play test</button></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="/js/app.js?v=8"></script>
+</body>
+</html>

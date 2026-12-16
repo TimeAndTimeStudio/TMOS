@@ -1,0 +1,15 @@
+# log/config ของผู้ใช้ — data dir จริงอยู่ที่ ~/.tmt (นอก repo) ไม่ต้อง ignore
+
+node_modules/
+*.tgz
+
+# output ของ pack.sh — ของใหญ่ ไม่ต้องเข้า git
+dist/
+
+# pty helper ที่ build.sh คอมไพล์ไว้ — สร้างใหม่ได้ทุก build ไม่ต้องเข้า git
+bin/
+
+# clone ของ TMA — build.sh โคลนใหม่ทุกรันเอง ไม่ต้องเข้า git
+tma/
+
+.DS_Store

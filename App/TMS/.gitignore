@@ -1,0 +1,13 @@
+# runtime data ของผู้ใช้ — ห้ามเข้า git เด็ดขาด
+tms-data/
+
+node_modules/
+*.tgz
+
+# output ของ pack.sh — ของใหญ่ ไม่ต้องเข้า git
+dist/
+
+# clone ของ TMA — build.sh โคลนใหม่ทุกรันเอง ไม่ต้องเข้า git
+tma/
+
+.DS_Store
