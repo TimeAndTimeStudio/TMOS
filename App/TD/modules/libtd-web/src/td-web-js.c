@@ -824,6 +824,28 @@ static td_js_node *parse_postfix(parser *p) {
   td_js_node *n = parse_primary(p);
   while (!p->failed && n != NULL) {
     if (accept(p, ".") || accept(p, "?.")) {
+      if (peek_is(p, "(")) {
+        /* optional call: fn?.(args) */
+        td_js_node *c = node_new(TD_JS_CALL);
+        node_push(c, n, NULL);
+        advance(p);
+        while (!p->failed && !peek_is(p, ")")) {
+          if (accept(p, "...")) {
+            td_js_node *sp = node_new(TD_JS_UNARY);
+            snprintf(sp->op, sizeof(sp->op), "spread");
+            node_push(sp, parse_expression(p), NULL);
+            node_push(c, sp, NULL);
+          } else {
+            node_push(c, parse_expression(p), NULL);
+          }
+          if (!accept(p, ",")) {
+            break;
+          }
+        }
+        (void)expect(p, ")");
+        n = c;
+        continue;
+      }
       td_js_node *m = node_new(TD_JS_MEMBER);
       if (m == NULL) {
         return n;
