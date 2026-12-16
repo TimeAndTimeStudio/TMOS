@@ -81,3 +81,26 @@
 - Push ครั้งแรก: commit ทั้ง repo (ยกเว้น build artifacts, nested `.git`,
   ไฟล์ enorme) แล้ว push `main`
 - หมายเหตุ: token ใช้เฉพาะการ push ครั้งนี้ ไม่บันทึกในไฟล์ repo
+## 7) P5 — ยุบ TMA → TMB (หลัง P4 ผ่าน)
+
+คำสั่งผู้ใช้ 2026-12-16: *"หลังจากทำตามแผนที่วางล่าสุดเสร็จ ให้ลบ TMA ออกและ
+เปลี่ยนชื่อเป็น TMB ในโฟลเดอร์นั้นต้องเหลือแค่ TMB"*
+
+ทำ **หลัง** engine C ผ่าน DoD ของ P4 เท่านั้น (ห้ามลบก่อน เพราะยังไม่มีตัวแทน):
+1. ลบ `App/TMA` (Chromium content-shell framework ที่แอป TM* ใช้อยู่)
+2. เปลี่ยนชื่อ runtime ที่เหลือเป็น **TMB** — ให้เหลือ runtime เดียวชื่อ TMB
+3. bundle แอปไม่ต้องพก Chromium ต่อแอปอีก; UI ของแอปใช้ engine C
+   (`libtd-web` + renderer) และ TMB เก็บไว้สำหรับงานที่ต้องใช้ Chromium/DRM
+4. `output/apps`: ให้เหลือ **TMB** เป็น runtime เดียว (bundle แอปอื่นเหลือ
+   C server + web assets + desktop/manifest)
+5. อัปเดต `td-full-rootfs.sh`, `tmos-app-stage.c`, `.desktop` และ gate ให้
+   สอดคล้อง (ห้ามมีชื่อ TMA เหลือ)
+
+สถานะ: **รอ P4** — ยังไม่ลบ TMA ในรอบนี้
+
+## 8) GitHub backup
+
+- Remote: `https://github.com/TimeAndTimeStudio/TMOS` (branch `main`)
+- License: **GPL-2.0-only** (`LICENSE`)
+- Push ทั้ง TMOS (ไม่ใช่แค่ `App/TD`) — 2026-12-16 push สำเร็จ
+- ไม่เก็บ PAT ไว้ในไฟล์หรือ remote URL; ใช้เฉพาะตอน push
