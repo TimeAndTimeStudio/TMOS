@@ -919,6 +919,16 @@ static value call_function(ctx *c, value fn, value *args, size_t argc) {
   if (fn.fn->native != 0) {
     int id = fn.fn->native;
     td_web_node *self = fn.fn->self_node;
+    if (id == 53) {
+      const char *cls = argc > 0 ? to_str(c, args[0]) : "";
+      int has = self != NULL && class_contains(self->class_name, cls);
+      if (has) {
+        class_remove(self, cls);
+      } else {
+        class_add(self, cls);
+      }
+      return v_bool(!has);
+    }
     if (id >= 50 && id <= 52) {
       const char *cls = argc > 0 ? to_str(c, args[0]) : "";
       if (id == 50) {
@@ -933,6 +943,9 @@ static value call_function(ctx *c, value fn, value *args, size_t argc) {
     }
     if (id == 5) {
       return v_undef();
+    }
+    if (id == 7) {
+      return v_str("");
     }
     if ((id == 66 || id == 67) && fn.fn->self_obj != NULL) {
       value holder = v_undef();
@@ -1069,7 +1082,7 @@ static value call_function(ctx *c, value fn, value *args, size_t argc) {
   for (size_t i = 0; i < params; i++) {
     td_js_node *param = node->kids[i];
     value v = i < argc ? args[i] : v_undef();
-    if (param->name != NULL) {
+    if (param != NULL && param->name != NULL) {
       scope_define(c, s, param->name, v);
     }
   }
@@ -1231,6 +1244,12 @@ static value str_method(ctx *c, const char *name, const char *s, value *args,
     const char *out = arena_str(c, buf);
     free(buf);
     return v_str(out);
+  }
+  if (strcmp(name, "exec") == 0) {
+    return v_undef(); /* RegExp objects are stored as their source text */
+  }
+  if (strcmp(name, "test") == 0) {
+    return v_bool(0);
   }
   if (strcmp(name, "localeCompare") == 0) {
     return v_num((double)strcmp(s, a0));
@@ -1594,6 +1613,17 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
       callee->kids[0]->name != NULL &&
       strcmp(callee->kids[0]->name, "URL") == 0) {
     return v_str("blob:stub");
+  }
+  if (callee->type == TD_JS_IDENT && callee->name != NULL &&
+      (strcmp(callee->name, "btoa") == 0 || strcmp(callee->name, "atob") == 0 ||
+       strcmp(callee->name, "escape") == 0 ||
+       strcmp(callee->name, "unescape") == 0 ||
+       strcmp(callee->name, "encodeURIComponent") == 0 ||
+       strcmp(callee->name, "decodeURIComponent") == 0 ||
+       strcmp(callee->name, "encodeURI") == 0 ||
+       strcmp(callee->name, "decodeURI") == 0)) {
+    value arg = n->nkids > 1 ? eval_expr(c, s, n->kids[1]) : v_undef();
+    return v_str(to_str(c, arg));
   }
   if (callee->type == TD_JS_IDENT && callee->name != NULL &&
       strcmp(callee->name, "URLSearchParams") == 0) {
@@ -2008,6 +2038,50 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
     }
     size_t margc = margc_pre;
     int handled = 0;
+    if (base.type == V_UNDEF || base.type == V_NULL) {
+      /* Optional values flowing into string helpers: behave like an empty
+       * value instead of failing the page on a missing key. */
+      if (strcmp(callee->name, "startsWith") == 0 ||
+          strcmp(callee->name, "endsWith") == 0 ||
+          strcmp(callee->name, "includes") == 0 ||
+          strcmp(callee->name, "has") == 0) {
+        return v_bool(0);
+      }
+      if (strcmp(callee->name, "trim") == 0 ||
+          strcmp(callee->name, "toLowerCase") == 0 ||
+          strcmp(callee->name, "toUpperCase") == 0 ||
+          strcmp(callee->name, "toString") == 0) {
+        return v_str("");
+      }
+      if (strcmp(callee->name, "remove") == 0 ||
+          strcmp(callee->name, "append") == 0 ||
+          strcmp(callee->name, "appendChild") == 0 ||
+          strcmp(callee->name, "removeChild") == 0 ||
+          strcmp(callee->name, "focus") == 0 ||
+          strcmp(callee->name, "blur") == 0 ||
+          strcmp(callee->name, "addEventListener") == 0 ||
+          strcmp(callee->name, "removeEventListener") == 0 ||
+          strcmp(callee->name, "setAttribute") == 0 ||
+          strcmp(callee->name, "scrollIntoView") == 0 ||
+          strcmp(callee->name, "dispatchEvent") == 0) {
+        return v_undef();
+      }
+      if (strcmp(callee->name, "getAttribute") == 0) {
+        return v_str("");
+      }
+      if (strcmp(callee->name, "querySelector") == 0 ||
+          strcmp(callee->name, "querySelectorAll") == 0 ||
+          strcmp(callee->name, "closest") == 0) {
+        return v_undef();
+      }
+      if (strcmp(callee->name, "split") == 0) {
+        obj *list = obj_new(c, 1);
+        value out = v_undef();
+        out.type = V_OBJ;
+        out.o = list;
+        return out;
+      }
+    }
     if (base.type == V_STR) {
       value out = str_method(c, callee->name, base.str != NULL ? base.str : "",
                              margs, margc, &handled);
@@ -2258,6 +2332,52 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
     case TD_JS_BOOL: return v_bool(n->num != 0);
     case TD_JS_NULL: return v_undef();
     case TD_JS_IDENT:
+      if (n->name != NULL &&
+          (strcmp(n->name, "localStorage") == 0 ||
+           strcmp(n->name, "sessionStorage") == 0)) {
+        obj *o = obj_new(c, 0);
+        value v = v_undef();
+        v.type = V_OBJ;
+        v.o = o;
+        int ids[5] = {7, 5, 5, 5, 7};
+        const char *names[5] = {"getItem", "setItem", "removeItem", "clear",
+                                "key"};
+        for (int i = 0; i < 5; i++) {
+          obj_set(c, v, names[i],
+                  make_native(c, ids[i], NULL, NULL, NULL));
+        }
+        obj_set(c, v, "length", v_num(0));
+        return v;
+      }
+      if (n->name != NULL && strcmp(n->name, "history") == 0) {
+        obj *o = obj_new(c, 0);
+        value v = v_undef();
+        v.type = V_OBJ;
+        v.o = o;
+        obj_set(c, v, "replaceState", make_native(c, 5, NULL, NULL, NULL));
+        obj_set(c, v, "pushState", make_native(c, 5, NULL, NULL, NULL));
+        obj_set(c, v, "back", make_native(c, 5, NULL, NULL, NULL));
+        obj_set(c, v, "forward", make_native(c, 5, NULL, NULL, NULL));
+        return v;
+      }
+      if (n->name != NULL && strcmp(n->name, "navigator") == 0) {
+        obj *o = obj_new(c, 0);
+        value v = v_undef();
+        v.type = V_OBJ;
+        v.o = o;
+        func *f = calloc(1, sizeof(*f));
+        if (f != NULL) {
+          f->magic = FUNC_MAGIC;
+          f->native = 4;
+          value fv = v_undef();
+          fv.type = V_FUNC;
+          fv.fn = f;
+          obj_set(c, v, "sendBeacon", fv);
+        }
+        obj_set(c, v, "userAgent", v_str("TMOS"));
+        obj_set(c, v, "onLine", v_bool(1));
+        return v;
+      }
       if (n->name != NULL && strcmp(n->name, "location") == 0) {
         obj *o = obj_new(c, 0);
         value v = v_undef();
@@ -2508,6 +2628,16 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
                            ? node->class_name
                            : "");
         }
+        if (strcmp(n->name, "style") == 0) {
+          obj *o = obj_new(c, 0);
+          value out = v_undef();
+          out.type = V_OBJ;
+          out.o = o;
+          obj_set(c, out, "setProperty", make_native(c, 5, NULL, NULL, NULL));
+          obj_set(c, out, "removeProperty", make_native(c, 5, NULL, NULL, NULL));
+          obj_set(c, out, "getPropertyValue", make_native(c, 7, NULL, NULL, NULL));
+          return out;
+        }
         if (strcmp(n->name, "classList") == 0) {
           obj *o = obj_new(c, 0);
           value out = v_undef();
@@ -2516,6 +2646,7 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
           obj_set(c, out, "add", make_native(c, 50, NULL, NULL, node));
           obj_set(c, out, "remove", make_native(c, 51, NULL, NULL, node));
           obj_set(c, out, "contains", make_native(c, 52, NULL, NULL, node));
+          obj_set(c, out, "toggle", make_native(c, 53, NULL, NULL, node));
           return out;
         }
         if (strcmp(n->name, "dataset") == 0) {
@@ -2605,6 +2736,13 @@ static void exec_stmt(ctx *c, scope *s, td_js_node *n) {
     }
     case TD_JS_EXPR_STMT: (void)eval_expr(c, s, n->kids[0]); break;
     case TD_JS_FUNC: /* hoisted */ break;
+    case TD_JS_CLASS: {
+      value v = eval_expr(c, s, n);
+      if (n->name != NULL) {
+        scope_define(c, s, n->name, v);
+      }
+      break;
+    }
     case TD_JS_IF:
       if (truthy(eval_expr(c, s, n->kids[0]))) {
         exec_stmt(c, s, n->kids[1]);
@@ -2810,6 +2948,10 @@ static void dispatch_listeners(ctx *c) {
   value ev = v_undef();
   ev.type = V_OBJ;
   ev.o = obj_new(c, 0);
+  obj_set(c, ev, "preventDefault", make_native(c, 5, NULL, NULL, NULL));
+  obj_set(c, ev, "stopPropagation", make_native(c, 5, NULL, NULL, NULL));
+  obj_set(c, ev, "key", v_str(""));
+  obj_set(c, ev, "target", v_undef());
   for (size_t i = 0; i < c->listener_count; i++) {
     call_function(c, c->listeners[i], &ev, 1);
   }
@@ -2859,11 +3001,19 @@ int td_web_js_run_document(const td_web_document *doc, char *log,
   size_t max_scripts = max_env != NULL
                            ? (size_t)strtoul(max_env, NULL, 10)
                            : doc->script_count;
-  for (size_t i = 0; i < doc->script_count && i < max_scripts && !c.failed;
-       i++) {
-    (void)exec_source(&c, top, doc->scripts[i], strlen(doc->scripts[i]));
+  /* Module dependencies are appended by the loader; run importers last so
+   * their imports already exist in the shared scope. */
+  for (int pass = 0; pass < 2 && !c.failed; pass++) {
+    for (size_t i = 0; i < doc->script_count && i < max_scripts && !c.failed;
+         i++) {
+      int is_importer = strstr(doc->scripts[i], "import ") != NULL;
+      if ((pass == 0) == (is_importer != 0)) {
+        continue;
+      }
+      (void)exec_source(&c, top, doc->scripts[i], strlen(doc->scripts[i]));
+    }
   }
-  if (!c.failed) {
+  if (!c.failed && getenv("TD_WEB_NO_LISTENERS") == NULL) {
     dispatch_listeners(&c);
   }
   int rc = c.failed ? -1 : 0;
