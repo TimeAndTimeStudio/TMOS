@@ -1664,6 +1664,25 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
   if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
       callee->nkids == 1 && callee->kids[0]->type == TD_JS_IDENT &&
       callee->kids[0]->name != NULL &&
+      strcmp(callee->kids[0]->name, "Number") == 0) {
+    value a = n->nkids > 1 ? eval_expr(c, s, n->kids[1]) : v_undef();
+    if (strcmp(callee->name, "isInteger") == 0) {
+      double d = to_num(a);
+      return v_bool(d == (double)(long)d && a.type == V_NUM);
+    }
+    if (strcmp(callee->name, "isFinite") == 0) {
+      double d = to_num(a);
+      return v_bool(d == d && d != 1.0 / 0.0 && d != -1.0 / 0.0);
+    }
+    if (strcmp(callee->name, "isNaN") == 0) {
+      double d = to_num(a);
+      return v_bool(d != d);
+    }
+    return v_undef();
+  }
+  if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
+      callee->nkids == 1 && callee->kids[0]->type == TD_JS_IDENT &&
+      callee->kids[0]->name != NULL &&
       strcmp(callee->kids[0]->name, "Array") == 0) {
     value a = n->nkids > 1 ? eval_expr(c, s, n->kids[1]) : v_undef();
     if (strcmp(callee->name, "isArray") == 0) {
@@ -1736,6 +1755,24 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
         call_function(c, exec, cb, 2);
       }
     }
+    return v;
+  }
+  if (callee->type == TD_JS_IDENT && callee->name != NULL &&
+      (strcmp(callee->name, "Event") == 0 ||
+       strcmp(callee->name, "CustomEvent") == 0 ||
+       strcmp(callee->name, "KeyboardEvent") == 0 ||
+       strcmp(callee->name, "MouseEvent") == 0 ||
+       strcmp(callee->name, "InputEvent") == 0)) {
+    obj *o = obj_new(c, 0);
+    value v = v_undef();
+    v.type = V_OBJ;
+    v.o = o;
+    const char *type = n->nkids > 1 ? to_str(c, eval_expr(c, s, n->kids[1])) : "";
+    obj_set(c, v, "type", v_str(type));
+    obj_set(c, v, "bubbles", v_bool(1));
+    obj_set(c, v, "detail", v_undef());
+    obj_set(c, v, "preventDefault", make_native(c, 5, NULL, NULL, NULL));
+    obj_set(c, v, "stopPropagation", make_native(c, 5, NULL, NULL, NULL));
     return v;
   }
   if (callee->type == TD_JS_IDENT && callee->name != NULL &&
@@ -2020,6 +2057,23 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
     for (size_t i = 1; i < n->nkids && margc_pre < 8; i++) {
       margs[margc_pre++] = eval_expr(c, s, n->kids[i]);
     }
+    if (base.type == V_NODE && base.node == NULL) {
+      /* A missing element (getElementById/querySelector returned null) must
+       * behave like an optional chain, not crash the page. */
+      if (strcmp(callee->name, "querySelectorAll") == 0 ||
+          strcmp(callee->name, "getElementsByClassName") == 0 ||
+          strcmp(callee->name, "getElementsByTagName") == 0) {
+        obj *list = obj_new(c, 1);
+        value out = v_undef();
+        out.type = V_OBJ;
+        out.o = list;
+        return out;
+      }
+      if (strcmp(callee->name, "getAttribute") == 0) {
+        return v_str("");
+      }
+      return v_undef();
+    }
     if (base.type == V_NODE &&
         (strcmp(callee->name, "addEventListener") == 0 ||
          strcmp(callee->name, "removeEventListener") == 0 ||
@@ -2029,6 +2083,30 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
     }
     if (base.type == V_NODE && base.node != NULL) {
       td_web_node *nd = base.node;
+      if (strcmp(callee->name, "remove") == 0) {
+        td_web_node *parent = nd->parent;
+        if (parent != NULL) {
+          td_web_node *prev = NULL;
+          for (td_web_node *cur = parent->first_child; cur != NULL;
+               cur = cur->next_sibling) {
+            if (cur == nd) {
+              if (prev != NULL) {
+                prev->next_sibling = cur->next_sibling;
+              } else {
+                parent->first_child = cur->next_sibling;
+              }
+              if (parent->last_child == cur) {
+                parent->last_child = prev;
+              }
+              break;
+            }
+            prev = cur;
+          }
+          nd->parent = NULL;
+          nd->next_sibling = NULL;
+        }
+        return v_undef();
+      }
       if (strcmp(callee->name, "querySelector") == 0) {
         const char *sel = margc_pre > 0 ? to_str(c, margs[0]) : "";
         return v_node(find_first(nd, sel));
@@ -2184,6 +2262,21 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
           strcmp(callee->name, "querySelectorAll") == 0 ||
           strcmp(callee->name, "closest") == 0) {
         return v_undef();
+      }
+      if (strcmp(callee->name, "slice") == 0 ||
+          strcmp(callee->name, "substring") == 0 ||
+          strcmp(callee->name, "join") == 0 ||
+          strcmp(callee->name, "concat") == 0 ||
+          strcmp(callee->name, "replace") == 0 ||
+          strcmp(callee->name, "charAt") == 0 ||
+          strcmp(callee->name, "padStart") == 0 ||
+          strcmp(callee->name, "padEnd") == 0 ||
+          strcmp(callee->name, "repeat") == 0) {
+        return v_str("");
+      }
+      if (strcmp(callee->name, "indexOf") == 0 ||
+          strcmp(callee->name, "lastIndexOf") == 0) {
+        return v_num(-1);
       }
       if (strcmp(callee->name, "split") == 0) {
         obj *list = obj_new(c, 1);

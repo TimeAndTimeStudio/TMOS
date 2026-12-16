@@ -567,6 +567,11 @@ static void restore_state(parser *p, const struct parser_state *st) {
   p->lx.pos = st->pos;
   p->lx.line = st->line;
   p->failed = 0;
+  /* Speculative parsing may have walked over a regex literal; the lexer
+   * reports '' as an unexpected character there. Undo that error together
+   * with the position, or the real parse inherits it. */
+  p->lx.failed = 0;
+  p->lx.err[0] = '\0';
 }
 
 static td_js_node *make_arrow(parser *p, td_js_node **params, size_t nparams) {

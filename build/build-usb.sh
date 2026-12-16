@@ -226,7 +226,9 @@ usb_prepare_step
 FEDORA_REPO="$STAGE/repo/fedora-rpms"
 mkdir -p "$FEDORA_REPO"
 cp -a "$FEDORA_PAYLOAD/rpms/." "$FEDORA_REPO/"
-createrepo_c --quiet "$FEDORA_REPO"
+group_args=()
+[[ -s "$FEDORA_PAYLOAD/gnome-comps.xml" ]] && group_args=(--groupfile "$FEDORA_PAYLOAD/gnome-comps.xml")
+createrepo_c --quiet "${group_args[@]}" "$FEDORA_REPO"
 (cd "$FEDORA_REPO" && sha256sum -- *.rpm >SHA256SUMS)
 createrepo_c --quiet "$STAGE/repo/packages"
 printf 'Fedora %s RPM snapshot: %s packages\n' "${TMOS_FEDORA_RELEASE:-44}" \
@@ -347,7 +349,7 @@ set default=0
 set timeout=0
 set timeout_style=hidden
 menuentry 'TMOS' {
-    linux /images/vmlinuz ${kernel_console} rhgb quiet rd.quiet loglevel=0 rd.udev.log_level=3 systemd.show_status=0 rd.neednet=0 rd.plymouth=1 plymouth.enable=1 selinux=0 systemd.unit=multi-user.target rd.driver.blacklist=nouveau,nvidia,nvidia_drm,nvidia_modeset,nvidia_uvm modprobe.blacklist=nouveau,nvidia,nvidia_drm,nvidia_modeset,nvidia_uvm
+    linux /images/vmlinuz ${kernel_console} rhgb quiet rd.quiet loglevel=0 rd.udev.log_level=3 rd.systemd.show_status=0 systemd.show_status=0 rd.neednet=0 rd.plymouth=1 plymouth.enable=1 selinux=0 systemd.unit=multi-user.target rd.driver.blacklist=nouveau,nvidia,nvidia_drm,nvidia_modeset,nvidia_uvm modprobe.blacklist=nouveau,nvidia,nvidia_drm,nvidia_modeset,nvidia_uvm
     initrd /images/initramfs.img
     boot
 }
