@@ -158,6 +158,32 @@ static void lex_next(lexer *lx, token *t) {
     t->len = lx->pos - start;
     return;
   }
+  if (c == '0' && lx->pos + 1 < lx->len &&
+      (lx->src[lx->pos + 1] == 'o' || lx->src[lx->pos + 1] == 'O' ||
+       lx->src[lx->pos + 1] == 'b' || lx->src[lx->pos + 1] == 'B')) {
+    int base = (lx->src[lx->pos + 1] == 'o' || lx->src[lx->pos + 1] == 'O')
+                   ? 8
+                   : 2;
+    size_t start = lx->pos;
+    lx->pos += 2;
+    unsigned long v = 0;
+    while (lx->pos < lx->len) {
+      char d = lx->src[lx->pos];
+      int dv = d >= '0' && d <= '9' ? d - '0'
+               : d >= 'a' && d <= 'f' ? d - 'a' + 10
+               : d >= 'A' && d <= 'F' ? d - 'A' + 10 : -1;
+      if (dv < 0 || dv >= base) {
+        break;
+      }
+      v = v * (unsigned long)base + (unsigned long)dv;
+      lx->pos++;
+    }
+    t->type = TK_NUMBER;
+    t->start = lx->src + start;
+    t->len = lx->pos - start;
+    t->num = (double)v;
+    return;
+  }
   if (isdigit((unsigned char)c) != 0 ||
       (c == '.' && lx->pos + 1 < lx->len &&
        isdigit((unsigned char)lx->src[lx->pos + 1]) != 0)) {
@@ -212,7 +238,7 @@ static void lex_next(lexer *lx, token *t) {
     return;
   }
   static const char *const PUNCTS[] = {
-      "...", "?.", "??", "===", "!==", "==", "!=", "<=", ">=", "&&", "||", "+=", "-=", "*=",
+      "...", "?.", "??", ">>>", "<<", ">>", "===", "!==", "==", "!=", "<=", ">=", "&&", "||", "+=", "-=", "*=",
       "/=",  "%=",  "=>", "++", "--",  "+",  "-",  "*",  "/",  "%",  "=",
       "<",   ">",   "!",  "(",  ")",   "{",  "}",  "[",  "]",  ";",  ",",
       ".",   ":",   "?",  "&",  "|",   "~",  "^",
@@ -811,6 +837,16 @@ static td_js_node *parse_postfix(parser *p) {
       node_push(m, parse_expression(p), NULL);
       (void)expect(p, "]");
       n = m;
+    } else if (accept(p, "++")) {
+      td_js_node *u = node_new(TD_JS_UNARY);
+      snprintf(u->op, sizeof(u->op), "post++");
+      node_push(u, n, NULL);
+      n = u;
+    } else if (accept(p, "--")) {
+      td_js_node *u = node_new(TD_JS_UNARY);
+      snprintf(u->op, sizeof(u->op), "post--");
+      node_push(u, n, NULL);
+      n = u;
     } else if (accept(p, "(")) {
       td_js_node *c = node_new(TD_JS_CALL);
       node_push(c, n, NULL);
@@ -837,6 +873,14 @@ static td_js_node *parse_postfix(parser *p) {
 }
 
 static td_js_node *parse_unary(parser *p) {
+  if (peek_is(p, "++") || peek_is(p, "--")) {
+    int inc = peek_is(p, "++");
+    advance(p);
+    td_js_node *n = node_new(TD_JS_UNARY);
+    snprintf(n->op, sizeof(n->op), "%s", inc ? "++" : "--");
+    node_push(n, parse_unary(p), NULL);
+    return n;
+  }
   if (peek_ident(p, "new")) {
     advance(p);
     return parse_postfix(p);
@@ -1117,6 +1161,48 @@ static td_js_node *parse_statement(parser *p) {
     node_push(n, step, NULL);
     node_push(n, parse_statement(p), NULL);
     return n;
+  }
+  if (peek_ident(p, "import")) {
+    /* ES module import: skipped (the engine runs pages as plain scripts). */
+    while (!p->failed && p->cur.type != TK_EOF && !peek_is(p, ";")) {
+      if (peek_is(p, "{")) {
+        int depth_p = 0;
+        while (p->cur.type != TK_EOF && !p->failed) {
+          if (peek_is(p, "{")) {
+            depth_p++;
+          } else if (peek_is(p, "}")) {
+            depth_p--;
+            if (depth_p == 0) {
+              advance(p);
+              break;
+            }
+          }
+          advance(p);
+        }
+        continue;
+      }
+      advance(p);
+    }
+    accept(p, ";");
+    return NULL;
+  }
+  if (peek_ident(p, "export")) {
+    advance(p);
+    if (peek_ident(p, "default")) {
+      advance(p);
+    }
+    if (peek_ident(p, "const") || peek_ident(p, "let") || peek_ident(p, "var")) {
+      return parse_var(p);
+    }
+    if (peek_ident(p, "function")) {
+      /* fall through to the function branch below */
+    } else {
+      while (!p->failed && p->cur.type != TK_EOF && !peek_is(p, ";")) {
+        advance(p);
+      }
+      accept(p, ";");
+      return NULL;
+    }
   }
   if (peek_ident(p, "try")) {
     advance(p);

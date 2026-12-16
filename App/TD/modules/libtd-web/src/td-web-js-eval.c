@@ -2220,6 +2220,15 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
       return out;
     }
     case TD_JS_UNARY: {
+      if (strcmp(n->op, "++") == 0 || strcmp(n->op, "--") == 0 ||
+          strcmp(n->op, "post++") == 0 || strcmp(n->op, "post--") == 0) {
+        double delta = (n->op[0] == '+' ||
+                        (n->op[0] == 'p' && n->op[4] == '+')) ? 1.0 : -1.0;
+        value cur = eval_expr(c, s, n->kids[0]);
+        value next = v_num(to_num(cur) + delta);
+        assign_target(c, s, n->kids[0], next);
+        return strncmp(n->op, "post", 4) == 0 ? cur : next;
+      }
       if (strcmp(n->op, "spread") == 0) {
         /* Spread in a call/array argument: the value itself (arrays are
          * flattened by the consumer). */
