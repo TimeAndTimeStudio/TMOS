@@ -908,9 +908,11 @@ static int bin_prec(const char *op, size_t len) {
     const char *op;
     int prec;
   } const TABLE[] = {
-      {"||", 1}, {"??", 1}, {"&&", 2}, {"==", 3}, {"===", 3}, {"!=", 3}, {"!==", 3},
-      {"<", 4},  {">", 4},  {"<=", 4}, {">=", 4},  {"+", 5},  {"-", 5},
-      {"*", 6},  {"/", 6},  {"%", 6},
+      {"||", 1}, {"??", 1}, {"&&", 2}, {"|", 3}, {"^", 4}, {"&", 5},
+      {"==", 6}, {"===", 6}, {"!=", 6}, {"!==", 6},
+      {"<", 7}, {">", 7}, {"<=", 7}, {">=", 7},
+      {"<<", 8}, {">>", 8}, {">>>", 8},
+      {"+", 9}, {"-", 9}, {"*", 10}, {"/", 10}, {"%", 10},
   };
   for (size_t i = 0; i < sizeof(TABLE) / sizeof(TABLE[0]); i++) {
     if (strlen(TABLE[i].op) == len && memcmp(TABLE[i].op, op, len) == 0) {
@@ -929,7 +931,7 @@ static td_js_node *parse_binary(parser *p, int min_prec) {
       prec = bin_prec(p->cur.start, p->cur.len);
     } else if (p->cur.type == TK_IDENT && p->cur.len == 2 &&
                memcmp(p->cur.start, "in", 2) == 0) {
-      prec = 4;
+      prec = 7;
       snprintf(op, sizeof(op), "in");
     }
     if (prec == 0 || prec < min_prec) {
