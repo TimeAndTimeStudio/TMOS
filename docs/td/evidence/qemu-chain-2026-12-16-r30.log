@@ -1,0 +1,38 @@
+# r30 QEMU chain — 2026-12-16
+
+tree: apps from output/apps, gui-app-window gate, TMB via app-run (td)
+
+## build
+build: td-shell -> modules/td-shell/build/td-shell
+build: td-trayd -> modules/td-trayd/build/td-trayd
+build-all: built 29 modules
+
+## m8-desktop
+[desk] PASS overview-open
+[desk] PASS input-search
+[desk] PASS app-launch
+
+## full
+[desk] PASS input-key
+[desk] PASS overview-open
+[desk] PASS input-search
+[desk] PASS app-launch
+
+## gui
+[desk] gui: launching the packed browser as the desktop user
+[desk] PASS gui-app-window
+[desk] window: window: app=TMB title=New tab - TMB 1050x780
+
+## negative
+qemu-m8-desktop: booting desktop image (800s timeout, negative control)
+qemu-m8-desktop: negative control — desktop input will not be injected
+qemu-m8-desktop: negative control failed as designed (no input -> input checks FAIL)
+
+## acceptance
+bash tools/m9-acceptance.sh --log /tmp/opencode/r16-m1.log \
+  --desktop-log /tmp/opencode/qemu-r30/serial.log
+acceptance: qemu log=/tmp/opencode/r16-m1.log gates=12/12
+acceptance: installed-desktop (systemd image) = pass
+acceptance: fixture = module tests via `make verify` (separate)
+acceptance: hardware = NOT RUN (AMD RX 6600 / Intel N100, DRM content, soak)
+acceptance: qemu = 1

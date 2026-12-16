@@ -89,13 +89,14 @@
 
 คำสั่งผู้ใช้ 2026-12-16: *"หลังจากทำตามแผนที่วางล่าสุดเสร็จ ให้ลบ TMA ออกและ
 เปลี่ยนชื่อเป็น TMB ในโฟลเดอร์นั้นต้องเหลือแค่ TMB"*
+ขอบเขตยืนยันแล้ว: **`App/` — ลบ `App/TMA` แล้วเปลี่ยนชื่อเป็น `App/TMB`**
 
 ทำ **หลัง** engine C ผ่าน DoD ของ P4 เท่านั้น (ห้ามลบก่อน เพราะยังไม่มีตัวแทน):
 1. ลบ `App/TMA` (Chromium content-shell framework ที่แอป TM* ใช้อยู่)
-2. เปลี่ยนชื่อ runtime ที่เหลือเป็น **TMB** — ให้เหลือ runtime เดียวชื่อ TMB
+2. เปลี่ยนชื่อ/ย้ายเป็น **`App/TMB`** — ใน `App/` เหลือ runtime เดียวชื่อ TMB
 3. bundle แอปไม่ต้องพก Chromium ต่อแอปอีก; UI ของแอปใช้ engine C
    (`libtd-web` + renderer) และ TMB เก็บไว้สำหรับงานที่ต้องใช้ Chromium/DRM
-4. `output/apps`: ให้เหลือ **TMB** เป็น runtime เดียว (bundle แอปอื่นเหลือ
+4. `output/apps`: TMB เป็น runtime เดียวที่เหลือ (bundle แอปอื่นเหลือ
    C server + web assets + desktop/manifest)
 5. อัปเดต `td-full-rootfs.sh`, `tmos-app-stage.c`, `.desktop` และ gate ให้
    สอดคล้อง (ห้ามมีชื่อ TMA เหลือ)
