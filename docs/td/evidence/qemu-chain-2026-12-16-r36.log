@@ -1,0 +1,31 @@
+# r36 QEMU chain — 2026-12-16
+
+native engine renders TMC + TMF + TMT; static UI for six apps
+
+## build
+build: td-trayd -> modules/td-trayd/build/td-trayd
+build-all: built 30 modules
+
+## full
+qemu-m8-desktop: 87 desktop checks passed on the booted system
+
+## engine gates
+[desk] PASS engine-tmf
+[desk] engine-tmf: layout: width=1000 height=5653 fills=81 lines=145
+[desk] PASS engine-tmt
+[desk] engine-tmt: layout: width=1000 height=482 fills=6 lines=8
+[desk] PASS static-tmf
+[desk] PASS static-tms
+[desk] PASS static-tml
+[desk] PASS static-tmt
+[desk] PASS static-tmv
+[desk] PASS static-tmg
+
+## acceptance
+bash tools/m9-acceptance.sh --log /tmp/opencode/r16-m1.log \
+  --desktop-log /tmp/opencode/qemu-r36/serial.log
+acceptance: qemu log=/tmp/opencode/r16-m1.log gates=12/12
+acceptance: installed-desktop (systemd image) = pass
+acceptance: fixture = module tests via `make verify` (separate)
+acceptance: hardware = NOT RUN (AMD RX 6600 / Intel N100, DRM content, soak)
+acceptance: qemu = 1
