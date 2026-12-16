@@ -738,6 +738,17 @@ static int handle_request(td_tmt_sessions *s, const hreq *req, uint64_t now_ms,
                           int fd, unsigned long *stream_since) {
   int is_get = strcmp(req->method, "GET") == 0;
   int is_post = strcmp(req->method, "POST") == 0;
+
+  /* Static bundle UI: anything outside /api is served from the app's web/
+   * directory (GET only); unknown paths are a clean 404. */
+  if (is_get && strncmp(req->path, "/api/", 5) != 0) {
+    const char *web = getenv("TD_TMT_WEB_DIR");
+    if (web != NULL && td_http_static_serve(fd, web, req->path) == TD_OK) {
+      return TD_OK;
+    }
+    send_error(fd, 404, "NOTFOUND");
+    return TD_OK;
+  }
   int is_delete = strcmp(req->method, "DELETE") == 0;
   char out[65536];
   jbuf j;
@@ -964,13 +975,7 @@ static int handle_request(td_tmt_sessions *s, const hreq *req, uint64_t now_ms,
     return TD_OK;
   }
 
-    if (is_get) {
-    const char *web = getenv("TD_TMT_WEB_DIR");
-    if (web != NULL && td_http_static_serve(fd, web, req->path) == TD_OK) {
-      return TD_OK;
-    }
-  }
-send_error(fd, 404, "NOTFOUND");
+  send_error(fd, 404, "NOTFOUND");
   return TD_OK;
 }
 

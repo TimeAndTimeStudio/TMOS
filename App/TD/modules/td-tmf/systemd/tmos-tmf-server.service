@@ -16,6 +16,7 @@ Type=simple
 RuntimeDirectory=tmos/var/tmf
 ExecStartPre=/usr/bin/mkdir -p /run/tmos/var/tmf/root
 ExecStart=/opt/tmos/bin/td-tmf --serve /run/tmos/var/tmf/root 8254
+Environment=TD_TMF_WEB_DIR=/opt/tmos/apps/tmf/web
 Environment=LC_ALL=C
 # The payload links libtd-core.so.1 with no RPATH; the loader path has to be
 # set here because /opt/tmos/lib is not a default library directory.

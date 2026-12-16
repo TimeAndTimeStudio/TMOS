@@ -18,6 +18,7 @@
  *   GET  /api/disks                 (mountability classes per fstype)
  */
 #include "td-tmf.h"
+#include "td-core.h"
 
 #include <arpa/inet.h>
 #include <ctype.h>
@@ -651,6 +652,17 @@ static int handle_request(const char *root, const hreq *req, int fd) {
   int is_get = strcmp(req->method, "GET") == 0;
   int is_post = strcmp(req->method, "POST") == 0;
 
+  /* Static bundle UI: anything outside /api is served from the app's web/
+   * directory (GET only); unknown paths are a clean 404. */
+  if (is_get && strncmp(req->path, "/api/", 5) != 0) {
+    const char *web = getenv("TD_TMF_WEB_DIR");
+    if (web != NULL && td_http_static_serve(fd, web, req->path) == TD_OK) {
+      return TD_OK;
+    }
+    send_error(fd, 404, "NOT_FOUND");
+    return TD_OK;
+  }
+
   if (strcmp(req->path, "/api/health") == 0) {
     if (!is_get) {
       send_error(fd, 405, "METHOD");
@@ -813,13 +825,7 @@ static int handle_request(const char *root, const hreq *req, int fd) {
     return post_remove(fd, root, req);
   }
 
-    if (is_get) {
-    const char *web = getenv("TD_TMF_WEB_DIR");
-    if (web != NULL && td_http_static_serve(fd, web, req->path) == TD_OK) {
-      return TD_OK;
-    }
-  }
-send_error(fd, 404, "NOT_FOUND");
+  send_error(fd, 404, "NOT_FOUND");
   return TD_OK;
 }
 

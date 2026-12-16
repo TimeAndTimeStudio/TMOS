@@ -744,6 +744,22 @@ else
   bad engine-tmc-cards "td-web-page probe missing from the image"
 fi
 
+# 8d) app servers: bundle static UI (GET /) for the apps that ship web/.
+for entry in tmf:8254 tms:8256 tml:8257 tmt:8252; do
+  app=${entry%%:*}
+  port=${entry##*:}
+  if [[ -d "/opt/tmos/apps/$app/web" ]]; then
+    page=$(http_get "$port" / 2>/dev/null)
+    if [[ "$page" == *"<title>"* ]]; then
+      pass "static-$app"
+    else
+      bad "static-$app" "GET / on $port did not return a page"
+    fi
+  else
+    say "static-$app: no web/ in the bundle (skipped)"
+  fi
+done
+
 if [[ -x /opt/tmos/bin/tmc-ui ]]; then
   say "tmc-ui: launching the TMC UI as the desktop user"
   setsid /opt/tmos/bin/tmc-ui >/dev/null 2>&1 &

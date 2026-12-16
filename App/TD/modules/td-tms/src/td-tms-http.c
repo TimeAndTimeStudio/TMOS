@@ -20,6 +20,7 @@
  *   POST /api/plan             {kind, ...} -> argv
  */
 #include "td-tms.h"
+#include "td-core.h"
 
 #include <arpa/inet.h>
 #include <ctype.h>
@@ -1007,6 +1008,17 @@ static int is_post_route(const char *path) {
 static int handle_request(const hreq *req, int fd) {
   int is_get = strcmp(req->method, "GET") == 0;
   int is_post = strcmp(req->method, "POST") == 0;
+
+  /* Static bundle UI: anything outside /api is served from the app's web/
+   * directory (GET only); unknown paths are a clean 404. */
+  if (is_get && strncmp(req->path, "/api/", 5) != 0) {
+    const char *web = getenv("TD_TMS_WEB_DIR");
+    if (web != NULL && td_http_static_serve(fd, web, req->path) == TD_OK) {
+      return TD_OK;
+    }
+    send_error(fd, 404, "NOT_FOUND");
+    return TD_OK;
+  }
   int get_route = is_get_route(req->path);
   int post_route = is_post_route(req->path);
 
@@ -1015,13 +1027,7 @@ static int handle_request(const hreq *req, int fd) {
    * GET-only route" look like a missing resource, which sends the caller in
    * the wrong direction. */
   if (!get_route && !post_route) {
-      if (is_get) {
-    const char *web = getenv("TD_TMS_WEB_DIR");
-    if (web != NULL && td_http_static_serve(fd, web, req->path) == TD_OK) {
-      return TD_OK;
-    }
-  }
-send_error(fd, 404, "NOT_FOUND");
+    send_error(fd, 404, "NOT_FOUND");
     return TD_OK;
   }
   if (!is_get && !is_post) {
