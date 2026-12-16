@@ -1355,12 +1355,7 @@ static int run_program(const char *src, size_t len, td_web_node *root,
     snprintf(err, err_cap, "%s", c.err);
   }
   ctx_free(&c);
-  /* Known ownership bug: releasing the AST of a large script still corrupts
-   * the heap (small scripts are fine).  Leak it until the release path is
-   * fixed so a page can render; TD_JS_FREE_AST=1 exercises the old path. */
-  if (getenv("TD_JS_FREE_AST") != NULL) {
-    td_web_js_free(program);
-  }
+  td_web_js_free(program);
   return rc;
 }
 

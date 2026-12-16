@@ -56,7 +56,8 @@ struct td_js_node {
   double num;
   td_js_node **kids;
   size_t nkids;
-  char **keys; /* object literal keys, parallel to kids */
+  char **keys; /* object literal keys / template chunks */
+  size_t key_count;
 };
 
 /* Parse a program.  Returns NULL on a syntax error and fills err. */

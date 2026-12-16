@@ -241,6 +241,19 @@ static td_js_node *node_new(td_js_type type) {
   return n;
 }
 
+/* Children only: template literals keep their chunk array separate. */
+static void node_push_expr(td_js_node *n, td_js_node *kid) {
+  size_t idx = n->nkids;
+  td_js_node **grown = realloc(n->kids, (idx + 1) * sizeof(*grown));
+  if (grown == NULL) {
+    td_web_js_free(kid);
+    return;
+  }
+  n->kids = grown;
+  n->kids[idx] = kid;
+  n->nkids++;
+}
+
 static void node_push(td_js_node *n, td_js_node *kid, char *key) {
   size_t idx = n->nkids;
   td_js_node **grown = realloc(n->kids, (idx + 1) * sizeof(*grown));
@@ -261,6 +274,7 @@ static void node_push(td_js_node *n, td_js_node *kid, char *key) {
       }
       n->keys = k;
       n->keys[idx] = key;
+      n->key_count = idx + 1;
     } else {
       free(key);
     }
@@ -276,7 +290,7 @@ void td_web_js_free(td_js_node *node) {
     td_web_js_free(node->kids[i]);
   }
   if (node->keys != NULL) {
-    for (size_t i = 0; i < node->nkids; i++) {
+    for (size_t i = 0; i < node->key_count; i++) {
       free(node->keys[i]);
     }
     free(node->keys);
@@ -438,7 +452,7 @@ static td_js_node *parse_template(parser *p) {
         td_web_js_free(expr);
         break;
       }
-      node_push(n, expr, NULL);
+      node_push_expr(n, expr);
       i = j;
       seg = j + 1;
     }
@@ -450,6 +464,7 @@ static td_js_node *parse_template(parser *p) {
     } else {
       memcpy(n->keys[chunk_idx], raw + seg, len - seg);
       n->keys[chunk_idx][len - seg] = '\0';
+      n->key_count = chunk_idx + 1;
     }
   }
   advance(p);
