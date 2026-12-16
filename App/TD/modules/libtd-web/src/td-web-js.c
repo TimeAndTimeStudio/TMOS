@@ -650,6 +650,7 @@ static td_js_node *parse_primary(parser *p) {
     } else if (peek_is(p, "(")) {
       td_js_node *arrow = try_arrow_paren(p);
       if (arrow != NULL) {
+        snprintf(arrow->op, sizeof(arrow->op), "async");
         depth--;
         return arrow;
       }
@@ -1012,17 +1013,23 @@ static td_js_node *parse_statement(parser *p) {
   if (peek_ident(p, "var") || peek_ident(p, "let") || peek_ident(p, "const")) {
     return parse_var(p);
   }
+  int async_decl = 0;
   if (peek_ident(p, "async")) {
     struct parser_state st;
     save_state(p, &st);
     advance(p);
     if (!peek_ident(p, "function")) {
       restore_state(p, &st);
+    } else {
+      async_decl = 1;
     }
   }
   if (peek_ident(p, "function")) {
     advance(p);
     td_js_node *fn = node_new(TD_JS_FUNC);
+    if (async_decl) {
+      snprintf(fn->op, sizeof(fn->op), "async");
+    }
     fn->name = take_ident(p);
     (void)expect(p, "(");
     while (!p->failed && !peek_is(p, ")")) {

@@ -1036,6 +1036,26 @@ static value call_function(ctx *c, value fn, value *args, size_t argc) {
   c->depth--;
   value out = c->return_flag ? c->ret : v_undef();
   c->return_flag = 0;
+  if (node->op[0] != '\0') {
+    /* async function: wrap the result in a thenable the engine understands */
+    obj *wrap = obj_new(c, 0);
+    value w = v_undef();
+    w.type = V_OBJ;
+    w.o = wrap;
+    obj_set(c, w, "__result", out);
+    for (int i = 0; i < 3; i++) {
+      func *f = calloc(1, sizeof(*f));
+      if (f != NULL) {
+        f->native = 6;
+        f->self_obj = wrap;
+        value fv = v_undef();
+        fv.type = V_FUNC;
+        fv.fn = f;
+        obj_set(c, w, i == 0 ? "then" : i == 1 ? "catch" : "finally", fv);
+      }
+    }
+    return w;
+  }
   return out;
 }
 
@@ -2184,6 +2204,12 @@ static value eval_expr(ctx *c, scope *s, td_js_node *n) {
     case TD_JS_UNARY: {
       value a = eval_expr(c, s, n->kids[0]);
       if (strcmp(n->op, "await") == 0) {
+        if (a.type == V_OBJ && a.o != NULL) {
+          prop *res = obj_get(a, "__result");
+          if (res != NULL) {
+            return res->val;
+          }
+        }
         return a;
       }
       if (strcmp(n->op, "!") == 0) {
