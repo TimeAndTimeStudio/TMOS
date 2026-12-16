@@ -745,10 +745,17 @@ else
 fi
 
 # 8d) app servers: bundle static UI (GET /) for the apps that ship web/.
-for entry in tmf:8254 tms:8256 tml:8257 tmt:8252; do
+for entry in tmf:8254 tms:8256 tml:8257 tmt:8252 tmv:8255 tmg:8258; do
   app=${entry%%:*}
   port=${entry##*:}
   if [[ -d "/opt/tmos/apps/$app/web" ]]; then
+    webdir="/opt/tmos/apps/$app/web"
+  elif [[ -d "/opt/tmos/apps/$app/public" ]]; then
+    webdir="/opt/tmos/apps/$app/public"
+  else
+    webdir=""
+  fi
+  if [[ -n "$webdir" ]]; then
     page=$(http_get "$port" / 2>/dev/null)
     if [[ "$page" == *"<title>"* ]]; then
       pass "static-$app"
@@ -756,7 +763,7 @@ for entry in tmf:8254 tms:8256 tml:8257 tmt:8252; do
       bad "static-$app" "GET / on $port did not return a page"
     fi
   else
-    say "static-$app: no web/ in the bundle (skipped)"
+    say "static-$app: no web assets in the bundle (skipped)"
   fi
 done
 

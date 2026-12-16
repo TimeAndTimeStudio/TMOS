@@ -11,7 +11,7 @@ After=local-fs.target
 [Service]
 Type=simple
 ExecStart=/opt/tmos/bin/td-tmv --serve 8255
-Environment=TD_TMV_WEB_DIR=/opt/tmos/apps/tmv/web
+Environment=TD_TMV_WEB_DIR=/opt/tmos/apps/tmv/public
 Environment=LC_ALL=C
 # The payload links libtd-core.so.1 with no RPATH; the loader path has to be
 # set here because /opt/tmos/lib is not a default library directory.
