@@ -1015,7 +1015,13 @@ static int handle_request(const hreq *req, int fd) {
    * GET-only route" look like a missing resource, which sends the caller in
    * the wrong direction. */
   if (!get_route && !post_route) {
-    send_error(fd, 404, "NOT_FOUND");
+      if (is_get) {
+    const char *web = getenv("TD_TMS_WEB_DIR");
+    if (web != NULL && td_http_static_serve(fd, web, req->path) == TD_OK) {
+      return TD_OK;
+    }
+  }
+send_error(fd, 404, "NOT_FOUND");
     return TD_OK;
   }
   if (!is_get && !is_post) {

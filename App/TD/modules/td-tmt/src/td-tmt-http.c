@@ -16,6 +16,7 @@
  *                                      Last-Event-ID / ?since= resumes it.
  */
 #include "td-tmt.h"
+#include "td-core.h"
 
 #include <arpa/inet.h>
 #include <ctype.h>
@@ -963,7 +964,13 @@ static int handle_request(td_tmt_sessions *s, const hreq *req, uint64_t now_ms,
     return TD_OK;
   }
 
-  send_error(fd, 404, "NOTFOUND");
+    if (is_get) {
+    const char *web = getenv("TD_TMT_WEB_DIR");
+    if (web != NULL && td_http_static_serve(fd, web, req->path) == TD_OK) {
+      return TD_OK;
+    }
+  }
+send_error(fd, 404, "NOTFOUND");
   return TD_OK;
 }
 

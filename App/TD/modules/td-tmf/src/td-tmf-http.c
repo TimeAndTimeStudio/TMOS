@@ -813,7 +813,13 @@ static int handle_request(const char *root, const hreq *req, int fd) {
     return post_remove(fd, root, req);
   }
 
-  send_error(fd, 404, "NOT_FOUND");
+    if (is_get) {
+    const char *web = getenv("TD_TMF_WEB_DIR");
+    if (web != NULL && td_http_static_serve(fd, web, req->path) == TD_OK) {
+      return TD_OK;
+    }
+  }
+send_error(fd, 404, "NOT_FOUND");
   return TD_OK;
 }
 

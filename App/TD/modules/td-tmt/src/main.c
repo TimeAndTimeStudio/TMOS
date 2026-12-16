@@ -393,10 +393,10 @@ int main(int argc, char **argv) {
   if (argc >= 9 && strcmp(argv[1], "--vt-select") == 0) {
     return cmd_select(argc, argv);
   }
-  if (strcmp(argv[1], "--session-demo") == 0) {
+  if (argc >= 2 && strcmp(argv[1], "--session-demo") == 0) {
     return cmd_session_demo();
   }
-  if (strcmp(argv[1], "--launch-demo") == 0) {
+  if (argc >= 2 && strcmp(argv[1], "--launch-demo") == 0) {
     return cmd_launch_demo();
   }
   if (argc >= 3 && strcmp(argv[1], "--serve") == 0) {

@@ -975,7 +975,13 @@ static int handle_request(const hreq *req, int fd) {
   int post_route = is_post_route(req->path);
 
   if (!get_route && !post_route) {
-    send_error(fd, 404, "NOT_FOUND");
+      if (is_get) {
+    const char *web = getenv("TD_TML_WEB_DIR");
+    if (web != NULL && td_http_static_serve(fd, web, req->path) == TD_OK) {
+      return TD_OK;
+    }
+  }
+send_error(fd, 404, "NOT_FOUND");
     return TD_OK;
   }
   if (!is_get && !is_post) {

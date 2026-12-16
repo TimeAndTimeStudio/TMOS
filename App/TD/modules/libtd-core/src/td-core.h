@@ -158,3 +158,7 @@ int td_display_manager_service_unit(char *out, size_t cap, size_t *len);
 int td_display_manager_service_validate(const char *text, size_t len);
 
 #endif /* TD_CORE_H */
+
+/* Serve a static file from web_root for `path` (NUL-terminated request path).
+ * Returns TD_OK when the response was written, TD_ERR_NOTFOUND otherwise. */
+int td_http_static_serve(int fd, const char *web_root, const char *path);
