@@ -22,6 +22,12 @@ case $mode in
     export TMOS_TMOS_OUTPUT_ROOT="${TMOS_TMOS_OUTPUT_ROOT:-$ROOT/../TMOS-data/output/TMOS}"
     rm -rf "${TMOS_TMOS_OUTPUT_ROOT:?}/packages" >/dev/null 2>&1 || true
     mkdir -p "$TMOS_TMOS_OUTPUT_ROOT/packages"
+    build_libva() {
+      media_cache_ok libva && { echo 'host-media-build: libva cached'; return 0; }
+      echo "host-media-build: libva $TMOS_LOCK_LIBVA"
+      bash "$ROOT/build/build-libva.sh"
+      media_cache_record libva "$TMOS_TMOS_OUTPUT_ROOT/packages/tmos-libva.rpm"
+    }
     build_amd_mesa() {
       media_cache_ok amd-mesa && { echo 'host-media-build: amd-mesa cached'; return 0; }
       echo "host-media-build: amd-mesa $TMOS_LOCK_MESA"
@@ -50,6 +56,7 @@ case $mode in
       bash "$ROOT/build/build-ffmpeg-rpm.sh"
       media_cache_record ffmpeg "$TMOS_TMOS_OUTPUT_ROOT/packages/tmos-ffmpeg.rpm"
     }
+    build_libva
     build_amd_mesa
     build_intel_media
     build_intel_mesa

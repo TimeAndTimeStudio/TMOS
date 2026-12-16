@@ -381,6 +381,14 @@ guest_ssh 'sudo dnf --setopt=install_weak_deps=False upgrade -y' \
 pct qemu-bootstrap node-install 1 1 steps
 stage_done qemu-bootstrap
 
+# Host media cache: when every locked component is present, hand the RPMs to
+# the guest and let it skip the Mesa/Intel/FFmpeg compile phases.
+if bash "$ROOT/build/media-prepare.sh" >/dev/null 2>&1; then
+  export TMOS_MEDIA_FROM_CACHE=1
+else
+  export TMOS_MEDIA_FROM_CACHE=0
+fi
+
 stage_start qemu-transfer '5/21 Copy build inputs'
 phase qemu-transfer src-tar 'Archive source snapshot' 1
 phase qemu-transfer scp-source 'Copy sources to VM' 2
@@ -412,6 +420,11 @@ tar -C "$TMOS_DATA_ROOT" \
   --exclude='./work/TMOS/image-build.lock' \
   -cf - . \
   | ssh "${ssh_opts[@]}" tmosbuild@127.0.0.1 "tar -C '$guest_data' -xf -"
+if [[ ${TMOS_MEDIA_FROM_CACHE:-0} == 1 ]]; then
+  tar -C "$TMOS_DATA_ROOT/output/TMOS" -cf - packages \
+    | ssh "${ssh_opts[@]}" tmosbuild@127.0.0.1 \
+        "mkdir -p '$guest_data/output/TMOS' && tar -C '$guest_data/output/TMOS' -xf -"
+fi
 pct qemu-transfer stream-data 1 1 steps
 node "$TMOS_SOURCE_ROOT/build/audit-chromium-shells.cjs" snapshot "$manifest" "$TMOS_APP_OUTPUT_ROOT"
 scp "${scp_opts[@]}" "$manifest" "tmosbuild@127.0.0.1:$guest_data/work/TMOS/build-selection/$run_id/manifest.json"

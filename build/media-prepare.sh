@@ -13,7 +13,7 @@ ROOT="$(cd -- "$HERE/.." && pwd)"
 OUT="${TMOS_TMOS_OUTPUT_ROOT:-$ROOT/../TMOS-data/output/TMOS}/packages"
 mkdir -p "$OUT"
 
-components=(amd-mesa intel-media intel-mesa ffmpeg)
+components=(libva amd-mesa intel-media intel-mesa ffmpeg)
 missing=0
 for component in "${components[@]}"; do
   media_cache_ok "$component" || { missing=1; break; }

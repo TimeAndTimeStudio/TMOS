@@ -217,14 +217,26 @@ if [[ ${TMOS_SKIP_PREFLIGHT:-0} == 1 ]]; then
 else
   run_step 'Run pre-build checks' bash "$ROOT/build/preflight-tests.sh"
 fi
-run_step 'Build DRM libva' bash "$ROOT/build/build-libva.sh"
-source "$ROOT/build/libva-sdk-env.sh"
-tmos_prepare_libva_sdk
-export TMOS_LIBVA_READY=1
-run_step 'Intel VA drivers' bash "$ROOT/build/build-intel-media-stack.sh"
-run_step 'FFmpeg dependencies' bash "$ROOT/install-dep-ffmpeg.sh"
-run_step 'AMD Mesa' bash "$ROOT/build/build-amd-mesa.sh"
-run_step 'Intel Mesa' bash "$ROOT/build/build-intel-mesa.sh"
+media_pkgs="$TMOS_TMOS_OUTPUT_ROOT/packages"
+media_cached=0
+if [[ ${TMOS_MEDIA_FROM_CACHE:-0} == 1 && \
+      -s "$media_pkgs/tmos-libva.rpm" && -s "$media_pkgs/tmos-amd-mesa.rpm" && \
+      -s "$media_pkgs/tmos-intel-mesa.rpm" && -s "$media_pkgs/tmos-intel-media.rpm" && \
+      -s "$media_pkgs/tmos-ffmpeg.rpm" ]]; then
+  media_cached=1
+  echo 'build: using the locked host media cache (skipping media compiles)'
+  export TMOS_LIBVA_READY=1
+fi
+if ((media_cached == 0)); then
+  run_step 'Build DRM libva' bash "$ROOT/build/build-libva.sh"
+  source "$ROOT/build/libva-sdk-env.sh"
+  tmos_prepare_libva_sdk
+  export TMOS_LIBVA_READY=1
+  run_step 'Intel VA drivers' bash "$ROOT/build/build-intel-media-stack.sh"
+  run_step 'FFmpeg dependencies' bash "$ROOT/install-dep-ffmpeg.sh"
+  run_step 'AMD Mesa' bash "$ROOT/build/build-amd-mesa.sh"
+  run_step 'Intel Mesa' bash "$ROOT/build/build-intel-mesa.sh"
+fi
 run_step 'Resolve installer RPMs' bash "$ROOT/build/resolve-packages.sh"
 run_step 'RPM checksums' bash "$ROOT/build/collect-rpms.sh"
 run_step 'Build Plymouth script plugin' bash "$ROOT/build/build-plymouth-script-plugin.sh"

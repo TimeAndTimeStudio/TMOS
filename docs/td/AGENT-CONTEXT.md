@@ -36,3 +36,10 @@ Host app servers: `TD_<APP>_WEB_DIR=... td-<app> --serve <port>` (tmf 8254, tms 
 - Serialize builds with image composition.
 - QEMU-first; hardware after user grants access.
 - Keep `docs/td/STATUS-2026-12-16.md` and this file updated; evidence in `docs/td/evidence/`.
+## Known issue — DO NOT FIX YET (owner asked to remember)
+
+`td-web-view` (the new libtd-web app window) launches on GNOME Wayland and stays
+connected (Wayland socket fd, no log errors) but the window shows **black**.
+Owner instruction: remember it and do not work on it yet. Investigate later:
+buffer format/attach, initial configure size, or the painter drawing outside the
+committed damage.
