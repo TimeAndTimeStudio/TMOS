@@ -1048,6 +1048,10 @@ static value call_function(ctx *c, value fn, value *args, size_t argc) {
     return v_undef();
   }
   td_js_node *node = fn.fn->node;
+  if (node == NULL) {
+    ctx_error(c, "call of an invalid function (no body)");
+    return v_undef();
+  }
   scope *s = scope_push(c, fn.fn->closure);
   if (s == NULL) {
     return v_undef();

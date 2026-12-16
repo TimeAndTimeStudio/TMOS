@@ -13,8 +13,9 @@ Owner: Time And Time Studio · Repo: `/home/timeandtime/Documents/EDIT/TMOS` · 
 - libtd-web: HTML/CSS/JS engine (P0–P4 core) + JSON + loopback fetch; `td_web_js_run_document` runs all page scripts in one scope.
 - App servers (C) serve static UI: tmf/tms/tml/tmt `web/`, tmv/tmg `public/`; health 200.
 - Open: class + switch parsers landed. TMT advances 439 -> 1245 (next edge).
-  TMF still segfaults in JS run (call_function); AST is now retained past
-  listener dispatch, so the crash is elsewhere (next: backtrace with -g).
+  TMF segfaults in call_function: node->kids invalid (call_function ~line 1063
+  of td-web-js-eval.c) -> a V_FUNC value holds a bad node/pointer. Next:
+  audit V_FUNC producers (class methods, then/catch, executor) for stale fn.
 - Blocked on user: USB build (`./build.sh` + sudo), AMD RX 6600, Intel N100.
 
 ## Key commands
