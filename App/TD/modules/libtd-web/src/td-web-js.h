@@ -81,6 +81,11 @@ int td_web_js_run_dom(const struct td_web_document *doc, const char *src,
                       size_t len, char *log, size_t log_cap, char *err,
                       size_t err_cap);
 
+/* Run every <script> of the page in ONE shared scope (page scripts are not
+ * ES modules in this engine), then dispatch the recorded listeners. */
+int td_web_js_run_document(const struct td_web_document *doc, char *log,
+                           size_t log_cap, char *err, size_t err_cap);
+
 #ifdef __cplusplus
 }
 #endif

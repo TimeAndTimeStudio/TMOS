@@ -80,16 +80,11 @@ int main(int argc, char **argv) {
 
   if (getenv("TD_WEB_RUN") != NULL) {
     char log[2048] = "";
-    for (size_t i = 0; i < doc->script_count; i++) {
-      char jerr[192] = "";
-      int rc = td_web_js_run_dom(doc, doc->scripts[i],
-                                 strlen(doc->scripts[i]), log, sizeof(log),
-                                 jerr, sizeof(jerr));
-      printf("js[%zu]: rc=%d err=%s\n", i, rc, jerr);
-      if (log[0] != '\0') {
-        printf("log: %.200s\n", log);
-      }
-      log[0] = '\0';
+    char jerr[192] = "";
+    int rc = td_web_js_run_document(doc, log, sizeof(log), jerr, sizeof(jerr));
+    printf("js: rc=%d err=%s scripts=%zu\n", rc, jerr, doc->script_count);
+    if (log[0] != '\0') {
+      printf("log: %.200s\n", log);
     }
   }
 

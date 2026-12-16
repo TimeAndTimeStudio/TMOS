@@ -2640,16 +2640,38 @@ static void ctx_free(ctx *c) {
   free(c->strings);
 }
 
-static int run_program(const char *src, size_t len, td_web_node *root,
-                       char *log, size_t log_cap, char *err, size_t err_cap) {
+static int exec_source(ctx *c, scope *top, const char *src, size_t len) {
   char parse_err[192] = "";
   td_js_node *program = td_web_js_parse(src, len, parse_err, sizeof(parse_err));
   if (program == NULL) {
-    if (err != NULL) {
-      snprintf(err, err_cap, "%s", parse_err);
+    if (!c->failed) {
+      snprintf(c->err, sizeof(c->err), "%s", parse_err);
+      c->failed = 1;
     }
     return -1;
   }
+  hoist_functions(c, top, program);
+  const char *limit_env = getenv("TD_JS_MAX_STMTS");
+  size_t limit = limit_env != NULL ? (size_t)strtoul(limit_env, NULL, 10)
+                                   : program->nkids;
+  for (size_t i = 0; i < program->nkids && i < limit && !c->failed; i++) {
+    exec_stmt(c, top, program->kids[i]);
+  }
+  td_web_js_free(program);
+  return c->failed ? -1 : 0;
+}
+
+static void dispatch_listeners(ctx *c) {
+  value ev = v_undef();
+  ev.type = V_OBJ;
+  ev.o = obj_new(c, 0);
+  for (size_t i = 0; i < c->listener_count; i++) {
+    call_function(c, c->listeners[i], &ev, 1);
+  }
+}
+
+static int run_program(const char *src, size_t len, td_web_node *root,
+                       char *log, size_t log_cap, char *err, size_t err_cap) {
   ctx c;
   memset(&c, 0, sizeof(c));
   c.log = log;
@@ -2660,27 +2682,44 @@ static int run_program(const char *src, size_t len, td_web_node *root,
   scope *top = scope_push(&c, NULL);
   c.scopes = top;
   c.root = root;
-  hoist_functions(&c, top, program);
-  const char *limit_env = getenv("TD_JS_MAX_STMTS");
-  size_t limit = limit_env != NULL ? (size_t)strtoul(limit_env, NULL, 10)
-                                   : program->nkids;
-  for (size_t i = 0; i < program->nkids && i < limit && !c.failed; i++) {
-    exec_stmt(&c, top, program->kids[i]);
+  (void)exec_source(&c, top, src, len);
+  if (!c.failed && root != NULL) {
+    dispatch_listeners(&c);
   }
   int rc = c.failed ? -1 : 0;
   if (c.failed && err != NULL) {
     snprintf(err, err_cap, "%s", c.err);
   }
-  if (!c.failed && root != NULL) {
-    value ev = v_undef();
-    ev.type = V_OBJ;
-    ev.o = obj_new(&c, 0);
-    for (size_t i = 0; i < c.listener_count; i++) {
-      call_function(&c, c.listeners[i], &ev, 1);
-    }
+  ctx_free(&c);
+  return rc;
+}
+
+int td_web_js_run_document(const td_web_document *doc, char *log,
+                           size_t log_cap, char *err, size_t err_cap) {
+  if (doc == NULL) {
+    return -1;
+  }
+  ctx c;
+  memset(&c, 0, sizeof(c));
+  c.log = log;
+  c.log_cap = log_cap;
+  c.root = doc->root;
+  if (log != NULL && log_cap > 0) {
+    log[0] = '\0';
+  }
+  scope *top = scope_push(&c, NULL);
+  c.scopes = top;
+  for (size_t i = 0; i < doc->script_count && !c.failed; i++) {
+    (void)exec_source(&c, top, doc->scripts[i], strlen(doc->scripts[i]));
+  }
+  if (!c.failed) {
+    dispatch_listeners(&c);
+  }
+  int rc = c.failed ? -1 : 0;
+  if (c.failed && err != NULL) {
+    snprintf(err, err_cap, "%s", c.err);
   }
   ctx_free(&c);
-  td_web_js_free(program);
   return rc;
 }
 

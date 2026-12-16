@@ -181,7 +181,49 @@ static void collect(struct loader *l, const td_web_node *node) {
             memcpy(text, n->first_child->text, len + 1);
           }
         }
-        if (text != NULL && l->doc->script_count < MAX_SCRIPTS) {
+            if (text != NULL && strstr(text, "from") != NULL) {
+          /* ESM imports are flattened: pull the referenced sibling file in
+           * before the importer so its functions exist at load time. */
+          for (const char *q = text; (q = strstr(q, "from")) != NULL; q += 4) {
+            const char *quote = NULL;
+            for (const char *r = q + 4; *r != '\0' && r < q + 64; r++) {
+              if (*r == '\'' || *r == '"') {
+                quote = r;
+                break;
+              }
+              if (*r != ' ' && *r != '\t') {
+                break;
+              }
+            }
+            if (quote == NULL) {
+              continue;
+            }
+            char spec[256];
+            size_t n = 0;
+            for (const char *r = quote + 1;
+                 *r != '\0' && *r != *quote && n + 1 < sizeof(spec); r++) {
+              spec[n++] = *r;
+            }
+            spec[n] = '\0';
+            char dep[2048];
+            if (spec[0] == '.' && resolve_rel(l->dir, spec, dep, sizeof(dep))) {
+              size_t dlen = 0;
+              char *dtext = read_text(dep, &dlen);
+              if (dtext != NULL && l->doc->script_count < MAX_SCRIPTS) {
+                char **grown = realloc(
+                    l->doc->scripts,
+                    (l->doc->script_count + 1) * sizeof(*grown));
+                if (grown != NULL) {
+                  l->doc->scripts = grown;
+                  l->doc->scripts[l->doc->script_count++] = dtext;
+                  dtext = NULL;
+                }
+              }
+              free(dtext);
+            }
+          }
+        }
+    if (text != NULL && l->doc->script_count < MAX_SCRIPTS) {
           char **grown = realloc(l->doc->scripts,
                                  (l->doc->script_count + 1) * sizeof(*grown));
           if (grown == NULL) {
