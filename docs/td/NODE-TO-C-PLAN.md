@@ -78,6 +78,14 @@ tests in `App/TD/modules/*/tests`.
 `runtime/config/first-boot-test/usr/libexec/tmos-*` still contain `node `
 calls (partly legacy installer paths).
 
+### 1.6 Engine app window (new)
+
+`App/TD/modules/td-web-view` opens a real xdg-toplevel for a page rendered by
+`libtd-web` (fill_rect + 5x7 bitmap text). It replaces the need to launch TMA
+just to see an app page while the migration lands. Verified on the host with the
+TML bundle: `--run --title "TML — Launcher" <bundle>/web/index.html` stays
+connected to Wayland (socket fd, no errors) and paints the engine layout.
+
 ## 2. Target state
 
 - **No `node` binary in the image** and no `.js/.cjs` in app bundles outside
