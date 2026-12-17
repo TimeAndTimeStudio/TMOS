@@ -65,6 +65,7 @@ node --test \
   tests/test-installer-completion-screen.cjs \
   tests/test-qemu-build-controller.cjs \
   tests/test-verify-usb-media.cjs \
+  tests/test-installer-body.cjs \
   tests/test-chromium-shell-audit.cjs \
   tests/test-first-boot-diagnostics.cjs \
   tests/test-first-boot-check.cjs \

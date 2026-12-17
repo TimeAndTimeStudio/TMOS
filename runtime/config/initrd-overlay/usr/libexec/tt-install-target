@@ -699,6 +699,134 @@ if [[ $install_profile == desktop ]]; then
             exit 1
         }
     done < /run/install/media/repo/apps/installed-apps.txt
+fi
+
+step_done
+step_header 'Partitioning the selected disk'
+set_step_plan 3
+esp_part="${disk}1"; root_part="${disk}2"
+case $disk in
+    /dev/nvme*|/dev/mmcblk*) esp_part="${disk}p1"; root_part="${disk}p2" ;;
+esac
+run_tool parted --script "$disk" mklabel gpt     mkpart TMOS_EFI fat32 1MiB 513MiB     set 1 esp on     name 1 TMOS_EFI     mkpart TMOS ext4 513MiB 100% \
+    name 2 TMOS
+complete_step_task
+run_tool udevadm settle
+udevadm settle --timeout=30 2>/dev/null || true
+complete_step_task
+[[ -b $esp_part && -b $root_part ]] || { log 'Partition devices did not appear after partitioning.'; exit 1; }
+complete_step_task
+
+step_done
+step_header 'Formatting target filesystems'
+set_step_plan 4
+run_tool mkfs.vfat -F32 -n TMOS_EFI "$esp_part"
+complete_step_task
+run_tool mkfs.ext4 -q -L TMOS "$root_part"
+complete_step_task
+mkdir -p "$target" "$target/boot/efi" "$target/run/install/media"
+run_tool mount "$root_part" "$target"
+mounted_root=1
+complete_step_task
+run_tool mount "$esp_part" "$target/boot/efi"
+mounted_esp=1
+complete_step_task
+root_uuid=$(blkid -s UUID -o value "$root_part")
+esp_uuid=$(blkid -s UUID -o value "$esp_part")
+[[ -n $root_uuid && -n $esp_uuid ]] || { log 'Could not read the new filesystem UUIDs.'; exit 1; }
+run_tool mount --bind /run/install/media "$target/run/install/media"
+mounted_media=1
+run_tool mount --bind /dev "$target/dev"
+mounted_dev=1
+run_tool mount -t proc proc "$target/proc"
+mounted_proc=1
+run_tool mount -t sysfs sysfs "$target/sys"
+mounted_sys=1
+
+step_done
+step_header 'Installing the base system'
+set_step_plan 2
+cat >/run/install/dnf/installroot.conf <<'INSTALLROOTCONF'
+[main]
+reposdir=/run/install/dnf/repos
+cachedir=/run/install/dnf/cache
+system_cachedir=/run/install/dnf/cache
+optional_metadata_types=
+logdir=/run/install/dnf/log
+gpgcheck=1
+install_weak_deps=False
+max_parallel_downloads=16
+timeout=20
+retries=2
+excludepkgs=mesa-dri-drivers*,mesa-vulkan-drivers*,mesa-va-drivers*,mesa-vdpau-drivers*,ffmpeg*,compat-ffmpeg*,libavcodec*,libavdevice*,libavfilter*,libavformat*,libavutil*,libswscale*,libswresample*
+INSTALLROOTCONF
+mapfile -t base_packages < <(sed -e 's/#.*//' -e 's/[[:space:]]//g' \
+    /run/install/media/repo/packages/installed-system.txt | grep -v '^$')
+((${#base_packages[@]} > 0)) || { log 'Installed-system package manifest is empty.'; exit 1; }
+run_tool dnf5 --refresh --color=never --assumeyes --installroot="$target" \
+    --releasever="$fedora_release" --forcearch=x86_64 \
+    --config=/run/install/dnf/installroot.conf --repo=fedora-local --repo=tmos-local \
+    install "${base_packages[@]}" tmos-logos
+complete_step_task
+# The chroot desktop installer resolves the same offline repositories.
+install -d -m 0755 "$target/etc/yum.repos.d"
+cat >"$target/etc/yum.repos.d/tmos-local.repo" <<REPO
+[fedora-local]
+name=TMOS Fedora offline snapshot
+baseurl=file:///run/install/media/repo/fedora-rpms
+enabled=1
+gpgcheck=1
+gpgkey=file://$fedora_key
+metadata_expire=never
+
+[tmos-local]
+name=TMOS local packages
+baseurl=file:///run/install/media/repo/packages
+enabled=1
+gpgcheck=0
+metadata_expire=never
+REPO
+complete_step_task
+
+step_done
+step_header 'Configuring Plymouth'
+set_step_plan 1
+install -d -m 0755 "$target/usr/share/plymouth/themes"
+cp -a /run/install/media/repo/plymouth/tmos/. "$target/usr/share/plymouth/themes/tmos/"
+cp -a /run/install/media/repo/plymouth/tmos-server/. "$target/usr/share/plymouth/themes/tmos-server/"
+run_tool chroot "$target" plymouth-set-default-theme tmos
+complete_step_task
+
+step_done
+step_header 'Creating the initial user account'
+set_step_plan 3
+run_tool chroot "$target" useradd -m -G wheel -c "$full_name" "$username"
+complete_step_task
+printf '%s:%s\n' "$username" "$password" | chroot "$target" chpasswd
+complete_step_task
+chroot "$target" passwd -l root >/dev/null 2>&1 || true
+complete_step_task
+
+if [[ $graphics_enabled == on ]]; then
+    step_done
+    step_header "Installing the $install_gpu graphics and media stack"
+    set_step_plan 1
+    graphics_install=("$mesa_package" tmos-libva tmos-ffmpeg tmos-tms-kms)
+    if [[ $install_gpu == intel ]]; then graphics_install+=(tmos-intel-media); fi
+    run_tool dnf5 --refresh --color=never --assumeyes --installroot="$target" \
+        --releasever="$fedora_release" --forcearch=x86_64 \
+        --config=/run/install/dnf/installroot.conf --repo=tmos-local \
+        install "${graphics_install[@]}"
+    complete_step_task
+fi
+
+if [[ $install_profile == desktop ]]; then
+    step_done
+    step_header 'Installing the TD desktop'
+    set_step_plan 2
+    install -m 0755 /run/install/media/repo/install/desktop.sh "$target/var/tmp/tmos-install-desktop.sh"
+    install -m 0644 /run/install/media/repo/install/desktop-profile.txt "$target/var/tmp/tmos-desktop-profile.txt"
+    install -D -m 0755 /run/install/media/repo/install/tmos-verify-desktop "$target/usr/libexec/tmos-verify-desktop"
     install -d -m 0700 "$target/var/tmp/tmos-apps"
     cp -a --no-preserve=ownership /run/install/media/repo/apps/. "$target/var/tmp/tmos-apps/"
     complete_step_task
