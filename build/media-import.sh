@@ -31,7 +31,9 @@ import_one() { # component rpm-file expected-version
     return 1
   }
   got=$(rpm -qp --qf '%{VERSION}' "$rpm" 2>/dev/null || true)
-  [[ $got == "$want" ]] || {
+  # intel-media embeds the GmmLib version in its RPM version (26.3.5.22.10.2),
+  # so the locked version is a prefix rather than the whole string.
+  [[ $got == "$want" || $got == "$want".* ]] || {
     echo "media-import: $file is version '$got', lock requires '$want'" >&2
     return 1
   }
@@ -39,11 +41,13 @@ import_one() { # component rpm-file expected-version
   imported=$((imported + 1))
 }
 
-import_one libva tmos-libva.rpm "$TMOS_LOCK_LIBVA"
-import_one amd-mesa tmos-amd-mesa.rpm "${TMOS_LOCK_MESA#mesa-}"
-import_one intel-mesa tmos-intel-mesa.rpm "${TMOS_LOCK_MESA#mesa-}"
-import_one intel-media tmos-intel-media.rpm "${TMOS_LOCK_INTEL_MEDIA#intel-media-}"
-import_one ffmpeg tmos-ffmpeg.rpm "${TMOS_LOCK_FFMPEG#n}"
+failures=0
+import_one libva tmos-libva.rpm "$TMOS_LOCK_LIBVA" || failures=$((failures + 1))
+import_one amd-mesa tmos-amd-mesa.rpm "${TMOS_LOCK_MESA#mesa-}" || failures=$((failures + 1))
+import_one intel-mesa tmos-intel-mesa.rpm "${TMOS_LOCK_MESA#mesa-}" || failures=$((failures + 1))
+import_one intel-media tmos-intel-media.rpm "${TMOS_LOCK_INTEL_MEDIA#intel-media-}" || failures=$((failures + 1))
+import_one ffmpeg tmos-ffmpeg.rpm "${TMOS_LOCK_FFMPEG#n}" || failures=$((failures + 1))
 
 media_cache_status
 echo "media-import: $imported component(s) recorded from $src"
+((failures == 0)) || { echo "media-import: $failures component(s) were not imported" >&2; exit 1; }

@@ -556,11 +556,15 @@ import_guest_media_cache() {
   done
   if [[ -s $dest/tmos-libva.rpm && -s $dest/tmos-amd-mesa.rpm && -s $dest/tmos-intel-mesa.rpm && \
         -s $dest/tmos-intel-media.rpm && -s $dest/tmos-ffmpeg.rpm ]]; then
-    bash "$ROOT/build/media-import.sh" "$dest" || printf 'host-controller: media cache import failed\n' >&2
+    if bash "$ROOT/build/media-import.sh" "$dest"; then
+      rm -rf "$dest"
+    else
+      printf 'host-controller: media cache import incomplete; kept %s\n' "$dest" >&2
+    fi
   else
-    printf 'host-controller: guest media RPMs unavailable; cache not updated\n' >&2
+    # Keep the partial set: a later run can complete the cache from it.
+    printf 'host-controller: guest media RPMs incomplete; kept %s\n' "$dest" >&2
   fi
-  rm -rf "$dest"
 }
 # The unit has left the running states. Its recorded Result/ExecMainStatus is
 # authoritative; check ActiveState too because Result=success/ExecMainStatus=0

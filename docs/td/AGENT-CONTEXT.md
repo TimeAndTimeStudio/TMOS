@@ -7,7 +7,21 @@ Owner: Time And Time Studio · Repo: `/home/timeandtime/Documents/EDIT/TMOS` · 
 - **Questions / discussion: Thai.**
 - Never claim hardware results from QEMU. Hardware stays `NOT RUN` until run.
 
-## Current state (2026-12-16)
+## Current state (2026-12-17)
+- **Full QEMU build green**: `./build.sh` exit 0, 21/21, 1913 s
+  (`docs/td/evidence/qemu-build-2026-12-17-r44.md`). No preflight bypass.
+  - mirror lock `freedif`; 12 vCPU guest; Fedora 45 target
+  - owner lock now selects mesa 26.3.2 / ffmpeg n9.1 / libva 2.24.1 /
+    gmmlib 22.10.2 / intel-media 26.3.5; conflicting args are refused
+  - verify-usb checks the TD media path (GNOME blocks gated, not skipped)
+  - image `TMOS-data/output/TMOS/usb/tmos-1.0.0-x86_64.img` sha256
+    `01dbc675…89e4`; ships `/usr/share/licenses/tmos/LICENSE` (GPL-3.0-or-later)
+- Media cache `TMOS-data/work/media/host-45` is complete with **target-release**
+  artifacts imported from the guest (`build/media-import.sh`); host Fedora 44
+  builds are refused (LLVM 22 vs 23). Next run should skip media compiles.
+- Hardware acceptance (AMD RX 6600 / Intel N100): **NOT RUN**.
+
+## Superseded state (2026-12-16)
 - QEMU chain green: **r35 85/85** (`docs/td/evidence/qemu-chain-2026-12-16-r35.log`)
   - `engine-tmc-cards` (TMC page via libtd-web: articles=9), `static-tmf..tmg`, negative designed-fail, acceptance qemu=1.
 - libtd-web: HTML/CSS/JS engine (P0–P4 core) + JSON + loopback fetch; `td_web_js_run_document` runs all page scripts in one scope.
