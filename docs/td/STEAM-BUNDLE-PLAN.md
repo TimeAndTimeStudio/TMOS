@@ -15,6 +15,7 @@ Owner: Time And Time Studio · ไฟล์ที่เกี่ยวข้อ�
 | `tests/test-steam32-gl.cjs` | ค้าง (ไม่ถูก wire) | สเปกเดิม: build-usb ต้องเรียก builder, desktop.sh แตก bundle + wrapper |
 | `docs/TMOS-STEAM-32BIT-GL-PLAN.md` | เอกสารเดิม | สถาปัตยกรรม wrapper → `/usr/lib/steam/bin_steam.sh` → steam runtime, `LD_LIBRARY_PATH` ชนะ runtime |
 | `build/build-usb.sh:412` | เหลือแค่ manifest line | `repo/install/steam-launcher.tar.gz` (optional) |
+| `TMOS-data/work/TMOS/steam/steam-launcher.tar.gz` | **มีอยู่จริง (20 MB)** sha256 `649375d2f937…a1f` | archive ทางการจาก `https://repo.steampowered.com/steam/archive/stable/` มี `bin_steam.sh` + `bootstraplinux_ubuntu12_32.tar.xz` + `steamdeps` — ใช้ได้เลย ไม่ต้องโหลดใหม่ |
 | `runtime/config/install/desktop.sh` | **ส่วน Steam ถูกตัดออก** | เดิมตรวจ sha256 → แตก `/opt/tmos/steam32-gl` → สร้าง `/usr/bin/steam` wrapper |
 | `config/packages/desktop-profile.txt` | ไม่มี i686 inputs แล้ว | เดิมมีรายการ RPM i686 สำหรับ "ดาวน์โหลดเป็นวัตถุดิบ ไม่ติดตั้ง" |
 
