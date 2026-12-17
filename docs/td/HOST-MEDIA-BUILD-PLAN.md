@@ -1,7 +1,23 @@
-# Plan: build Mesa/Intel media on the host (version lock)
+# Plan: build the locked media stack once, then reuse it
 
-Status: **planned** — the infrastructure is in place; the build wiring changes
-land after the current USB build round finishes.
+Status: **active** — the cache, the lock and the skip wiring are in place. The
+build root must match the image target (see "Build root" below), so on a
+Fedora 44 host building a Fedora 45 image the artifacts are produced once by
+the QEMU guest and imported from there.
+
+## Build root must match the image target
+
+- Cache manifests record `buildFedora`; a manifest is only valid when
+  `buildFedora` equals the lock's `fedora`.
+- Reason: Mesa/FFmpeg link against release-specific LLVM/glibc sonames. A
+  Fedora 44 build needs `llvm22-*` on Fedora 45, which drags a second LLVM
+  (~500 MB) into the image. The host build refuses this with a clear message.
+- On a host whose release differs from the target, the first build compiles
+  media inside the QEMU guest (correct target ABI). The controller imports the
+  five RPMs into `TMOS-data/work/media/host-<target>/` (`build/media-import.sh`),
+  and later rounds skip the media compiles.
+- When the host release matches the target, `build/host-media-build.sh build`
+  produces the same cache without a guest round trip.
 
 ## Goal
 
