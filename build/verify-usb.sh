@@ -27,7 +27,8 @@ VERIFY_PROGRESS_DONE[image]=0; VERIFY_PROGRESS_TOTAL[image]=3
 VERIFY_PROGRESS_DONE[boot]=0; VERIFY_PROGRESS_TOTAL[boot]=18
 VERIFY_PROGRESS_DONE[initrd]=0; VERIFY_PROGRESS_TOTAL[initrd]=8
 VERIFY_PROGRESS_DONE[media]=0; VERIFY_PROGRESS_TOTAL[media]=51
-VERIFY_PROGRESS_DONE[packages]=0; VERIFY_PROGRESS_TOTAL[packages]=70
+# 26 call sites + one 2-check advance + two extra media-tool loop passes.
+VERIFY_PROGRESS_DONE[packages]=0; VERIFY_PROGRESS_TOTAL[packages]=29
 VERIFY_PROGRESS_DONE[installer]=0; VERIFY_PROGRESS_TOTAL[installer]=28
 VERIFY_PROGRESS_DONE[apps]=0; VERIFY_PROGRESS_TOTAL[apps]=22
 VERIFY_PROGRESS_DONE[live]=0; VERIFY_PROGRESS_TOTAL[live]=34
@@ -554,11 +555,17 @@ verify_advance packages
 media_excludes='mesa-dri-drivers*,mesa-vulkan-drivers*,mesa-va-drivers*,mesa-vdpau-drivers*,ffmpeg*,compat-ffmpeg*,libavcodec*,libavdevice*,libavfilter*,libavformat*,libavutil*,libpostproc*,libswresample*,libswscale*,openh264*,gcr,gcr3'
 verify_mark packages
 verify_advance installer
-if [[ ! -s "$work/gnome.sh" ]]; then
-    echo 'verify-usb: legacy GNOME installer payload is not part of this build;' >&2
-    echo 'verify-usb: skipping the GNOME-only media checks (installer pipeline absent).' >&2
-    exit 0
+# The TD branch ships no legacy GNOME installer payload. Every non-GNOME check
+# still runs; only the GNOME media/profile checks below are gated.
+gnome_payload=0
+if [[ -s "$work/gnome.sh" ]]; then
+    gnome_payload=1
+else
+    echo 'verify-usb: legacy GNOME installer payload is absent; checking TD media only.' >&2
+    VERIFY_PROGRESS_TOTAL[installer]=1
+    VERIFY_PROGRESS_TOTAL[apps]=14
 fi
+if ((gnome_payload)); then
 grep -Fq "show-banners=true" "$work/gnome.sh" && \
 grep -Fq "/org/gnome/desktop/notifications/show-banners" "$work/gnome.sh" || {
     echo 'verify-usb: Do Not Disturb must default off and its banners setting must be locked.' >&2; exit 1;
@@ -724,6 +731,7 @@ if grep -Eq 'mesa-libGL[.]i686|dnf install[^#]*mesa-' "$work/gnome.sh"; then
     echo 'verify-usb: GNOME installation still requests Fedora Mesa packages.' >&2; exit 1;
 fi
 verify_advance installer
+fi
 verify_mark installer
 run_squashfs_tool "$SQFSCAT" "$work/media.squashfs" repo/apps/app-versions.json >"$work/app-versions.json"
 verify_advance apps
@@ -756,17 +764,19 @@ mkdir -p "$work/tms-package"
 tar -xzf "$tms_archive" -C "$work/tms-package"
 "$ROOT/App/TMS/scripts/check-native-bridge.sh" "$work/tms-package/tms-$tms_version/tms"
 verify_advance apps
-grep -Fq 'find "$apps_root" -type f -exec chmod a+r {} +' "$work/gnome.sh" || {
-    echo 'verify-usb: GNOME installer does not normalize app bundle permissions.' >&2; exit 1;
-}
-verify_advance apps
-for app in tmc tmf tmg tml tms tmt tmv; do
-    unit="squashfs-root/repo/gnome/etc/systemd/user/tmos-$app-server.service"
-    grep -Fqx "$unit" <<<"$tree" || {
-        echo "verify-usb: missing resident server unit: $unit" >&2; exit 1;
+if ((gnome_payload)); then
+    grep -Fq 'find "$apps_root" -type f -exec chmod a+r {} +' "$work/gnome.sh" || {
+        echo 'verify-usb: GNOME installer does not normalize app bundle permissions.' >&2; exit 1;
     }
     verify_advance apps
-done
+    for app in tmc tmf tmg tml tms tmt tmv; do
+        unit="squashfs-root/repo/gnome/etc/systemd/user/tmos-$app-server.service"
+        grep -Fqx "$unit" <<<"$tree" || {
+            echo "verify-usb: missing resident server unit: $unit" >&2; exit 1;
+        }
+        verify_advance apps
+    done
+fi
 verify_mark apps
 # Real hardware needs its modules/firmware after switch-root, not only the
 # e1000 device used in older QEMU tests. Check the shipped nested live image.

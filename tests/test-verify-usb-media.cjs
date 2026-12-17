@@ -89,3 +89,13 @@ test('the controller imports guest media before any failure teardown', () => {
   assert.ok(fail > call, 'media import must run before the failure path tears down the VM');
   assert.match(controller, /build\/media-import\.sh/);
 });
+test('verify-usb keeps non-GNOME checks when the GNOME payload is absent', () => {
+  assert.doesNotMatch(verify, /skipping the GNOME-only media checks[\s\S]{0,120}?exit 0/);
+  assert.match(verify, /gnome_payload=0/);
+  assert.match(verify, /VERIFY_PROGRESS_TOTAL\[installer\]=1/);
+  assert.match(verify, /VERIFY_PROGRESS_TOTAL\[apps\]=14/);
+  // The app archives, nested live root and final checksum must still be checked.
+  assert.match(verify, /repo\/apps\/app-versions[.]json/);
+  assert.match(verify, /images\/LiveOS\/rootfs[.]squashfs/);
+  assert.match(verify, /verify_mark checksum/);
+});

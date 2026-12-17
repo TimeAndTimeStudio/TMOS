@@ -366,6 +366,40 @@ tmos_select_build_versions() {
     fi
   fi
 
+  # The owner lock is authoritative for the GPU/media stack. Interactive
+  # prompts, environment overrides and the previous success manifest may pick a
+  # different tag, but a build may never drift from the locked versions.
+  local media_lock="${TMOS_MEDIA_LOCK:-$TMOS_VERSION_ROOT/config/media-versions.lock.json}"
+  if [[ -s $media_lock ]]; then
+    local lock_mesa lock_ffmpeg lock_libva lock_gmmlib lock_intel_media
+    lock_mesa=$(sed -nE 's/.*"tag"[[:space:]]*:[[:space:]]*"(mesa-[0-9][^"]*)".*/\1/p' "$media_lock" | head -n1)
+    lock_ffmpeg=$(sed -nE 's/.*"tag"[[:space:]]*:[[:space:]]*"(n[0-9][^"]*)".*/\1/p' "$media_lock" | head -n1)
+    lock_libva=$(sed -nE 's/.*"version"[[:space:]]*:[[:space:]]*"([0-9]+[.][0-9]+[.][0-9]+)".*/\1/p' "$media_lock" | head -n1)
+    lock_gmmlib=$(sed -nE 's/.*"tag"[[:space:]]*:[[:space:]]*"(intel-gmmlib-[0-9][^"]*)".*/\1/p' "$media_lock" | head -n1)
+    lock_intel_media=$(sed -nE 's/.*"tag"[[:space:]]*:[[:space:]]*"(intel-media-[0-9][^"]*)".*/\1/p' "$media_lock" | head -n1)
+    [[ -n $lock_mesa && -n $lock_ffmpeg && -n $lock_libva && -n $lock_gmmlib && -n $lock_intel_media ]] \
+      || _tmos_version_die "media lock is incomplete: $media_lock"
+    [[ -z $arg_mesa || $arg_mesa == "$lock_mesa" ]] \
+      || _tmos_version_die "--mesa $arg_mesa conflicts with the owner lock ($lock_mesa)."
+    [[ -z $arg_ffmpeg || $arg_ffmpeg == "$lock_ffmpeg" ]] \
+      || _tmos_version_die "--ffmpeg $arg_ffmpeg conflicts with the owner lock ($lock_ffmpeg)."
+    [[ -z $arg_libva || $arg_libva == "$lock_libva" ]] \
+      || _tmos_version_die "--libva $arg_libva conflicts with the owner lock ($lock_libva)."
+    [[ -z $arg_gmmlib || "intel-gmmlib-$arg_gmmlib" == "$lock_gmmlib" || $arg_gmmlib == "${lock_gmmlib#intel-gmmlib-}" ]] \
+      || _tmos_version_die "--gmmlib $arg_gmmlib conflicts with the owner lock ($lock_gmmlib)."
+    TMOS_MESA_RESOLVED_TAG=$lock_mesa
+    TMOS_FFMPEG_TAG=$lock_ffmpeg
+    TMOS_LIBVA_VERSION=$lock_libva
+    TMOS_GMMLIB_VERSION=${lock_gmmlib#intel-gmmlib-}
+    TMOS_INTEL_MEDIA_TAG=$lock_intel_media
+    # Recompute the verified libva pairing for the locked versions.
+    case $TMOS_LIBVA_VERSION in
+      2.23.0) paired_gmmlib_tag=intel-gmmlib-22.10.0 ;;
+      2.24.1) paired_gmmlib_tag=intel-gmmlib-22.10.2 ;;
+      *) paired_gmmlib_tag='' ;;
+    esac
+  fi
+
   if ! tmos_fedora_release_supported "$TMOS_FEDORA_RELEASE"; then
     {
       printf 'version-check: mirror releases base=%s cloud=%s\n' \
