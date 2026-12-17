@@ -86,7 +86,8 @@ for manifest in "$ROOT/config/packages/installer-runtime.txt" \
     "$ROOT/config/packages/desktop-profile.txt" \
     "$ROOT/config/packages/amd-profile.txt" \
     "$ROOT/config/packages/server-profile.txt" \
-    "$ROOT/config/packages/wifi-profile.txt"; do
+    "$ROOT/config/packages/wifi-profile.txt" \
+    "$ROOT/config/packages/steam-bundle.txt"; do
     while IFS= read -r package || [[ -n "$package" ]]; do
         package=${package%%#*}
         package=${package//[[:space:]]/}

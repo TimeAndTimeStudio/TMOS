@@ -210,6 +210,12 @@ media_required=(
     repo/install/tmos-verify-desktop \
     repo/install/plymouth-script.so \
     repo/install/plymouth-script.so.sha256 \
+    repo/install/steam32-gl.tar.gz \
+    repo/install/steam32-gl.tar.gz.sha256 \
+    repo/install/steam-launcher.tar.gz \
+    repo/install/steam-launcher.tar.gz.sha256 \
+    repo/install/steam-xwayland.tar.gz \
+    repo/install/steam-xwayland.tar.gz.sha256 \
     repo/desktop/usr/share/fonts/tmos/kanit/Kanit-Regular.ttf \
     repo/desktop/etc/fonts/conf.d/99-tmos-kanit.conf \
     repo/packages/tmos-amd-mesa.rpm \
@@ -273,7 +279,33 @@ for required in "${media_required[@]}"; do
     }
     verify_advance media
 done
+# The 32-bit GL inputs must never be installable from the offline snapshot;
+# only the extracted /opt/tmos/steam32-gl bundle exposes them.
+if grep -Eq 'squashfs-root/repo/fedora-rpms/(mesa-dri-drivers|mesa-libGL|mesa-libEGL|mesa-libgbm|libglvnd|libglvnd-glx|libglvnd-egl|llvm-libs)-[^/]+[.]i686[.]rpm$' <<<"$tree"; then
+    echo 'verify-usb: 32-bit GL packages leaked into the offline snapshot.' >&2; exit 1
+fi
+run_squashfs_tool "$SQFSCAT" "$work/media.squashfs" repo/install/steam32-gl.tar.gz >"$work/steam32-gl.tar.gz"
+run_squashfs_tool "$SQFSCAT" "$work/media.squashfs" repo/install/steam-launcher.tar.gz >"$work/steam-launcher.tar.gz"
+steam_list=$(tar -tzf "$work/steam32-gl.tar.gz")
+grep -qx 'steam32-gl/lib/dri/radeonsi_dri.so' <<<"$steam_list" || {
+    echo 'verify-usb: the Steam 32-bit GL bundle is missing the radeonsi driver.' >&2; exit 1;
+}
+grep -qx 'steam32-gl/share/tmos/steam32-gl-manifest.json' <<<"$steam_list" || {
+    echo 'verify-usb: the Steam 32-bit GL bundle is missing its manifest.' >&2; exit 1;
+}
+tar -tzf "$work/steam-launcher.tar.gz" | grep -qx 'steam-launcher/bin_steam.sh' || {
+    echo 'verify-usb: the Steam launcher archive is missing bin_steam.sh.' >&2; exit 1;
+}
+run_squashfs_tool "$SQFSCAT" "$work/media.squashfs" repo/install/steam-xwayland.tar.gz >"$work/steam-xwayland.tar.gz"
+tar -tzf "$work/steam-xwayland.tar.gz" | grep -qx 'steam/bin/Xwayland' || {
+    echo 'verify-usb: the bundled Xwayland binary is missing.' >&2; exit 1;
+}
 run_squashfs_tool "$SQFSCAT" "$work/media.squashfs" repo/packages/installed-system.txt >"$work/installed-system.txt"
+# Xwayland must never be part of the installed system; the Steam bundle is the
+# only copy.
+grep -Fxq xorg-x11-server-Xwayland "$work/installed-system.txt" && {
+    echo 'verify-usb: Xwayland must not be installed into the system.' >&2; exit 1;
+}
 # dnf5's offline "download --resolve" silently drops conditional rich
 # dependencies it cannot satisfy. selinux-policy's "(rpm-plugin-selinux if
 # rpm-libs)" was lost that way and the guest's base-system transaction failed,

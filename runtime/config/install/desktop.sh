@@ -73,6 +73,56 @@ for unit in tmos-tmc-server.service tmos-tmgit-server.service tmos-tmt-server.se
     systemctl enable "$unit" 2>/dev/null || true
 done
 
+# Steam: the system stack is x86_64-only. The launcher wrapper exposes the
+# bundled 32-bit GL stack (and the bundled Xwayland when shipped) to the Steam
+# process only; no i686/X11 package is installed into the system.
+if [[ -s /run/install/media/repo/install/steam32-gl.tar.gz ]]; then
+    echo 'Installing the Steam launcher and the 32-bit GL bundle'
+    media=/run/install/media/repo/install
+    ( cd "$media" && sha256sum -c steam32-gl.tar.gz.sha256 )
+    install -d -m 0755 /opt/tmos
+    tar -xzf "$media/steam32-gl.tar.gz" -C /opt/tmos
+    if [[ -s $media/steam-xwayland.tar.gz ]]; then
+        ( cd "$media" && sha256sum -c steam-xwayland.tar.gz.sha256 )
+        tar -xzf "$media/steam-xwayland.tar.gz" -C /opt/tmos
+    fi
+    install -d -m 0755 /usr/lib/steam
+    tar -xzf "$media/steam-launcher.tar.gz" -C /usr/lib/steam --strip-components=1
+    cat >/usr/bin/steam <<'STEAMWRAP'
+#!/bin/bash
+set -euo pipefail
+bundle=/opt/tmos/steam32-gl
+export LD_LIBRARY_PATH="$bundle/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LIBGL_DRIVERS_PATH="$bundle/lib/dri"
+export LIBGLX_VENDOR_LIBRARY_NAME=mesa
+export __EGL_VENDOR_LIBRARY_FILENAMES="$bundle/share/glvnd/egl_vendor.d/50_mesa_tmos32.json"
+steam_root=/opt/tmos/steam
+if [[ -d $steam_root/lib64 ]]; then
+    export LD_LIBRARY_PATH="$steam_root/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+export XKB_CONFIG_ROOT="$steam_root/share/X11/xkb"
+if [[ -x $steam_root/bin/Xwayland && -n ${WAYLAND_DISPLAY:-} ]]; then
+    "$steam_root/bin/Xwayland" :9 -rootless -noreset >/dev/null 2>&1 &
+    xw_pid=$!
+    trap 'kill "$xw_pid" 2>/dev/null || true' EXIT
+    export DISPLAY=:9
+    for _ in $(seq 1 50); do [[ -S /tmp/.X11-unix/X9 ]] && break; sleep 0.1; done
+fi
+exec /usr/lib/steam/bin_steam.sh "$@"
+STEAMWRAP
+    chmod 0755 /usr/bin/steam
+    install -d -m 0755 /usr/share/applications
+    cat >/usr/share/applications/steam.desktop <<'STEAMDESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Steam
+Exec=/usr/bin/steam
+Terminal=false
+Categories=Game;
+STEAMDESKTOP
+    chmod 0644 /usr/share/applications/steam.desktop
+fi
+
 # Final gate: no GNOME/nodejs may remain.
 if ! /usr/libexec/tmos-verify-desktop; then
     echo 'TD desktop verification failed: GNOME/nodejs leftovers remain.' >&2

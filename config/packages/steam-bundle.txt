@@ -1,0 +1,39 @@
+# Steam 32-bit GL bundle inputs (download-only; never installed as packages).
+#
+# build/build-steam32-gl.sh repacks these i686 RPMs into /opt/tmos/steam32-gl
+# and build-usb removes the GL/Mesa ones from the offline snapshot afterwards.
+# desktop.sh never installs any of them into the system; only the bundle is
+# exposed to the Steam process through the wrapper's LD_LIBRARY_PATH.
+libglvnd.i686
+libglvnd-glx.i686
+libglvnd-egl.i686
+mesa-libGL.i686
+mesa-libEGL.i686
+mesa-libgbm.i686
+mesa-dri-drivers.i686
+llvm-libs.i686
+elfutils-libelf.i686
+libxml2.i686
+libstdc++.i686
+libwayland-client.i686
+libxcb.i686
+libxshmfence.i686
+lm_sensors-libs.i686
+libedit.i686
+spirv-tools-libs.i686
+libzstd.i686
+libgcc.i686
+libX11.i686
+libX11-xcb.i686
+libXext.i686
+libXfixes.i686
+libXau.i686
+libXxf86vm.i686
+expat.i686
+libffi.i686
+zlib-ng-compat.i686
+ncurses-libs.i686
+xz-libs.i686
+# Xwayland runtime (bundle-only; never installed into the system).
+xorg-x11-server-Xwayland
+xkeyboard-config

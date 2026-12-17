@@ -259,6 +259,24 @@ usb_prepare_step
 FEDORA_REPO="$STAGE/repo/fedora-rpms"
 mkdir -p "$FEDORA_REPO"
 cp -a "$FEDORA_PAYLOAD/rpms/." "$FEDORA_REPO/"
+# Steam: ship the pinned official launcher and repack the 32-bit GL stack from
+# the i686 download inputs. The bundle is built before createrepo so the GL
+# RPMs can be dropped from the offline snapshot and can never be installed.
+steam_dir="$STAGE/repo/install"
+mkdir -p "$steam_dir"
+launcher_src="${TMOS_DATA_ROOT:?}/work/TMOS/steam/steam-launcher.tar.gz"
+[[ -s $launcher_src ]] || {
+  printf 'build-usb: the Steam launcher archive is missing: %s\n' "$launcher_src" >&2
+  exit 1
+}
+cp -f "$launcher_src" "$steam_dir/steam-launcher.tar.gz"
+(cd "$steam_dir" && sha256sum steam-launcher.tar.gz >steam-launcher.tar.gz.sha256)
+bash "$ROOT/build/build-steam32-gl.sh" "$FEDORA_REPO" "$steam_dir"
+bash "$ROOT/build/build-steam-xwayland.sh" "$FEDORA_REPO" "$steam_dir"
+while IFS= read -r steam_src_rpm; do
+  [[ -n $steam_src_rpm ]] || continue
+  rm -f -- "$FEDORA_REPO/$steam_src_rpm"
+done <"$steam_dir/steam32-gl.source-rpms"
 group_args=()
 [[ -s "$FEDORA_PAYLOAD/gnome-comps.xml" ]] && group_args=(--groupfile "$FEDORA_PAYLOAD/gnome-comps.xml")
 createrepo_c --quiet "${group_args[@]}" "$FEDORA_REPO"

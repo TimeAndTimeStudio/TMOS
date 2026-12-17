@@ -59,6 +59,11 @@ test('every non-tree media entry is mentioned by build-usb', () => {
       assert.match(usb, /createrepo_c/, `${entry} needs createrepo_c in build-usb.sh`);
       continue;
     }
+    if (/^repo\/install\/steam/.test(entry)) {
+      assert.match(usb, /build-steam32-gl[.]sh|steam-launcher/,
+        `${entry} needs the Steam bundling step`);
+      continue;
+    }
     const generated = [
       [/^repo\/apps\//, 'tmos-app-stage'],
       [/^repo\/server-apps\//, 'stage-server-apps'],
