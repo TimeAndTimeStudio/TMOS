@@ -448,7 +448,7 @@ sleep 0.2
 # poll the unit state over short-lived SSH sessions instead.
 start_status=0
 ssh "${ssh_opts[@]}" tmosbuild@127.0.0.1 \
-  "sudo systemd-run --unit='$guest_unit' --uid=tmosbuild --property=KillMode=control-group --property=RemainAfterExit=yes /usr/bin/env TMOS_BUILD_GUEST=1 TMOS_SOURCE_ROOT='$guest_source' TMOS_DATA_ROOT='$guest_data' TMOS_BUILD_MANIFEST='$guest_data/work/TMOS/build-selection/$run_id/manifest.json' TMOS_GUEST_PROGRESS_FILE='$progress_file' TMOS_BUILD_MIRROR_ID='${TMOS_BUILD_MIRROR_ID}' TMOS_MEDIA_FROM_CACHE='${TMOS_MEDIA_FROM_CACHE:-0}' bash '$guest_source/build.sh' --non-interactive" \
+  "sudo systemd-run --unit='$guest_unit' --uid=tmosbuild --property=KillMode=control-group --property=RemainAfterExit=yes /usr/bin/env TMOS_BUILD_GUEST=1 TMOS_SOURCE_ROOT='$guest_source' TMOS_DATA_ROOT='$guest_data' TMOS_BUILD_MANIFEST='$guest_data/work/TMOS/build-selection/$run_id/manifest.json' TMOS_GUEST_PROGRESS_FILE='$progress_file' TMOS_BUILD_MIRROR_ID='${TMOS_BUILD_MIRROR_ID}' TMOS_MEDIA_FROM_CACHE='${TMOS_MEDIA_FROM_CACHE:-0}' TT_SERIAL_CONSOLE='${TT_SERIAL_CONSOLE:-0}' bash '$guest_source/build.sh' --non-interactive" \
   >"$VM_ROOT/systemd-run.log" 2>&1 || start_status=$?
 if ((start_status != 0)); then
   # The controller SSH can drop after systemd has already registered the unit;
