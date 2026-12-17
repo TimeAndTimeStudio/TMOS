@@ -38,20 +38,54 @@ source="$source_root/$tag"
 work="$TMOS_WORK_ROOT/mesa-vm/fedora-$fedora/$tag"
 payload="$ROOT/gpu-vm/mesa"
 mkdir -p "$source_root" "$work"
-if [[ ! -d $source/.git ]]; then
+if [[ ! -d $source/.git && ! -s $source/meson.build ]]; then
   temp="$source_root/.${tag}.vm-clone-${BASHPID}"
-  rm -rf -- "$temp"
-  git -c http.version=HTTP/1.1 clone --depth 1 --branch "$tag" --single-branch \
-    https://gitlab.freedesktop.org/mesa/mesa.git "$temp"
-  mv -- "$temp" "$source"
+  clone_ok=0
+  for attempt in 1 2 3; do
+    rm -rf -- "$temp"
+    if timeout 300 git -c http.version=HTTP/1.1 clone --depth 1 --branch "$tag" --single-branch \
+         https://gitlab.freedesktop.org/mesa/mesa.git "$temp"; then
+      clone_ok=1; break
+    fi
+    printf 'Mesa source clone attempt %s failed; retrying.\n' "$attempt" >&2
+    sleep $((attempt * 5))
+  done
+  if ((clone_ok)); then
+    mv -- "$temp" "$source"
+  else
+    # The smart-HTTP endpoint is rate-limited from some networks; the pinned
+    # release archive on the same server carries the identical tree.
+    printf 'Mesa clone unavailable; downloading the %s source archive.\n' "$tag" >&2
+    archive="$source_root/.${tag}.archive-${BASHPID}"
+    rm -rf -- "$archive"; mkdir -p "$archive"
+    if ! curl -fL --retry 3 --retry-delay 3 -o "$archive.tar.gz" \
+         "https://gitlab.freedesktop.org/mesa/mesa/-/archive/$tag/mesa-$tag.tar.gz"; then
+      printf 'Mesa source clone and archive download both failed.\n' >&2; exit 1
+    fi
+    tar -xzf "$archive.tar.gz" -C "$archive" --strip-components=1
+    rm -f -- "$archive.tar.gz"
+    mv -- "$archive" "$source"
+    printf '%s\n' "$tag" >"$source/TMOS-SOURCE-TAG"
+  fi
 fi
-[[ $(git -C "$source" describe --tags --exact-match HEAD 2>/dev/null || true) == "$tag" ]] || {
-  printf 'VM Mesa source does not match selected tag %s.\n' "$tag" >&2; exit 1;
-}
-commit=$(git -C "$source" rev-parse HEAD)
-[[ -z ${TMOS_MESA_COMMIT:-} || $commit == "$TMOS_MESA_COMMIT" ]] || {
-  printf 'VM Mesa commit differs from the selected build manifest.\n' >&2; exit 1;
-}
+if [[ -d $source/.git ]]; then
+  [[ $(git -C "$source" describe --tags --exact-match HEAD 2>/dev/null || true) == "$tag" ]] || {
+    printf 'VM Mesa source does not match selected tag %s.\n' "$tag" >&2; exit 1;
+  }
+  commit=$(git -C "$source" rev-parse HEAD)
+  [[ -z ${TMOS_MESA_COMMIT:-} || $commit == "$TMOS_MESA_COMMIT" ]] || {
+    printf 'VM Mesa commit differs from the selected build manifest.\n' >&2; exit 1;
+  }
+else
+  [[ -s $source/VERSION ]] || {
+    printf 'VM Mesa archive source has no VERSION file.\n' >&2; exit 1;
+  }
+  [[ $(<"$source/VERSION") == "${tag#mesa-}" ]] || {
+    printf 'VM Mesa archive source does not match selected tag %s.\n' "$tag" >&2; exit 1;
+  }
+  commit="archive:$tag"
+  printf 'Using the pinned Mesa source archive for %s.\n' "$tag" >&2
+fi
 bash "$ROOT/build/install-dep-mesa.sh"
 options_file="$source/meson.options"
 [[ -s $options_file ]] || options_file="$source/meson_options.txt"

@@ -99,12 +99,12 @@ if [[ ! -d $SOURCE/.git ]]; then
   temp_source="$SOURCE_ROOT/.${TAG}.clone-${BASHPID}"
   mesa_retry_progress "$MESA_PHASE_CLONE" 'Clone Mesa source' git percent \
     'Mesa source clone' "$temp_source" \
-    git -c http.version=HTTP/1.1 clone --config http.version=HTTP/1.1 \
+    timeout 600 git -c http.version=HTTP/1.1 clone --config http.version=HTTP/1.1 \
       --progress --depth 1 --single-branch --branch "$TAG" --no-checkout \
       "$MESA_GIT_URL" "$temp_source"
   mesa_retry_progress "$MESA_PHASE_FETCH" 'Fetch Mesa release tag' git percent \
     'Mesa release tag fetch' '' \
-    git -c http.version=HTTP/1.1 -C "$temp_source" fetch --progress --depth 1 origin "refs/tags/$TAG"
+    timeout 300 git -c http.version=HTTP/1.1 -C "$temp_source" fetch --progress --depth 1 origin "refs/tags/$TAG"
   tma_tool_progress "$MESA_PHASE_CHECKOUT" 'Checkout Mesa release' none items \
     git -C "$temp_source" checkout --detach FETCH_HEAD
   git -C "$temp_source" tag --force "$TAG" FETCH_HEAD

@@ -236,6 +236,19 @@ if ((media_cached == 0)); then
   run_step 'FFmpeg dependencies' bash "$ROOT/install-dep-ffmpeg.sh"
   run_step 'AMD Mesa' bash "$ROOT/build/build-amd-mesa.sh"
   run_step 'Intel Mesa' bash "$ROOT/build/build-intel-mesa.sh"
+else
+  # Cached RPMs replace steps 3-7. Advance the index and close those stages so
+  # every later label still matches the step actually running.
+  for _media_skip in libva intel-media ffmpeg amd-mesa intel-mesa; do
+    step=$((step + 1))
+    id=${stage_ids[step-1]}
+    label="$step/14 ${stage_labels[step-1]} (host cache)"
+    tma_plan_start "$id" "$label" || true
+    tma_plan_done "$id" || true
+    if [[ ${TMOS_BUILD_GUEST:-0} == 1 && -n ${TMOS_GUEST_PROGRESS_FILE:-} ]]; then
+      printf '%s\tDONE\t%s\n' "$id" "$label" >>"$TMOS_GUEST_PROGRESS_FILE"
+    fi
+  done
 fi
 run_step 'Resolve installer RPMs' bash "$ROOT/build/resolve-packages.sh"
 run_step 'RPM checksums' bash "$ROOT/build/collect-rpms.sh"
