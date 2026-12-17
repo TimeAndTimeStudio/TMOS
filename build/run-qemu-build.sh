@@ -567,6 +567,43 @@ if ((guest_failed)); then
 fi
 ssh "${ssh_opts[@]}" tmosbuild@127.0.0.1 "sudo systemctl reset-failed '$guest_unit' >/dev/null 2>&1 || true" >/dev/null 2>&1 || true
 
+# Cache warm-up: the guest just compiled media for the *target* release. Import
+# those RPMs so the next run can skip the compile. The host's own root may be a
+# different release, which is exactly why host-built artifacts are not reused.
+if [[ ${TMOS_MEDIA_FROM_CACHE:-0} != 1 ]]; then
+  import_dir="$TMOS_DATA_ROOT/work/TMOS/qemu-build/$run_id/media-import"
+  rm -rf "$import_dir"; mkdir -p "$import_dir"
+  if scp "${scp_opts[@]}" -q \
+      "tmosbuild@127.0.0.1:$guest_data/output/TMOS/packages/tmos-libva.rpm" \
+      "tmosbuild@127.0.0.1:$guest_data/output/TMOS/packages/tmos-amd-mesa.rpm" \
+      "tmosbuild@127.0.0.1:$guest_data/output/TMOS/packages/tmos-intel-mesa.rpm" \
+      "tmosbuild@127.0.0.1:$guest_data/output/TMOS/packages/tmos-intel-media.rpm" \
+      "tmosbuild@127.0.0.1:$guest_data/output/TMOS/packages/tmos-ffmpeg.rpm" \
+      "$import_dir/" 2>/dev/null; then
+    (
+      export TMOS_MEDIA_BUILD_FEDORA=$target_fedora
+      # shellcheck source=build/media-cache.sh
+      . "$ROOT/build/media-cache.sh"
+      record_component() { # component rpm want-version
+        [[ -s $import_dir/$2 ]] || return 1
+        local got
+        got=$(rpm -qp --qf '%{VERSION}' "$import_dir/$2" 2>/dev/null || true)
+        [[ $got == "$3" ]] || return 1
+        media_cache_record "$1" "$import_dir/$2"
+      }
+      record_component libva tmos-libva.rpm "$TMOS_LOCK_LIBVA" &&
+      record_component amd-mesa tmos-amd-mesa.rpm "${TMOS_LOCK_MESA#mesa-}" &&
+      record_component intel-mesa tmos-intel-mesa.rpm "${TMOS_LOCK_MESA#mesa-}" &&
+      record_component intel-media tmos-intel-media.rpm "${TMOS_LOCK_INTEL_MEDIA#intel-media-}" &&
+      record_component ffmpeg tmos-ffmpeg.rpm "${TMOS_LOCK_FFMPEG#n}" ||
+        printf 'host-controller: skipped media cache import (version mismatch)\n' >&2
+    ) || printf 'host-controller: media cache import failed\n' >&2
+  else
+    printf 'host-controller: guest media RPMs unavailable; cache not updated\n' >&2
+  fi
+  rm -rf "$import_dir"
+fi
+
 stage_start qemu-return '20/21 Verify returned image'
 phase qemu-return image-return 'Copy image + manifest' 3
 phase qemu-return verify-return 'Verify SHA256 + status' 3

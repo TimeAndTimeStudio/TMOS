@@ -7,8 +7,9 @@ set -Eeuo pipefail
 media_cache_dir() { printf '%s/%s\n' "$TMOS_MEDIA_CACHE_ROOT" "$1"; }
 
 # The cache is keyed by the lock *and* by the release the RPMs were compiled
-# against. The image target (lock "fedora") can be newer than the build host,
-# so an artifact built on another host release must never be reused silently.
+# against. Media artifacts must be built for the image target (lock "fedora");
+# an artifact linked against another release's LLVM/glibc is a different ABI
+# and must never be reused, even when the lock hash matches.
 TMOS_MEDIA_BUILD_RELEASE=${TMOS_MEDIA_BUILD_FEDORA:-$(rpm -E '%{fedora}' 2>/dev/null || echo 0)}
 [[ $TMOS_MEDIA_BUILD_RELEASE =~ ^[0-9]+$ ]] || TMOS_MEDIA_BUILD_RELEASE=0
 export TMOS_MEDIA_BUILD_RELEASE
@@ -19,7 +20,7 @@ media_cache_ok() { # component -> 0 when manifest matches lock and hashes verify
   manifest="$dir/manifest.json"
   [[ -s $manifest ]] || return 1
   grep -Fq "\"lockSha256\": \"$TMOS_MEDIA_LOCK_SHA256\"" "$manifest" || return 1
-  grep -Fq "\"buildFedora\": $TMOS_MEDIA_BUILD_RELEASE," "$manifest" || return 1
+  grep -Fq "\"buildFedora\": ${TMOS_LOCK_FEDORA:-0}," "$manifest" || return 1
   local name sha
   while IFS=$'\t' read -r name sha; do
     [[ -n $name && -n $sha ]] || continue

@@ -19,6 +19,14 @@ case $mode in
     media_cache_status
     ;;
   build)
+    # Target-release artifacts need a matching build root. A newer image target
+    # cannot reuse an older host's LLVM/glibc ABI, and dnf only enforces the
+    # host release inside the builders anyway.
+    if [[ $TMOS_MEDIA_BUILD_RELEASE != "${TMOS_LOCK_FEDORA:-0}" ]]; then
+      echo "host-media-build: host Fedora $TMOS_MEDIA_BUILD_RELEASE cannot produce Fedora ${TMOS_LOCK_FEDORA} media;" \
+           'build inside a matching Fedora root (or let the guest compile once and import that cache).' >&2
+      exit 1
+    fi
     export TMOS_TMOS_OUTPUT_ROOT="${TMOS_TMOS_OUTPUT_ROOT:-$ROOT/../TMOS-data/output/TMOS}"
     # Host cache builds run unprivileged; only an explicit opt-in asks for sudo.
     export TMOS_CLI_SUDO_POLICY="${TMOS_MEDIA_SUDO_POLICY:-none}"

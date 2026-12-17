@@ -138,8 +138,8 @@ bash "$ROOT/build/prepare-signed-uefi.sh"
    -s "$PLYMOUTH_SERVER_THEME/tmos-server.plymouth" && -s "$PLYMOUTH_SERVER_THEME/tmos-server.script" && -s "$PLYMOUTH_SERVER_THEME/watermark.png" && \
    -s "$PLYMOUTH_BGRT_THEME/tmos-bgrt.plymouth" && -s "$PLYMOUTH_BGRT_THEME/watermark.png" && \
    -s "$PLYMOUTH_SERVER_BGRT_THEME/tmos-server-bgrt.plymouth" && -s "$PLYMOUTH_SERVER_BGRT_THEME/watermark.png" && \
-   -s "$FEDORA_SIGNING_KEY" ]] || {
-    printf 'build-usb: Fedora Everything repo config, install manifest, Plymouth theme, or Fedora %s signing key is missing.\n' "${TMOS_FEDORA_RELEASE:-44}" >&2
+   -s "$FEDORA_SIGNING_KEY" && -s "$RUNTIME_RPM_MANIFEST" ]] || {
+    printf 'build-usb: Fedora Everything repo config, install manifest, Plymouth theme, Fedora %s signing key, or runtime RPM manifest is missing.\n' "${TMOS_FEDORA_RELEASE:-44}" >&2
     exit 1
 }
 usb_prepare_step
@@ -223,6 +223,13 @@ usb_prepare_step
 
 rm -rf "$STAGE/repo"
 mkdir -p "$STAGE/boot/grub" "$STAGE/images" "$STAGE/repo/keys" "$STAGE/repo/packages" "$STAGE/repo/plymouth"
+# The installer mounts the USB and reads the target release and Fedora signing
+# key from repo/keys before it can start an offline transaction.
+install -D -m 0644 "$FEDORA_SIGNING_KEY" \
+  "$STAGE/repo/keys/RPM-GPG-KEY-fedora-${TMOS_FEDORA_RELEASE:-44}-primary"
+printf '%s\n' "${TMOS_FEDORA_RELEASE:-44}" >"$STAGE/repo/keys/fedora-release"
+# Integrity manifest for the installer runtime snapshot (verify-usb checks it).
+cp "$RUNTIME_RPM_MANIFEST" "$STAGE/repo/packages/installer-runtime-rpm-manifest.sha256"
 usb_rpm_run bash "$ROOT/build/build-logos-rpm.sh"
 usb_rpm_run bash "$ROOT/build/build-git-core-rpm.sh"
 usb_prepare_step
