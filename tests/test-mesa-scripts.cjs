@@ -220,8 +220,8 @@ test('zero-progress build steps emit real per-phase counters', () => {
 test('VM Mesa falls back to the pinned source archive when git is rate-limited', () => {
   const vm = fs.readFileSync(path.join(ROOT, 'build/build-vm-mesa.sh'), 'utf8');
   assert.match(vm, /Mesa source clone attempt/);
-  assert.match(vm, /-\\/archive\\/\\$tag\\/mesa-\\$tag[.]tar[.]gz/);
+  assert.match(vm, /-\/archive\/\$tag\/mesa-\$tag[.]tar[.]gz/);
   assert.match(vm, /TMOS-SOURCE-TAG/);
-  assert.match(vm, /archive:\\$tag/);
-  assert.match(vm, /\\[\\[ \\$\\(<"\\$source\\/VERSION"\\) == "\\$\\{tag#mesa-\\}" \\]\\]/);
+  assert.match(vm, /archive:\$tag/);
+  assert.match(vm, /\[\[ \$\(<"\$source\/VERSION"\) == "\$\{tag#mesa-\}" \]\]/);
 });
