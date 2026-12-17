@@ -5,6 +5,27 @@ Owner: Time And Time Studio · ไฟล์ที่เกี่ยวข้อ�
 `runtime/config/initrd-overlay/usr/libexec/tt-install-target`,
 `build/build-usb.sh`, `build/verify-usb.sh`
 
+## 0) ของเดิมที่ยังอยู่ใน tree (ต้องใช้ของนี้ ไม่ต้องเขียนใหม่)
+
+ระบบ Steam เคยถูก implement ไว้แล้วและยังเหลืออยู่:
+
+| ของเดิม | สถานะ | ใช้ทำอะไร |
+|---|---|---|
+| `build/build-steam32-gl.sh` | **ครบและใช้ได้** | แตก i686 RPM แล้วประกอบ `/opt/tmos/steam32-gl` (GL/GLX/EGL + gallium + llvm + X11/32-bit libs, prune เหลือ radeonsi/iris, ไม่ติดตั้ง i686 ลงระบบ) |
+| `tests/test-steam32-gl.cjs` | ค้าง (ไม่ถูก wire) | สเปกเดิม: build-usb ต้องเรียก builder, desktop.sh แตก bundle + wrapper |
+| `docs/TMOS-STEAM-32BIT-GL-PLAN.md` | เอกสารเดิม | สถาปัตยกรรม wrapper → `/usr/lib/steam/bin_steam.sh` → steam runtime, `LD_LIBRARY_PATH` ชนะ runtime |
+| `build/build-usb.sh:412` | เหลือแค่ manifest line | `repo/install/steam-launcher.tar.gz` (optional) |
+| `runtime/config/install/desktop.sh` | **ส่วน Steam ถูกตัดออก** | เดิมตรวจ sha256 → แตก `/opt/tmos/steam32-gl` → สร้าง `/usr/bin/steam` wrapper |
+| `config/packages/desktop-profile.txt` | ไม่มี i686 inputs แล้ว | เดิมมีรายการ RPM i686 สำหรับ "ดาวน์โหลดเป็นวัตถุดิบ ไม่ติดตั้ง" |
+
+สิ่งที่หายไปตอนย้าย GNOME → TD desktop:
+1. build-usb ไม่เรียก `build-steam32-gl.sh` และไม่ stage `steam32-gl.tar.gz(.sha256)`
+2. desktop.sh ไม่แตก bundle/สร้าง wrapper
+3. profile ไม่มีรายการ i686 RPM ให้ resolve-packages ดาวน์โหลด (แต่ต้องไม่ลงระบบ)
+4. verify-usb/เทสต์ไม่ตรวจ bundle Steam
+
+ดังนั้นงานคือ **restore ของเดิม + เติม XWayland เข้า bundle** ไม่ใช่สร้างระบบใหม่
+
 ## 1) เป้าหมาย
 
 1. ผู้ใช้เลือก **TD Desktop** แล้วได้ Steam พร้อมใช้งาน (ไม่ต้อง `dnf install` เพิ่ม)
