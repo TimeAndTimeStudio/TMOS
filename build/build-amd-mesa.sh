@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 source "$ROOT/App/TMA/scripts/tma_ui.sh"
-export TMOS_CLI_SUDO_POLICY=required
+: "${TMOS_CLI_SUDO_POLICY:=required}"; export TMOS_CLI_SUDO_POLICY
 tma_ui_bootstrap 'TMOS AMD MESA BUILD' "$ROOT" "$TMOS_LOG_ROOT/TMOS/mesa-build/output.log" "$0" "$@"
 tma_ui_begin 'TMOS AMD MESA BUILD'
 tma_plan_singleton "action-${BASHPID}-amd-mesa" 'TMOS AMD MESA BUILD'

@@ -20,6 +20,8 @@ case $mode in
     ;;
   build)
     export TMOS_TMOS_OUTPUT_ROOT="${TMOS_TMOS_OUTPUT_ROOT:-$ROOT/../TMOS-data/output/TMOS}"
+    # Host cache builds run unprivileged; only an explicit opt-in asks for sudo.
+    export TMOS_CLI_SUDO_POLICY="${TMOS_MEDIA_SUDO_POLICY:-none}"
     rm -rf "${TMOS_TMOS_OUTPUT_ROOT:?}/packages" >/dev/null 2>&1 || true
     mkdir -p "$TMOS_TMOS_OUTPUT_ROOT/packages"
     build_libva() {

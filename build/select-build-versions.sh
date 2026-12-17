@@ -364,6 +364,14 @@ tmos_select_build_versions() {
   fi
 
   if ! tmos_fedora_release_supported "$TMOS_FEDORA_RELEASE"; then
+    {
+      printf 'debug: base=%s cloud=%s node=%s\n' \
+        "${TMOS_FEDORA_RELEASES_BASE_URL:-}" "${TMOS_FEDORA_CLOUD_IMAGES_URL:-}" "$(command -v node || echo none)"
+      curl -s -o /dev/null -w 'debug: repo=%{http_code}\n' -L --max-time 20 \
+        "${TMOS_FEDORA_RELEASES_BASE_URL:-https://dl.fedoraproject.org/pub/fedora/linux/releases}/$TMOS_FEDORA_RELEASE/Everything/x86_64/os/repodata/repomd.xml" || true
+      curl -s -o /dev/null -w 'debug: cloud=%{http_code}\n' -L --max-time 20 \
+        "${TMOS_FEDORA_CLOUD_IMAGES_URL:-https://download.fedoraproject.org/pub/fedora/linux/releases}/$TMOS_FEDORA_RELEASE/Cloud/x86_64/images/" || true
+    } >&2
     _tmos_version_die "Fedora $TMOS_FEDORA_RELEASE is not a supported stable release with an official x86_64 Everything repository."
   fi
   [[ $TMOS_MESA_RESOLVED_TAG =~ ^mesa-[0-9]+\.[0-9]+\.[0-9]+$ ]] || _tmos_version_die 'Mesa must be a stable mesa-X.Y.Z release tag.'
