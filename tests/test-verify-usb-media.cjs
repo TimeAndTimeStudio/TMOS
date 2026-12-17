@@ -107,3 +107,10 @@ test('build-usb validates the FFmpeg payload only on the non-cached path', () =>
   assert.ok(cachedBlock, 'the payload build must be gated by media_from_cache');
   assert.match(cachedBlock[1], /AMD FFmpeg payload is missing/);
 });
+
+test('the installer no longer requires removed Steam assets', () => {
+  const target = fs.readFileSync(path.join(ROOT, 'runtime/config/initrd-overlay/usr/libexec/tt-install-target'), 'utf8');
+  assert.doesNotMatch(target, /steam-launcher[.]tar[.]gz/);
+  assert.doesNotMatch(target, /steam32-gl[.]tar[.]gz/);
+  assert.match(target, /for local_asset in install\/desktop[.]sh install\/desktop-profile[.]txt install\/tmos-verify-desktop/);
+});

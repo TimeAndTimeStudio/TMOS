@@ -682,9 +682,7 @@ if [[ $graphics_enabled == on && $install_gpu == intel ]]; then
     }
 fi
 if [[ $install_profile == desktop ]]; then
-    for local_asset in install/desktop.sh install/desktop-profile.txt install/tmos-verify-desktop install/steam-icons.tar.xz \
-        install/steam-launcher.tar.gz install/steam-launcher.tar.gz.sha256 \
-        install/steam32-gl.tar.gz install/steam32-gl.tar.gz.sha256 \
+    for local_asset in install/desktop.sh install/desktop-profile.txt install/tmos-verify-desktop \
         apps/app-versions.json apps/installed-apps.txt; do
         [[ -e /run/install/media/repo/$local_asset ]] || {
             log "Desktop profile asset is missing before format: ${local_asset}."

@@ -91,6 +91,8 @@ class PtyProcess {
     this.log = fs.createWriteStream(logPath);
     // QEMU's -nographic serial console works over pipes; depending on util-linux
     // `script` here needlessly prevents the smoke test from running on minimal hosts.
+    this.confirmsHandled = 0;
+    this.installHandled = 0;
     this.child = spawn(args[0], args.slice(1), {
       env, stdio: ['pipe', 'pipe', 'pipe'],
     });
@@ -105,7 +107,20 @@ class PtyProcess {
     return new Promise((resolve, reject) => {
       let failureEnterSent = false;
       let completionEnterSent = false;
+      // Every wizard step ends with a "[Y] next  [r] re-enter" confirmation;
+      // accept it whenever one appears while waiting for the next prompt.
       const onData = () => {
+        const installNow = (this.transcript.match(/\[Y\] install/g) || []).length;
+        if (installNow > this.installHandled) {
+          // The final review accepts only an explicit "y".
+          this.installHandled = installNow;
+          this.write('y\n');
+        }
+        const confirmsNow = (this.transcript.match(/\[Y\] next/g) || []).length;
+        if (confirmsNow > this.confirmsHandled) {
+          this.confirmsHandled = confirmsNow;
+          this.write('\n');
+        }
         if (this.transcript.indexOf(pattern, fromIndex) >= 0) { cleanup(); resolve(); }
         else if (!failureEnterSent && /Installation failed\. Press Enter to (?:close this screen|shut down)/.test(this.transcript)) {
           // Dismiss the result screen; this must not request guest shutdown.
@@ -194,7 +209,7 @@ async function main() {
   ], env, logPath);
   const typeLine = async (value) => { pty.write(`${value}\n`); await new Promise((resolve) => setTimeout(resolve, 400)); };
   try {
-    await pty.waitFor('Disk number (Enter cancels):', 180_000);
+    await pty.waitFor('Disk number (', 180_000);
     await new Promise((resolve) => setTimeout(resolve, 1000));
     await typeLine('1');
     await pty.waitFor('Installation type [1]:', 30_000);
@@ -204,7 +219,7 @@ async function main() {
       await typeLine(options.tmgit === 'off' ? 'n' : 'y');
     }
     if (options.profile === 'desktop') {
-      await pty.waitFor('Graphics driver target [detected]:', 30_000);
+      await pty.waitFor('Graphics driver target', 30_000);
       await typeLine(options.gpu === 'intel' ? '2' : options.gpu === 'vm' ? '3' : '1');
       if (options.gpu === 'intel') {
         await pty.waitFor('Enable Wi-Fi support?', 30_000);
@@ -223,6 +238,9 @@ async function main() {
     await typeLine('TMOSQemu2026');
     await pty.waitFor('Confirm password:', 30_000);
     await typeLine('TMOSQemu2026');
+    // Accepting the last confirmation enters the progress screen; give the
+    // installer time to repaint before checking the hand-off.
+    await pty.waitFor('TMOS INSTALLER', 60_000);
     const confirmationIndex = pty.transcript.lastIndexOf('Confirm password:');
     const clearAfterFormIndex = pty.transcript.indexOf('\x1b[H\x1b[2J', confirmationIndex);
     const progressUiIndex = pty.transcript.indexOf('TMOS INSTALLER', confirmationIndex);
