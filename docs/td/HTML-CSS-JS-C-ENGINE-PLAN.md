@@ -1,10 +1,10 @@
-# แผน: ตัววาด HTML/CSS และรัน JS สำหรับ App/ เขียนเองด้วย C (GPL-2.0-only)
+# แผน: ตัววาด HTML/CSS และรัน JS สำหรับ App/ เขียนเองด้วย C (GPL-3.0-or-later)
 
 วันที่: 2026-12-16
 สถานะ: P0 เสร็จ, P1 เริ่มแล้ว (tokenizer + DOM + entity decode) — 2026-12-16
 ที่มา: คำสั่งผู้ใช้ — TMOS ต้องมี engine ของตัวเองสำหรับ UI ใน `App/` ทั้งหมด
 (HTML/CSS/JS เท่าที่แอปใช้จริง) เขียนด้วย C ไม่ใช้โค้ดของบุคคลที่สาม
-และเริ่ม push ขึ้น GitHub เพื่อ backup (GPL-2.0-only)
+และเริ่ม push ขึ้น GitHub เพื่อ backup (GPL-3.0-or-later)
 
 ## 1) ขอบเขต
 
@@ -14,7 +14,7 @@
   (TMB/DRM ยังใช้ Chromium ตามเดิมจนกว่าจะมีแผนแยก)
 - ภาษา: C17, `-Wall -Wextra -Werror`, ไม่มี dependency ภายนอกนอกจาก libc +
   Wayland + Vulkan ที่มีอยู่แล้ว
-- License: **GPL-2.0-only** สำหรับ contributed code ของ TMOS
+- License: **GPL-3.0-or-later** สำหรับ contributed code ของ TMOS
 
 ## 2) หลักการ
 
@@ -94,7 +94,7 @@
 ## 6) GitHub backup
 
 - Remote: `https://github.com/TimeAndTimeStudio/TMOS`
-- License: GPL-2.0-only (`LICENSE`)
+- License: GPL-3.0-or-later (`LICENSE`)
 - Push ครั้งแรก: commit ทั้ง repo (ยกเว้น build artifacts, nested `.git`,
   ไฟล์ enorme) แล้ว push `main`
 - หมายเหตุ: token ใช้เฉพาะการ push ครั้งนี้ ไม่บันทึกในไฟล์ repo
@@ -119,6 +119,6 @@
 ## 8) GitHub backup
 
 - Remote: `https://github.com/TimeAndTimeStudio/TMOS` (branch `main`)
-- License: **GPL-2.0-only** (`LICENSE`)
+- License: **GPL-3.0-or-later** (`LICENSE`)
 - Push ทั้ง TMOS (ไม่ใช่แค่ `App/TD`) — 2026-12-16 push สำเร็จ
 - ไม่เก็บ PAT ไว้ในไฟล์หรือ remote URL; ใช้เฉพาะตอน push

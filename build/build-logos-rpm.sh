@@ -35,9 +35,9 @@ tar -C "$ART" -czf "$TOP/SOURCES/tmos-logos.tar.gz" usr
 cat >"$TOP/SPECS/tmos-logos.spec" <<'SPEC'
 Name: tmos-logos
 Version: @DISTRO_VERSION@
-Release: 2
+Release: 3
 Summary: TMOS distribution artwork
-License: LicenseRef-TMOS
+License: GPL-3.0-or-later
 BuildArch: noarch
 Source0: tmos-logos.tar.gz
 Provides: system-logos = %{version}-%{release}

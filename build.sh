@@ -258,9 +258,16 @@ tma_artifact "$image_path"
 # Only a fully verified build becomes the default selection for the next run.
 manifest_success="$TMOS_TMOS_OUTPUT_ROOT/build-manifest.json"
 manifest_tmp="$manifest_success.tmp"
-node -e 'const fs=require("fs");const p=process.argv[1],o=JSON.parse(fs.readFileSync(p,"utf8")),readJson=x=>JSON.parse(fs.readFileSync(x,"utf8"));o.status="success";o.image=process.argv[2];o.imageSha256=fs.readFileSync(process.argv[2]+".sha256","utf8").trim().split(/\s+/)[0];o.dependencyFingerprints={ffmpeg:fs.readFileSync(process.argv[4]+"/usr/share/tmos/ffmpeg-build-fingerprint.sha256","utf8").trim(),libva:readJson(process.argv[5]+"/usr/share/tmos/libva-build-manifest.json").fingerprint,mesaAMD:readJson(process.argv[6]+"/share/tmos/mesa-build-manifest.json").fingerprint,mesaIntel:readJson(process.argv[7]+"/share/tmos/mesa-build-manifest.json").fingerprint,intelMedia:readJson(process.argv[9]+"/usr/share/tmos/intel-media-build-manifest.json")};for(const target of [process.argv[3],process.argv[8]])fs.writeFileSync(target,JSON.stringify(o,null,2)+"\n")' \
-  "$TMOS_BUILD_MANIFEST" "$image_path" "$manifest_tmp" \
-  "$TMOS_FFMPEG_PAYLOAD_ROOT" "$TMOS_WORK_ROOT/TMOS/fedora-$TMOS_FEDORA_RELEASE/libva/$TMOS_LIBVA_VERSION/payload" \
-  "$ROOT/gpu-amd/mesa" "$ROOT/gpu-intel/mesa" "$TMOS_BUILD_MANIFEST" \
-  "$TMOS_WORK_ROOT/TMOS/fedora-$TMOS_FEDORA_RELEASE/intel-media/${TMOS_INTEL_MEDIA_TAG}-${TMOS_GMMLIB_TAG}/libva-$TMOS_LIBVA_VERSION/payload"
+if ((media_cached)); then
+  # The host cache supplies RPMs, not the intermediate payload trees, so the
+  # success manifest records the cache instead of per-payload fingerprints.
+  node -e 'const fs=require("fs");const p=process.argv[1],o=JSON.parse(fs.readFileSync(p,"utf8"));o.status="success";o.image=process.argv[2];o.imageSha256=fs.readFileSync(process.argv[2]+".sha256","utf8").trim().split(/\s+/)[0];o.dependencyFingerprints={media:"host-cache"};for(const target of [process.argv[3],process.argv[4]])fs.writeFileSync(target,JSON.stringify(o,null,2)+"\n")' \
+    "$TMOS_BUILD_MANIFEST" "$image_path" "$manifest_tmp" "$TMOS_BUILD_MANIFEST"
+else
+  node -e 'const fs=require("fs");const p=process.argv[1],o=JSON.parse(fs.readFileSync(p,"utf8")),readJson=x=>JSON.parse(fs.readFileSync(x,"utf8"));o.status="success";o.image=process.argv[2];o.imageSha256=fs.readFileSync(process.argv[2]+".sha256","utf8").trim().split(/\s+/)[0];o.dependencyFingerprints={ffmpeg:fs.readFileSync(process.argv[4]+"/usr/share/tmos/ffmpeg-build-fingerprint.sha256","utf8").trim(),libva:readJson(process.argv[5]+"/usr/share/tmos/libva-build-manifest.json").fingerprint,mesaAMD:readJson(process.argv[6]+"/share/tmos/mesa-build-manifest.json").fingerprint,mesaIntel:readJson(process.argv[7]+"/share/tmos/mesa-build-manifest.json").fingerprint,intelMedia:readJson(process.argv[9]+"/usr/share/tmos/intel-media-build-manifest.json")};for(const target of [process.argv[3],process.argv[8]])fs.writeFileSync(target,JSON.stringify(o,null,2)+"\n")' \
+    "$TMOS_BUILD_MANIFEST" "$image_path" "$manifest_tmp" \
+    "$TMOS_FFMPEG_PAYLOAD_ROOT" "$TMOS_WORK_ROOT/TMOS/fedora-$TMOS_FEDORA_RELEASE/libva/$TMOS_LIBVA_VERSION/payload" \
+    "$ROOT/gpu-amd/mesa" "$ROOT/gpu-intel/mesa" "$TMOS_BUILD_MANIFEST" \
+    "$TMOS_WORK_ROOT/TMOS/fedora-$TMOS_FEDORA_RELEASE/intel-media/${TMOS_INTEL_MEDIA_TAG}-${TMOS_GMMLIB_TAG}/libva-$TMOS_LIBVA_VERSION/payload"
+fi
 mv -f -- "$manifest_tmp" "$manifest_success"

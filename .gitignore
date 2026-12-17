@@ -1,5 +1,5 @@
 # TMOS — source control hygiene
-# License: GPL-2.0-only (see LICENSE).
+# License: GPL-3.0-or-later (see LICENSE).
 
 # ---- build outputs -------------------------------------------------------
 /build/tmos-app-stage

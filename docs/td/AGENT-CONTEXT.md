@@ -1,6 +1,6 @@
 # Agent context (read this first)
 
-Owner: Time And Time Studio · Repo: `/home/timeandtime/Documents/EDIT/TMOS` · Remote: TimeAndTimeStudio/TMOS (GPL-2.0-only)
+Owner: Time And Time Studio · Repo: `/home/timeandtime/Documents/EDIT/TMOS` · Remote: TimeAndTimeStudio/TMOS (GPL-3.0-or-later)
 
 ## Communication rules
 - **Reports: short English** (bullets, evidence, token-efficient).

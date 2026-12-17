@@ -169,7 +169,14 @@ done
 [[ -n $libclc_package ]] || { printf 'build-amd-mesa: no libclc development package is available for Rusticl in Fedora %s.\n' "${TMOS_FEDORA_RELEASE:-44}" >&2; exit 1; }
 opencl_packages=("$libclc_package" rustc bindgen)
 missing_opencl=()
-for package in "${opencl_packages[@]}"; do rpm -q --quiet "$package" || missing_opencl+=("$package"); done
+# rustc may come from rustup and the bindgen binary from bindgen-cli, so accept
+# a working tool on PATH before asking dnf for a package of the same name.
+for package in "${opencl_packages[@]}"; do
+  case $package in
+    rustc|bindgen) command -v "$package" >/dev/null 2>&1 || missing_opencl+=("$package") ;;
+    *) rpm -q --quiet "$package" || missing_opencl+=("$package") ;;
+  esac
+done
 if ((${#missing_opencl[@]})); then
   if ((EUID == 0)); then dnf install -y "${missing_opencl[@]}"; else sudo dnf install -y "${missing_opencl[@]}"; fi
 fi

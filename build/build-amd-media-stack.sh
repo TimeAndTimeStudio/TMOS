@@ -63,7 +63,9 @@ mkdir -p "$PAYLOAD"
     [[ -n $libavutil_library ]] || {
         printf 'FFmpeg install stage is missing libavutil.\n' >&2; exit 1
     }
-    strings -a "$libavutil_library" | grep -Fq 'libva-drm' || {
+    # `grep -q` exits early and closes the pipe, which makes `strings` die on
+    # SIGPIPE; under `set -o pipefail` that would fail a healthy library.
+    strings -a "$libavutil_library" | grep -F 'libva-drm' >/dev/null || {
         printf 'FFmpeg was built without VA-API DRM support (libva-drm); -vaapi_device cannot open a render node.\n' >&2
         exit 1
     }

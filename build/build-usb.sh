@@ -90,6 +90,18 @@ ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 source "$ROOT/config/release.conf"
 OUT="$TMOS_TMOS_OUTPUT_ROOT/iso"
 FFMPEG_PAYLOAD="${TMOS_FFMPEG_PAYLOAD_ROOT:-$TMOS_WORK_ROOT/TMOS/fedora-${TMOS_FEDORA_RELEASE:-44}/ffmpeg/${TMOS_FFMPEG_TAG:-n9.0}/payload}"
+# The host media cache ships RPMs, not the intermediate payload trees. When it
+# supplied the full set, the payload rebuilds below must stay off so a cached
+# image build never recompiles Mesa/Intel/FFmpeg.
+media_from_cache=0
+if [[ ${TMOS_MEDIA_FROM_CACHE:-0} == 1 ]]; then
+    media_from_cache=1
+    for cached_rpm in tmos-libva tmos-amd-mesa tmos-intel-mesa tmos-intel-media tmos-ffmpeg; do
+        [[ -s "$TMOS_TMOS_OUTPUT_ROOT/packages/$cached_rpm.rpm" ]] || media_from_cache=0
+    done
+fi
+# Cached media RPMs skip four of the nine repacks, so keep the phase honest.
+((media_from_cache)) && USB_RPM_TOTAL=4
 STAGE="$OUT/stage"
 SIGNED_EFI="$TMOS_WORK_ROOT/TMOS/signed-uefi/EFI"
 DIRECT_REPO_CONFIG="$ROOT/config/repos/fedora-direct.repo"
@@ -146,16 +158,21 @@ initramfs="$OUT/initramfs-$kernel_version.img"
 usb_prepare_step
 # A standalone USB build resolves and prepares Mesa here. A parent image build
 # passes its already-resolved tag so the release cannot change mid-run.
-usb_dep_run usb-dep-amd-mesa 'Rebuild AMD Mesa payload' bash "$ROOT/build/build-amd-mesa.sh"
-usb_dep_done usb-dep-amd-mesa
-if [[ -z ${TMOS_MESA_RESOLVED_TAG:-} ]]; then
-  TMOS_MESA_RESOLVED_TAG=$(sed -nE 's/.*"tag":"([^"]+)".*/\1/p' \
-    "$ROOT/gpu-amd/mesa/share/tmos/mesa-build-manifest.json")
-  export TMOS_MESA_RESOLVED_TAG
+if ((media_from_cache)); then
+  usb_dep_done usb-dep-amd-mesa
+  usb_dep_done usb-dep-intel-mesa
+else
+  usb_dep_run usb-dep-amd-mesa 'Rebuild AMD Mesa payload' bash "$ROOT/build/build-amd-mesa.sh"
+  usb_dep_done usb-dep-amd-mesa
+  if [[ -z ${TMOS_MESA_RESOLVED_TAG:-} ]]; then
+    TMOS_MESA_RESOLVED_TAG=$(sed -nE 's/.*"tag":"([^"]+)".*/\1/p' \
+      "$ROOT/gpu-amd/mesa/share/tmos/mesa-build-manifest.json")
+    export TMOS_MESA_RESOLVED_TAG
+  fi
+  bash "$ROOT/build/verify-amd-mesa-payload.sh" "$ROOT/gpu-amd/mesa"
+  usb_dep_run usb-dep-intel-mesa 'Rebuild Intel Mesa payload' bash "$ROOT/build/build-intel-mesa.sh"
+  usb_dep_done usb-dep-intel-mesa
 fi
-bash "$ROOT/build/verify-amd-mesa-payload.sh" "$ROOT/gpu-amd/mesa"
-usb_dep_run usb-dep-intel-mesa 'Rebuild Intel Mesa payload' bash "$ROOT/build/build-intel-mesa.sh"
-usb_dep_done usb-dep-intel-mesa
 usb_dep_run usb-dep-vm-mesa 'Rebuild VM Mesa payload' bash "$ROOT/build/build-vm-mesa.sh"
 usb_dep_done usb-dep-vm-mesa
 bash "$ROOT/build/verify-vm-mesa-payload.sh" "$ROOT/gpu-vm/mesa"
@@ -174,17 +191,27 @@ else
 fi
 usb_prepare_step
 INTEL_MEDIA_PAYLOAD="$TMOS_WORK_ROOT/TMOS/fedora-${TMOS_FEDORA_RELEASE:-44}/intel-media/${TMOS_INTEL_MEDIA_TAG:-intel-media-26.2.4}-${TMOS_GMMLIB_TAG:-intel-gmmlib-22.10.0}/libva-${TMOS_LIBVA_VERSION:-2.23.0}/payload"
-if [[ ! -s "$INTEL_MEDIA_PAYLOAD/usr/share/tmos/intel-media-build-manifest.json" ]]; then
+if ((media_from_cache == 0)) && [[ ! -s "$INTEL_MEDIA_PAYLOAD/usr/share/tmos/intel-media-build-manifest.json" ]]; then
   usb_dep_run usb-dep-intel-media 'Rebuild Intel media payload' bash "$ROOT/build/build-intel-media-stack.sh"
 fi
 usb_dep_done usb-dep-intel-media
 usb_prepare_step
 
 # Build the FFmpeg payload and matching build-only SDK every round from the
-# versions selected before the image build began. No cache is reused, so the
-# payload always matches the selection manifest and current sources.
-usb_dep_run usb-dep-ffmpeg 'Rebuild FFmpeg payload' bash "$ROOT/build/build-amd-media-stack.sh"
-usb_dep_done usb-dep-ffmpeg
+# versions selected before the image build began. A cached image build already
+# carries tmos-ffmpeg.rpm, so it must not compile FFmpeg again.
+if ((media_from_cache)); then
+  usb_dep_done usb-dep-ffmpeg
+else
+  usb_dep_run usb-dep-ffmpeg 'Rebuild FFmpeg payload' bash "$ROOT/build/build-amd-media-stack.sh"
+  usb_dep_done usb-dep-ffmpeg
+  for app in ffmpeg ffprobe ffplay; do
+    [[ -x "$FFMPEG_PAYLOAD/usr/bin/$app" ]] || {
+      printf 'build-usb: AMD FFmpeg payload is missing %s.\n' "$app" >&2
+      exit 1
+    }
+  done
+fi
 for app in ffmpeg ffprobe ffplay; do
   [[ -x "$FFMPEG_PAYLOAD/usr/bin/$app" ]] || {
     printf 'build-usb: AMD FFmpeg payload is missing %s.\n' "$app" >&2
@@ -199,11 +226,13 @@ mkdir -p "$STAGE/boot/grub" "$STAGE/images" "$STAGE/repo/keys" "$STAGE/repo/pack
 usb_rpm_run bash "$ROOT/build/build-logos-rpm.sh"
 usb_rpm_run bash "$ROOT/build/build-git-core-rpm.sh"
 usb_prepare_step
-usb_rpm_run bash "$ROOT/build/build-amd-mesa-rpm.sh"
-usb_rpm_run bash "$ROOT/build/build-intel-mesa-rpm.sh"
+# Cached media RPMs are already the deliverable; repacking them from payloads
+# that the host did not ship would force a full guest compile.
+((media_from_cache)) || usb_rpm_run bash "$ROOT/build/build-amd-mesa-rpm.sh"
+((media_from_cache)) || usb_rpm_run bash "$ROOT/build/build-intel-mesa-rpm.sh"
 usb_rpm_run bash "$ROOT/build/build-vm-mesa-rpm.sh"
-usb_rpm_run bash "$ROOT/build/build-intel-media-rpm.sh"
-usb_rpm_run bash "$ROOT/build/build-ffmpeg-rpm.sh"
+((media_from_cache)) || usb_rpm_run bash "$ROOT/build/build-intel-media-rpm.sh"
+((media_from_cache)) || usb_rpm_run bash "$ROOT/build/build-ffmpeg-rpm.sh"
 usb_rpm_run bash "$ROOT/build/build-tms-kms-rpm.sh"
 usb_prepare_step
 cp "$TMOS_TMOS_OUTPUT_ROOT/packages/tmos-logos.rpm" "$STAGE/repo/packages/tmos-logos.rpm"

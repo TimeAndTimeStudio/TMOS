@@ -98,7 +98,10 @@ tmos_supported_fedora_releases() {
 tmos_mirror_release_dirs() {
   local base html
   base="${TMOS_FEDORA_RELEASES_BASE_URL:-https://dl.fedoraproject.org/pub/fedora/linux/releases}"
-  html=$(curl --fail --silent --show-error --location --max-time "${TMOS_UPSTREAM_TIMEOUT_SEC:-30}" "$base/" --output - 2>/dev/null) || return 1
+  # The release index is the mirror's only availability proof; a transient
+  # upstream error must not look like "Fedora N is unsupported".
+  html=$(curl --fail --silent --show-error --location --retry 3 --retry-delay 2 \
+    --retry-all-errors --max-time "${TMOS_UPSTREAM_TIMEOUT_SEC:-30}" "$base/" --output - 2>/dev/null) || return 1
   grep -oE '(href|HREF)=["'"'"']?[0-9]{2,}/' <<<"$html" | grep -oE '[0-9]{2,}' | sort -rn -u | head -n 12
 }
 
@@ -365,11 +368,11 @@ tmos_select_build_versions() {
 
   if ! tmos_fedora_release_supported "$TMOS_FEDORA_RELEASE"; then
     {
-      printf 'debug: base=%s cloud=%s node=%s\n' \
-        "${TMOS_FEDORA_RELEASES_BASE_URL:-}" "${TMOS_FEDORA_CLOUD_IMAGES_URL:-}" "$(command -v node || echo none)"
-      curl -s -o /dev/null -w 'debug: repo=%{http_code}\n' -L --max-time 20 \
+      printf 'version-check: mirror releases base=%s cloud=%s\n' \
+        "${TMOS_FEDORA_RELEASES_BASE_URL:-}" "${TMOS_FEDORA_CLOUD_IMAGES_URL:-}"
+      curl -s -o /dev/null -w 'version-check: Everything repomd HTTP %{http_code}\n' -L --max-time 20 \
         "${TMOS_FEDORA_RELEASES_BASE_URL:-https://dl.fedoraproject.org/pub/fedora/linux/releases}/$TMOS_FEDORA_RELEASE/Everything/x86_64/os/repodata/repomd.xml" || true
-      curl -s -o /dev/null -w 'debug: cloud=%{http_code}\n' -L --max-time 20 \
+      curl -s -o /dev/null -w 'version-check: Cloud images HTTP %{http_code}\n' -L --max-time 20 \
         "${TMOS_FEDORA_CLOUD_IMAGES_URL:-https://download.fedoraproject.org/pub/fedora/linux/releases}/$TMOS_FEDORA_RELEASE/Cloud/x86_64/images/" || true
     } >&2
     _tmos_version_die "Fedora $TMOS_FEDORA_RELEASE is not a supported stable release with an official x86_64 Everything repository."

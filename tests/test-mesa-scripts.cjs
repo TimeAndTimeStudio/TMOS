@@ -130,7 +130,7 @@ test('TMS KMS media builder expands pkg-config output into compiler flags', () =
   assert.doesNotMatch(builder, /^\s+PKG_CONFIG_PATH="\$FFMPEG_PKG_CONFIG_PATH" pkg-config --(?:cflags|libs)/m);
 });
 
-test('FFmpeg is always built fresh: no cache verifiers, no skip gate, SDK is mandatory', () => {
+test('FFmpeg is built fresh unless the locked host media cache supplies it', () => {
   const stackBuilder = fs.readFileSync(path.join(ROOT, 'build/build-amd-media-stack.sh'), 'utf8');
   const entrypoint = fs.readFileSync(path.join(ROOT, 'build.sh'), 'utf8');
   const kmsBuilder = fs.readFileSync(path.join(ROOT, 'App/TMS/scripts/build-kms-media.sh'), 'utf8');
@@ -138,6 +138,11 @@ test('FFmpeg is always built fresh: no cache verifiers, no skip gate, SDK is man
   assert.doesNotMatch(entrypoint, /TMOS_SKIP_FFMPEG_BUILD/);
   assert.doesNotMatch(usbBuilder, /TMOS_SKIP_FFMPEG_BUILD/);
   assert.doesNotMatch(stackBuilder, /check-ffmpeg-sdk\.sh/);
+  // The only accepted shortcut is the lock-keyed host cache. There is no
+  // hand-set skip variable, and the cache flag alone is not enough: the RPMs
+  // must exist too (see the media_from_cache check in build-usb.sh).
+  assert.match(entrypoint, /TMOS_MEDIA_FROM_CACHE/);
+  assert.match(usbBuilder, /media_from_cache/);
   // The payload/SDK are (re)built every round; cache verifier scripts are gone.
   assert.ok(!fs.existsSync(path.join(ROOT, 'build/check-ffmpeg-payload.sh')));
   assert.ok(!fs.existsSync(path.join(ROOT, 'build/check-ffmpeg-sdk.sh')));

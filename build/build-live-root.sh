@@ -144,6 +144,8 @@ install -D -m 0755 "$ROOT/runtime/config/initrd-overlay/usr/libexec/tt-install-d
 install -D -m 0644 "$ROOT/config/repos/fedora-direct.repo" "$ROOTFS/etc/yum.repos.d/fedora-direct.repo"
 install -D -m 0644 "$KEY" "$ROOTFS/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-${TMOS_FEDORA_RELEASE:-44}-primary"
 install -D -m 0644 "$CA_BUNDLE" "$ROOTFS/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem"
+# GPL compliance: ship the project licence with the binaries it covers.
+install -D -m 0644 "$ROOT/LICENSE" "$ROOTFS/usr/share/licenses/tmos/LICENSE"
 install -D -m 0644 "$ROOT/runtime/config/live-root/etc/systemd/system/tt-media-mount.service" "$ROOTFS/usr/lib/systemd/system/tt-media-mount.service"
 install -D -m 0644 "$ROOT/runtime/config/live-root/etc/plymouth/plymouthd.conf" "$ROOTFS/etc/plymouth/plymouthd.conf"
 install -D -m 0644 "$PLYMOUTH_THEME/tmos-installer.plymouth" \
