@@ -230,6 +230,9 @@ install -D -m 0644 "$FEDORA_SIGNING_KEY" \
 printf '%s\n' "${TMOS_FEDORA_RELEASE:-44}" >"$STAGE/repo/keys/fedora-release"
 # Integrity manifest for the installer runtime snapshot (verify-usb checks it).
 cp "$RUNTIME_RPM_MANIFEST" "$STAGE/repo/packages/installer-runtime-rpm-manifest.sha256"
+# Package manifests the offline installer and verify-usb read from the medium.
+install -m 0644 "$INSTALLED_MANIFEST" "$STAGE/repo/packages/installed-system.txt"
+install -m 0644 "$ROOT/config/packages/amd-profile.txt" "$STAGE/repo/packages/amd-profile.txt"
 usb_rpm_run bash "$ROOT/build/build-logos-rpm.sh"
 usb_rpm_run bash "$ROOT/build/build-git-core-rpm.sh"
 usb_prepare_step
