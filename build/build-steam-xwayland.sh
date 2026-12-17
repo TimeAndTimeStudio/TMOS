@@ -31,7 +31,7 @@ mkdir -p "$bundle/bin" "$bundle/lib64" "$bundle/share"
 
 # Resolve from the offline snapshot only: the mirror never changes mid-build.
 dnf --assumeyes --color=never --releasever="$fedora" --forcearch=x86_64 \
-    --installroot="$root" --disablerepo='*' \
+    --installroot="$root" \
     --repofrompath="snap,file://$rpm_dir" --repo=snap \
     --setopt=install_weak_deps=False --setopt=gpgcheck=0 \
     install xorg-x11-server-Xwayland xkeyboard-config >/dev/null
