@@ -13,6 +13,9 @@ packages=(
   git gcc gcc-c++ make cmake meson ninja-build pkgconf-pkg-config
   python3 python3-pip python3-mako python3-pyyaml python3-packaging
   bison flex glslang libdrm-devel libedit-devel elfutils-libelf-devel libunwind-devel
+  # libva-devel supplies the pkg-config the KMS media broker needs; a cached
+  # build skips build-libva.sh, which is the only other installer of it.
+  libva-devel
   llvm-devel clang clang-devel libvdpau-devel vulkan-loader-devel
   vulkan-headers wayland-devel wayland-protocols-devel libX11-devel libXext-devel
   libXfixes-devel libXrandr-devel libXxf86vm-devel libxcb-devel libxshmfence-devel
