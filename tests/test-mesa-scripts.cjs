@@ -225,3 +225,11 @@ test('VM Mesa falls back to the pinned source archive when git is rate-limited',
   assert.match(vm, /archive:\$tag/);
   assert.match(vm, /\[\[ \$\(<"\$source\/VERSION"\) == "\$\{tag#mesa-\}" \]\]/);
 });
+
+test('cached builds stage the FFmpeg SDK the KMS media broker links against', () => {
+  const prepare = fs.readFileSync(path.join(ROOT, 'build/media-prepare.sh'), 'utf8');
+  const entry = fs.readFileSync(path.join(ROOT, 'build.sh'), 'utf8');
+  assert.match(prepare, /tmos-ffmpeg-sdk[.]tar[.]zst/);
+  assert.match(entry, /cached FFmpeg SDK for the KMS media broker/);
+  assert.match(entry, /tar --zstd -xf "\$media_pkgs\/tmos-ffmpeg-sdk[.]tar[.]zst"/);
+});

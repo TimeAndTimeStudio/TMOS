@@ -32,4 +32,12 @@ for component in "${components[@]}"; do
     (cd "$OUT" && sha256sum "$(basename "$rpm")" >"$(basename "$rpm").sha256")
   done
 done
+# The FFmpeg SDK is build-only input for the KMS media broker. Ship it beside
+# the cached RPMs so a cached image build can still compile the broker; the
+# target guest extracts it at the path build-kms-media.sh expects.
+sdk_src="${TMOS_DATA_ROOT:-$ROOT/../TMOS-data}/sdk/fedora-$(rpm -E '%{fedora}')/ffmpeg/$TMOS_LOCK_FFMPEG"
+if [[ -s $sdk_src/VERSION ]]; then
+  tar -C "$sdk_src" -cf - . | zstd -q -19 -f -o "$OUT/tmos-ffmpeg-sdk.tar.zst"
+  (cd "$OUT" && sha256sum tmos-ffmpeg-sdk.tar.zst >tmos-ffmpeg-sdk.tar.zst.sha256)
+fi
 echo "media-prepare: media RPMs ready in $OUT"

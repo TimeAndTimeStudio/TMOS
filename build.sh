@@ -226,6 +226,12 @@ if [[ ${TMOS_MEDIA_FROM_CACHE:-0} == 1 && \
   media_cached=1
   echo 'build: using the locked host media cache (skipping media compiles)'
   export TMOS_LIBVA_READY=1
+  ffmpeg_sdk="$TMOS_DATA_ROOT/sdk/fedora-$TMOS_FEDORA_RELEASE/ffmpeg/$TMOS_FFMPEG_TAG"
+  if [[ -s "$media_pkgs/tmos-ffmpeg-sdk.tar.zst" && ! -s "$ffmpeg_sdk/VERSION" ]]; then
+    mkdir -p "$ffmpeg_sdk"
+    tar --zstd -xf "$media_pkgs/tmos-ffmpeg-sdk.tar.zst" -C "$ffmpeg_sdk"
+    echo 'build: staged the cached FFmpeg SDK for the KMS media broker'
+  fi
 fi
 if ((media_cached == 0)); then
   run_step 'Build DRM libva' bash "$ROOT/build/build-libva.sh"
