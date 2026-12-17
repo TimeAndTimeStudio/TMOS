@@ -29,7 +29,7 @@ function stripTerminalControls(value) {
 
 function requiredFile(file) { if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) throw new Error(`Required QEMU test file is missing: ${file}`); }
 function parseArgs(argv) {
-  const options = { profile: 'minimal', gpu: 'amd', tmgit: 'on', accel: 'kvm', cores: 8, memoryMiB: 8192,
+  const options = { profile: 'desktop', gpu: 'amd', tmgit: 'on', accel: 'kvm', cores: 8, memoryMiB: 8192,
     testImage: DEFAULT_TEST_IMAGE, diskSizeGiB: 24,
     diskPath: DEFAULT_DISK, varsPath: DEFAULT_VARS, logPath: DEFAULT_LOG };
   for (let i = 0; i < argv.length; i++) {
@@ -52,8 +52,8 @@ function parseArgs(argv) {
     else if (arg === '--log-path') options.logPath = argv[++i];
     else throw new Error(`Unknown option: ${arg}`);
   }
-  if (!['minimal', 'gnome', 'server'].includes(options.profile)) throw new Error('--profile must be minimal, gnome, or server');
-  if (!['amd', 'intel'].includes(options.gpu)) throw new Error('--gpu must be amd or intel');
+  if (!['minimal', 'desktop', 'server'].includes(options.profile)) throw new Error('--profile must be minimal, desktop, or server');
+  if (!['amd', 'intel', 'vm'].includes(options.gpu)) throw new Error('--gpu must be amd, intel, or vm');
   if (!['on', 'off'].includes(options.tmgit)) throw new Error('--tmgit must be on or off');
   if (!Number.isInteger(options.cores) || options.cores < 1 || options.cores > 64) throw new Error('--cores must be an integer from 1 to 64');
   if (!Number.isInteger(options.memoryMiB) || options.memoryMiB < 2048 || options.memoryMiB > 65536) throw new Error('--memory must be an integer from 2048 to 65536 MiB');
@@ -198,14 +198,14 @@ async function main() {
     await new Promise((resolve) => setTimeout(resolve, 1000));
     await typeLine('1');
     await pty.waitFor('Installation type [1]:', 30_000);
-    await typeLine(options.profile === 'gnome' ? '2' : options.profile === 'server' ? '3' : '1');
+    await typeLine(options.profile === 'desktop' ? '2' : options.profile === 'server' ? '3' : '1');
     if (options.profile === 'server') {
       await pty.waitFor('Install TMGit (local Git web UI)? [y/N]:', 30_000);
       await typeLine(options.tmgit === 'off' ? 'n' : 'y');
     }
-    if (options.profile === 'gnome') {
+    if (options.profile === 'desktop') {
       await pty.waitFor('Graphics driver target [detected]:', 30_000);
-      await typeLine(options.gpu === 'intel' ? '2' : '1');
+      await typeLine(options.gpu === 'intel' ? '2' : options.gpu === 'vm' ? '3' : '1');
       if (options.gpu === 'intel') {
         await pty.waitFor('Enable Wi-Fi support?', 30_000);
         await typeLine('n');

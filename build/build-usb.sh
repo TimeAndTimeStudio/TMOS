@@ -212,12 +212,6 @@ else
     }
   done
 fi
-for app in ffmpeg ffprobe ffplay; do
-  [[ -x "$FFMPEG_PAYLOAD/usr/bin/$app" ]] || {
-    printf 'build-usb: AMD FFmpeg payload is missing %s.\n' "$app" >&2
-    exit 1
-  }
-done
 "$ROOT/build/refresh-live-installer.sh"
 usb_prepare_step
 

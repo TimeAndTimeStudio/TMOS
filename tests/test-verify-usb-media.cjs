@@ -99,3 +99,11 @@ test('verify-usb keeps non-GNOME checks when the GNOME payload is absent', () =>
   assert.match(verify, /images\/LiveOS\/rootfs[.]squashfs/);
   assert.match(verify, /verify_mark checksum/);
 });
+
+test('build-usb validates the FFmpeg payload only on the non-cached path', () => {
+  const checks = (usb.match(/AMD FFmpeg payload is missing/g) || []).length;
+  assert.equal(checks, 1, 'the FFmpeg payload check must not run twice');
+  const cachedBlock = /if \(\(media_from_cache\)\); then\n\s*usb_dep_done usb-dep-ffmpeg\nelse([\s\S]*?)fi\n"\$ROOT\/build\/refresh-live-installer[.]sh"/.exec(usb);
+  assert.ok(cachedBlock, 'the payload build must be gated by media_from_cache');
+  assert.match(cachedBlock[1], /AMD FFmpeg payload is missing/);
+});
