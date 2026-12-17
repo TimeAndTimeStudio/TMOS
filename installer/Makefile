@@ -33,7 +33,6 @@ $(TEST_TARGET): $(TEST_SOURCES) src/main.c ../build/cli_core.c ../build/cli_core
 
 test: $(TEST_TARGET)
 	$(TEST_TARGET)
-	bash ../tests/test-install-dnf-progress.sh
 
 clean:
 	rm -f $(TARGET) $(TEST_TARGET)

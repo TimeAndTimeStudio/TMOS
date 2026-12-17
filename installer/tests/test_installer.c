@@ -310,7 +310,7 @@ static void test_step_visibility(void)
     assert(tt_step_visible(TT_STEP_TMGIT, &settings));
     assert(!tt_step_visible(TT_STEP_GPU, &settings));
 
-    (void)snprintf(settings.profile, sizeof(settings.profile), "gnome");
+    (void)snprintf(settings.profile, sizeof(settings.profile), "desktop");
     (void)snprintf(settings.gpu, sizeof(settings.gpu), "amd");
     assert(tt_step_visible(TT_STEP_GPU, &settings));
     assert(!tt_step_visible(TT_STEP_WIFI, &settings));
@@ -333,7 +333,7 @@ static void test_step_next_prev_skip_conditionals(void)
     assert(tt_step_next(TT_STEP_PROFILE, &settings) == TT_STEP_TMGIT);
     assert(tt_step_prev(TT_STEP_NAME, &settings) == TT_STEP_TMGIT);
 
-    (void)snprintf(settings.profile, sizeof(settings.profile), "gnome");
+    (void)snprintf(settings.profile, sizeof(settings.profile), "desktop");
     (void)snprintf(settings.gpu, sizeof(settings.gpu), "amd");
     assert(tt_step_next(TT_STEP_PROFILE, &settings) == TT_STEP_GPU);
     assert(tt_step_next(TT_STEP_GPU, &settings) == TT_STEP_NAME);
@@ -399,11 +399,11 @@ static void test_revisit_profile_keeps_graphics_choice(void)
     struct tt_install_settings settings;
 
     tt_settings_defaults(&settings);
-    (void)snprintf(settings.profile, sizeof(settings.profile), "gnome");
+    (void)snprintf(settings.profile, sizeof(settings.profile), "desktop");
     (void)snprintf(settings.gpu, sizeof(settings.gpu), "intel");
     replace_stdin_with_text("y\n");
     assert(tt_step_profile(&settings, true) == TT_ACTION_NEXT);
-    assert(strcmp(settings.profile, "gnome") == 0);
+    assert(strcmp(settings.profile, "desktop") == 0);
     assert(strcmp(settings.gpu, "intel") == 0);
 }
 
@@ -566,7 +566,7 @@ static void test_review_hides_password(void)
     tt_settings_defaults(&settings);
     (void)snprintf(settings.disk_name, sizeof(settings.disk_name), "nvme0n1");
     settings.disk_size_bytes = UINT64_C(500) * TT_GIB;
-    (void)snprintf(settings.profile, sizeof(settings.profile), "gnome");
+    (void)snprintf(settings.profile, sizeof(settings.profile), "desktop");
     (void)snprintf(settings.gpu, sizeof(settings.gpu), "intel");
     (void)snprintf(settings.wifi, sizeof(settings.wifi), "on");
     (void)snprintf(settings.bluetooth, sizeof(settings.bluetooth), "off");

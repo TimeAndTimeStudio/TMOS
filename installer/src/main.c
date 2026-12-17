@@ -1161,10 +1161,10 @@ static bool tt_step_visible(enum tt_step step, const struct tt_install_settings 
     case TT_STEP_REVIEW:
         return true;
     case TT_STEP_GPU:
-        return strcmp(settings->profile, "gnome") == 0;
+        return strcmp(settings->profile, "desktop") == 0;
     case TT_STEP_WIFI:
     case TT_STEP_BLUETOOTH:
-        return strcmp(settings->profile, "gnome") == 0 &&
+        return strcmp(settings->profile, "desktop") == 0 &&
             strcmp(settings->gpu, "intel") == 0;
     case TT_STEP_TMGIT:
         return strcmp(settings->profile, "server") == 0;
@@ -1426,8 +1426,8 @@ static enum tt_action tt_step_disk(struct tt_install_settings *settings, bool re
 
 static const char *tt_profile_display(const struct tt_install_settings *settings)
 {
-    if (strcmp(settings->profile, "gnome") == 0) {
-        return "GNOME";
+    if (strcmp(settings->profile, "desktop") == 0) {
+        return "TD Desktop";
     }
     if (strcmp(settings->profile, "server") == 0) {
         return "Server";
@@ -1461,10 +1461,10 @@ static enum tt_action tt_step_profile(struct tt_install_settings *settings, bool
             return action;
         }
     }
-    ui_printf("  1) Minimal\n  2) GNOME\n  3) Server (Minimal + SSH server)\n");
+    ui_printf("  1) Minimal\n  2) TD Desktop\n  3) Server (TMSystem server apps)\n");
     for (;;) {
         int default_choice = 1;
-        if (strcmp(settings->profile, "gnome") == 0) {
+        if (strcmp(settings->profile, "desktop") == 0) {
             default_choice = 2;
         } else if (strcmp(settings->profile, "server") == 0) {
             default_choice = 3;
@@ -1478,7 +1478,7 @@ static enum tt_action tt_step_profile(struct tt_install_settings *settings, bool
             if (strcmp(answer, "1") == 0) {
                 (void)snprintf(settings->profile, sizeof(settings->profile), "minimal");
             } else if (strcmp(answer, "2") == 0) {
-                (void)snprintf(settings->profile, sizeof(settings->profile), "gnome");
+                (void)snprintf(settings->profile, sizeof(settings->profile), "desktop");
             } else if (strcmp(answer, "3") == 0) {
                 (void)snprintf(settings->profile, sizeof(settings->profile), "server");
             } else {
@@ -1493,7 +1493,7 @@ static enum tt_action tt_step_profile(struct tt_install_settings *settings, bool
             continue;
         }
         if (action == TT_ACTION_NEXT) {
-            if (strcmp(settings->profile, "gnome") != 0) {
+            if (strcmp(settings->profile, "desktop") != 0) {
                 (void)snprintf(settings->gpu, sizeof(settings->gpu), "none");
                 (void)snprintf(settings->wifi, sizeof(settings->wifi), "off");
                 (void)snprintf(settings->bluetooth, sizeof(settings->bluetooth), "off");
@@ -1934,13 +1934,13 @@ static void tt_print_review(const struct tt_install_settings *settings)
     ui_section("Review installation");
     ui_field("disk", disk_value);
     const char *profile_text = "Minimal";
-    if (strcmp(settings->profile, "gnome") == 0) {
-        profile_text = "GNOME";
+    if (strcmp(settings->profile, "desktop") == 0) {
+        profile_text = "TD Desktop";
     } else if (strcmp(settings->profile, "server") == 0) {
         profile_text = "Server";
     }
     ui_field("type", profile_text);
-    if (strcmp(settings->profile, "gnome") == 0) {
+    if (strcmp(settings->profile, "desktop") == 0) {
         ui_field("graphics", tt_gpu_display(settings->gpu));
         if (strcmp(settings->gpu, "intel") == 0) {
             ui_field("wi-fi", settings->wifi);
@@ -2128,8 +2128,8 @@ static int configure_installation(void)
             ui_printf("  Installation cancelled; no disk was changed.\n");
             return EXIT_SUCCESS;
         } else if (action == TT_ACTION_INSTALL) {
-            if (strcmp(settings.profile, "gnome") == 0 && !tt_gpu_is_valid(settings.gpu)) {
-                ui_printf("  GNOME requires a graphics target (AMD, Intel N100, or VM).\n");
+            if (strcmp(settings.profile, "desktop") == 0 && !tt_gpu_is_valid(settings.gpu)) {
+                ui_printf("  TD Desktop requires a graphics target (AMD, Intel N100, or VM).\n");
                 step = TT_STEP_GPU;
                 continue;
             }
