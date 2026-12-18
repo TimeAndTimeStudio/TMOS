@@ -104,6 +104,12 @@ const CHECKS = [
   'echo "TD-PROCESSES"; ps -eo comm= | grep -E "^(td-|tmc$|tmf$|tms$|tml$|tmt$|tmv$|tmg$|tmc-server|tmf-server)" | sort -u',
   'echo "LISTEN"; ss -ltn 2>&1',
   'echo "HEALTH"; for p in 8251 8252 8253 8254 8255 8256 8257 8258 8650; do printf "%s " "$p"; curl -sS -m 3 -o /tmp/tmos-health -w "%{http_code}" "http://127.0.0.1:$p/api/health" 2>/dev/null || printf ERR; printf " "; head -c 80 /tmp/tmos-health 2>/dev/null; printf "\\n"; done',
+  'echo "LOGIND"; echo TMOSQemu2026 | sudo -S journalctl -b -u systemd-logind -n 10 --no-pager 2>&1 | tail -10',
+  'echo "AUDITD"; echo TMOSQemu2026 | sudo -S journalctl -b -u auditd -n 8 --no-pager 2>&1 | tail -8',
+  'echo "FIRSTBOOT"; echo TMOSQemu2026 | sudo -S journalctl -b -u tmos-first-boot-test -n 12 --no-pager 2>&1 | tail -12',
+  'echo "STEAMFILES"; ls -l /opt/tmos/steam32-gl/lib/libGLX_mesa.so.0 /opt/tmos/steam/bin/Xwayland /usr/bin/steam 2>&1',
+  'echo "STEAMLDD"; LD_LIBRARY_PATH=/opt/tmos/steam/lib64 ldd /opt/tmos/steam/bin/Xwayland 2>&1 | grep -c "not found"',
+  'echo "BANNED"; rpm -q xorg-x11-server-Xwayland 2>&1 | head -1; rpm -q mesa-dri-drivers.i686 2>&1 | head -1',
   'echo "CHECK-DONE"',
 ];
 
