@@ -777,6 +777,12 @@ run_tool dnf5 --refresh --color=never --assumeyes --installroot="$target" \
     --setopt=install_weak_deps=False \
     install "${base_packages[@]}" tmos-logos
 complete_step_task
+# fedora-release writes online metalink repos into the target. During the
+# offline install only the snapshot may be used; re-enable mirror config later.
+for offline_repo in "$target"/etc/yum.repos.d/fedora*.repo; do
+    [[ -e $offline_repo ]] || continue
+    sed -i 's/^enabled=1/enabled=0/' "$offline_repo"
+done
 
 step_done
 step_header 'Configuring Plymouth'
@@ -805,6 +811,7 @@ if [[ $graphics_enabled == on ]]; then
     if [[ $install_gpu == intel ]]; then graphics_install+=(tmos-intel-media); fi
     run_tool dnf5 --refresh --color=never --assumeyes --installroot="$target" \
         --releasever="$fedora_release" --forcearch=x86_64 \
+        --repo=fedora-local --repo=tmos-local \
         install "${graphics_install[@]}"
     complete_step_task
 fi
@@ -941,6 +948,7 @@ if ((${#ssh_packages[@]} > 0)); then
     log "OpenSSH packages detected: ${ssh_packages[*]}"
     log 'Removing them because TMOS does not install a system SSH server.'
     run_tool dnf5 --refresh --color=never --assumeyes --installroot="$target" --releasever="$fedora_release" --forcearch=x86_64 \
+        --repo=fedora-local --repo=tmos-local \
         --setopt=logdir=/run/install/dnf/log remove "${ssh_packages[@]}"
 else
     log 'No system OpenSSH packages installed.'
