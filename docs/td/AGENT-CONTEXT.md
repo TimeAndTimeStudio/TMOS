@@ -25,9 +25,15 @@ Owner: Time And Time Studio · Repo: `/home/timeandtime/Documents/EDIT/TMOS` · 
   `/usr/bin/steam` wrapper exports the bundle paths only. No system-wide
   XWayland/i686 packages (`verify-usb` rejects leaks). See
   `docs/td/STEAM-BUNDLE-PLAN.md`.
-- Installer: the missing partition/format/base/user/plymouth body was restored
-  (`docs/td/INSTALLER-BODY-PLAN.md`, commit `ff6eb40`); QEMU install verification
-  is in progress.
+- Installer: restored and now verified end-to-end in QEMU. The official
+  `installation-smoke` reached "Installation complete" (rc=0) and
+  `installed-system-smoke` passed (rc=0): TD stack running, ports 8251–8258 +
+  8650 with `200 {"ok":true}`, hostname/machine-id/logind healthy.
+  Evidence: `docs/td/evidence/qemu-install-2026-12-18.md`.
+  Known non-TD QEMU failures: `auditd`/`audit-rules`, `chronyd`.
+- Steam now ships (launcher + 32-bit GL + bundled Xwayland under `/opt/tmos`);
+  no system XWayland/i686 Mesa. Final release image
+  `sha256 8ce1b58c…9446` (non-serial installer).
 
 ## Superseded state (2026-12-16)
 - QEMU chain green: **r35 85/85** (`docs/td/evidence/qemu-chain-2026-12-16-r35.log`)
