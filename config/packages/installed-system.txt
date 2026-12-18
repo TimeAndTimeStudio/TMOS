@@ -56,6 +56,9 @@ plymouth-theme-spinner
 # Keep Fedora's signed shim/GRUB installed so security updates refresh them.
 shim-x64
 grub2-efi-x64
+# The installer rebuilds the target initramfs and rewrites the EFI menu.
+dracut
+grub2-tools
 # Used to register the TMOS firmware boot entry during installation.
 efibootmgr
 # Vulkan loader and the OpenCL ICD are GNOME-only desktop runtimes. The
