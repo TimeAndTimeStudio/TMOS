@@ -1327,6 +1327,9 @@ log "$install_profile multi-user.target verified."
 
 step_done
 step_header 'Building initramfs and configuring UEFI boot'
+plymouth_theme=tmos
+mapfile -t target_kernels < <(find "$target/usr/lib/modules" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -V)
+((${#target_kernels[@]} > 0)) || { log 'No kernel is installed in the target system.'; exit 1; }
 set_step_plan $((${#target_kernels[@]} + 3))
 # Declare the long sub-phases up front so the step's weighted percentage never
 # falls when a later phase appears. dracut and the SELinux relabel dominate the
