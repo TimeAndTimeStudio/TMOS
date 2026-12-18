@@ -95,6 +95,7 @@ class Serial {
 }
 
 const CHECKS = [
+  'echo "CHECK-START-$((1000))"',
   '. /etc/os-release; echo "OS $PRETTY_NAME"',
   'echo "KERNEL $(uname -r)"',
   'echo "SYSTEM $(systemctl is-system-running 2>&1)"',
@@ -110,7 +111,7 @@ const CHECKS = [
   'echo "STEAMFILES"; ls -l /opt/tmos/steam32-gl/lib/libGLX_mesa.so.0 /opt/tmos/steam/bin/Xwayland /usr/bin/steam 2>&1',
   'echo "STEAMLDD"; LD_LIBRARY_PATH=/opt/tmos/steam/lib64 ldd /opt/tmos/steam/bin/Xwayland 2>&1 | grep -c "not found"',
   'echo "BANNED"; rpm -q xorg-x11-server-Xwayland 2>&1 | head -1; rpm -q mesa-dri-drivers.i686 2>&1 | head -1',
-  'echo "CHECK-DONE"',
+  'echo "CHECK-END-$((1000))"',
 ];
 
 async function main() {
@@ -141,9 +142,10 @@ async function main() {
     serial.write('echo __T0__\n');
     for (const check of CHECKS) serial.write(`${check}\n`);
     serial.write('echo __T1__\n');
-    await serial.waitFor(/__T1__/, 180_000, start);
+    await serial.waitFor('CHECK-END-1000', 180_000, start);
     const raw = strip(serial.transcript.slice(start));
-    const body = raw.slice(raw.indexOf('__T0__') + 7, raw.lastIndexOf('__T1__'));
+    const body = raw.slice(raw.indexOf('CHECK-START-1000') + 'CHECK-START-1000'.length,
+      raw.lastIndexOf('CHECK-END-1000'));
     console.log(body.trim());
     const failed = /FAILED-UNITS\s*\n\s*\S/.test(body);
     if (failed) {
