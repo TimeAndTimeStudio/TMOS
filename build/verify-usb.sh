@@ -789,6 +789,11 @@ for (const app of ['tmb', 'tmc', 'tmf', 'tml', 'tms', 'tmt', 'tmv']) {
 }
 JS
 verify_advance apps
+if grep -Eq '^squashfs-root/repo/apps/tmg-[^/]+[.]tar[.]gz$' <<<"$tree"; then
+    echo 'verify-usb: TMG was removed from the product but its bundle is still on the media.' >&2
+    exit 1
+fi
+verify_advance apps
 while IFS= read -r required; do
     grep -Fqx "$required" <<<"$tree" || { printf 'verify-usb: missing app archive: %s\n' "$required" >&2; exit 1; }
     verify_advance apps
