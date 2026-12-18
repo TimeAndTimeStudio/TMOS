@@ -1622,6 +1622,21 @@ fi
 mkdir -p "$target/boot/efi/EFI/tmos"
 cp -f "$target/boot/vmlinuz-${kernel_version}" "$target/boot/efi/EFI/tmos/vmlinuz"
 cp -f "$target/boot/initramfs-${kernel_version}.img" "$target/boot/efi/EFI/tmos/initramfs.img"
+# The base transaction can leave /etc/default/grub absent (its %config file is
+# owned by grub2-tools). Recreate the minimum the installed system expects.
+if [[ ! -s $target/etc/default/grub ]]; then
+    install -d -m 0755 "$target/etc/default"
+    cat >"$target/etc/default/grub" <<'GRUBDEFAULTS'
+GRUB_TIMEOUT=0
+GRUB_DISTRIBUTOR="TMOS"
+GRUB_DEFAULT=saved
+GRUB_DISABLE_SUBMENU=true
+GRUB_TERMINAL_OUTPUT="console"
+GRUB_CMDLINE_LINUX="rhgb quiet vt.handoff=7"
+GRUB_DISABLE_RECOVERY="true"
+GRUB_ENABLE_BLSCFG=true
+GRUBDEFAULTS
+fi
 grub_cmdline_linux=$(sed -n 's/^GRUB_CMDLINE_LINUX="\(.*\)"$/\1/p' "$target/etc/default/grub")
 for efi_grub_cfg in "$target/boot/efi/EFI/fedora/grub.cfg" "$target/boot/efi/EFI/BOOT/grub.cfg"; do
     cat >"$efi_grub_cfg" <<EFICFG
