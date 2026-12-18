@@ -30,7 +30,7 @@ DEST="${1:?usage: m8-rootfs.sh <dest-dir>}"
 M8_UNIT="${M8_UNIT:-tmos-test.service}"
 M8_MARKER="${M8_MARKER:-/opt/tmos/boot-marker}"
 
-APPS=(td-tmc td-tmgit td-tmt td-tmsystem td-tmf td-tmv td-tms td-tml td-tmg
+APPS=(td-tmc td-tmgit td-tmt td-tmsystem td-tmf td-tmv td-tms td-tml
       td-shell td-compositor)
 TOOLS=(/bin/bash /bin/sh /usr/bin/mkdir /usr/bin/cp /usr/bin/mv /usr/bin/rm
        /usr/bin/cat /usr/bin/ln /usr/bin/chmod /usr/bin/touch /usr/bin/mount
@@ -304,7 +304,7 @@ enable_units=(tmos-tmc-server.service tmos-tmgit-server.service
               tmos-tmt-server.service tmos-tmsystem-server.service
               tmos-tmf-server.service tmos-tmv-server.service
               tmos-tms-server.service tmos-tml-server.service
-              tmos-tmg-server.service td-compositor.service)
+              td-compositor.service)
 if ((M8_DESKTOP)); then
   # The desktop session is one supervisor (compositor + panel); the headless
   # compositor unit is mutually exclusive with it and stays disabled.
@@ -312,7 +312,7 @@ if ((M8_DESKTOP)); then
                 tmos-tmt-server.service tmos-tmsystem-server.service
                 tmos-tmf-server.service tmos-tmv-server.service
                 tmos-tms-server.service tmos-tml-server.service
-                tmos-tmg-server.service tmos-gpu-load.service
+                tmos-gpu-load.service
                 td-session.service)
 fi
 for unit in "${enable_units[@]}"; do
@@ -371,7 +371,7 @@ mkdir -p "$DEST/var/lib/systemd" "$DEST/var/lib/systemd/catalog" \
          "$DEST/var/log/journal" "$DEST/run/systemd/system"
 
 # The script the unit runs: a minimal, installed-system copy of the M0.5
-# checks (payload versions, TMF list, TMT VT, TMG build, TMC HTTP + TMGit UI).
+# checks (payload versions, TMF list, TMT VT, TMC HTTP + TMGit UI).
 cat >"$DEST/usr/lib/tmos/m8-check.sh" <<'CHECK'
 #!/bin/bash
 # Runs as root inside the installed system, started by systemd.
@@ -429,7 +429,7 @@ for target in local-fs.target sysinit.target basic.target multi-user.target; do
 done
 
 # 3) the M0.5 payload, from /opt/tmos, inside the booted system
-mapfile -t manifest < <(for m in td-tmc td-tmgit td-tmt td-tmsystem td-tmf td-tmv td-tms td-tml td-tmg td-shell td-compositor; do
+mapfile -t manifest < <(for m in td-tmc td-tmgit td-tmt td-tmsystem td-tmf td-tmv td-tms td-tml td-shell td-compositor; do
   out=$("$m" --version 2>&1); rc=$?
   if [[ $rc -eq 0 && "$out" == "$m 0.1.0" ]]; then
     echo "$m $out"
@@ -466,15 +466,6 @@ else
   bad tmt-vt "rc=$rc out=[$out]"
 fi
 
-mkdir -p /tmp/m8/game/TME/tme/bin
-printf '#!/bin/sh\necho "cwd=$(pwd)"\n' >/tmp/m8/game/TME/tme/bin/tme
-chmod +x /tmp/m8/game/TME/tme/bin/tme
-out=$(td-tmg --build-run /tmp/m8/game 2>&1); rc=$?
-if [[ $rc -eq 0 && "$out" == *"success=1"* && "$out" == *"cwd=/tmp/m8/game"* ]]; then
-  pass tmg-build
-else
-  bad tmg-build "rc=$rc out=[$out]"
-fi
 
 # 4) the app servers as systemd services, on their installed ports
 http_get() { # port path
@@ -528,7 +519,7 @@ for unit in tmos-tmc-server.service tmos-tmgit-server.service \
             tmos-tmt-server.service tmos-tmsystem-server.service \
             tmos-tmf-server.service tmos-tmv-server.service \
             tmos-tms-server.service tmos-tml-server.service \
-            tmos-tmg-server.service td-compositor.service; do
+            td-compositor.service; do
   if systemctl is-enabled "$unit" >/dev/null 2>&1; then
     pass "enabled-$unit"
   else
@@ -561,12 +552,6 @@ svc tmos-tms-server.service      8256 /api/phone   '"width":360' svc-tms-phone
 svc tmos-tml-server.service      8257 /api/health  '"download":false' svc-tml-health
 svc tmos-tml-server.service      8257 /api/limits  '"defaultPort":25565' svc-tml-limits
 svc tmos-tml-server.service      8257 '/api/memory?value=4g' '"canonical":"4G"' svc-tml-memory
-# 8258 is the game IDE: it must admit there is no TME/TSL, and the path rule
-# must still refuse to escape the project root inside the booted system.
-svc tmos-tmg-server.service      8258 /api/health  '"tme":false' svc-tmg-health
-svc tmos-tmg-server.service      8258 '/api/resolve-safe?root=/opt/tmos/projects/demo&rel=src/main.tsl' '"valid":true' svc-tmg-resolve
-svc tmos-tmg-server.service      8258 /api/tool?value=pixel '"valid":true' svc-tmg-tool
-
 # The compositor's proof is the socket, not the unit state: is-active flips at
 # exec, long before wl_display_add_socket has a listener. The runtime dir is
 # 0700 under ProtectSystem=strict, so a passing check also proves the unit could

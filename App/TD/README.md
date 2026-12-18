@@ -514,29 +514,18 @@ C17 แยกเป็น **27 โมดูลอิสระ** (build/ติด
   `download:false`/`auth:false`/`java:false` เพราะ image ไม่มี JDK/downloader/
   token exchange; 3 tests (รวม HTTP 56 assertions) — ยังไม่มี
   downloads/install/auth exchange/UI
-- **td-tmg** (M0.5): project path/rename/root, TME build-output/build/run
-  argv, TSL build/check/run argv, tool whitelist; CLI `--resolve-safe`,
-  `--rename-name`, `--project-*`, `--tme-path`, `--build-output`,
-  `--build-args`, `--run-args`, `--tsl-args`, `--tool`, `--tme-find`,
-  `--build-run`; `td-tmg --serve PORT` เป็น loopback JSON API (8258) ที่ให้
-  path/argv model + `/api/health` รายงาน `tme:false`/`build:false`/`run:false`/
-  `tsl:false` (ไม่มี route ที่ spawn process — `td_tmg_build_run` เป็น CLI-only);
-  4 tests (รวม HTTP 53 assertions) — real `<tme> build` execution (project cwd,
-  fixed argv, no shell, poll-drained 64 KiB stdout/stderr caps, 300 s alarm,
-  exec failure distinguished from a failing build) — ยังไม่มี compiler/fs/UI
 - **ด่าน QEMU M0.5 ผ่าน (2026-12-13)** — `tools/qemu-m05-guest.sh` ประกอบ
   initramfs (ไม่ต้อง root) แล้วบูตใน QEMU (`q35`, KVM, `-net none`) เพื่อรัน
-  ไบนารีจริงของทั้ง 9 แอป + `td-shell` จาก `/td/lib`: version smoke, TMF
+  ไบนารีจริงของทั้ง 8 แอป + `td-shell` จาก `/td/lib`: version smoke, TMF
   list/search/copy + zip/tar.gz create/extract + malicious-tar refusal, TMT
   grid/history/PTY จริง + session/launch queue, TMGit create/add/commit/ls-tree
-  ด้วย git ของ guest, model CLI ของ TMC/TMSystem/TMV/TML/TMS/TMG (รวม disk
-  inventory/plans/execution/helper/files/startup/HTTP 48 checks + TMG build
-  6 checks), JSON HTTP ของ TMC/TMT + SSE stream และ files/startup API ของ
+  ด้วย git ของ guest, model CLI ของ TMC/TMSystem/TMV/TML/TMS (รวม disk
+  inventory/plans/execution/helper/files/startup/HTTP 48 checks), JSON HTTP ของ TMC/TMT + SSE stream และ files/startup API ของ
   TMSystem (create/save/mkdir/rename/delete/upload, startup running/enable/
   stop/delete/output) บน loopback, แล้ว format `/dev/vda` เป็น ext4, ติดตั้ง
-  payload ลง `/opt/tmos` (bin/lib + manifest 10 แอป) และรันชุดทดสอบซ้ำจาก
-  installed root ผ่าน chroot (version 10, lib layout, TMF list, TMT VT, TMG
-  build, TMC HTTP) — 118 checks `[m05] RESULT PASS` (log
+  payload ลง `/opt/tmos` (bin/lib + manifest 9 แอป) และรันชุดทดสอบซ้ำจาก
+  installed root ผ่าน chroot (version 10, lib layout, TMF list, TMT VT,
+  TMC HTTP) — 118 checks `[m05] RESULT PASS` (log
   `/tmp/td-qemu-m05-run24.log`); ยังเป็น build/fixture-level (kernel เดียวกับ
   initramfs, ยังไม่ boot ระบบที่ติดตั้งจริง) ไม่ใช่ฮาร์ดแวร์จริง
 
@@ -564,14 +553,13 @@ make asan       # build + รันทุกเทสต์ใต้ AddressSani
 make verify     # gate M0 รวมทั้งหมด
 ```
 
-## โมดูล (27)
+## โมดูล (26)
 
 lib (9): `libtd-core`, `libtd-config`, `libtd-wayland`, `libtd-render`,
 `libtd-input`, `libtd-text`, `libtd-audio`, `libtd-dbus`, `libtd-widget`
-prog (18): `td-compositor`, `td-shell`, `td-session`, `td-settingsd`,
+prog (17): `td-compositor`, `td-shell`, `td-session`, `td-settingsd`,
 `td-settings`, `td-greeter`, `td-portal`, `td-trayd`, `td-lock`, `td-tmc`,
-`td-tmgit`, `td-tmt`, `td-tmsystem`, `td-tmf`, `td-tmv`, `td-tms`, `td-tml`,
-`td-tmg`
+`td-tmgit`, `td-tmt`, `td-tmsystem`, `td-tmf`, `td-tmv`, `td-tms`, `td-tml`
 
 ## กฎ (ย่อ)
 

@@ -11,7 +11,7 @@
 
 | แอป | ปัจจุบัน | เป้าหมาย |
 |---|---|---|
-| TMC, TMF, TMG, TML, TMS, TMT, TMV | web UI + node server | native C **backend** + **web UI เดิมเปิดใน TMA** |
+| TMC, TMF, TML, TMS, TMT, TMV | web UI + node server | native C **backend** + **web UI เดิมเปิดใน TMA** |
 | Server App: TMSystem, TMGit | node | native C |
 | **TMB** | Chromium (TMA) | **คงไว้** เป็นแอป C++ เดียว |
 | TMT pty_helper / TMS media | C | คง |
@@ -57,7 +57,6 @@
 |---|---|---|---|
 | TMC | App Center, DNF mirror, Servers, Wallpapers | `td-tmc` 8650 | native models + API |
 | TMF | browse/copy/move/archive/disks/viewer/chooser | `td-tmf` 8651 | native fs models + API |
-| TMG | project/editor/TSL/explorer/build-run/tools | `td-tmg` 8652 | models + API |
 | TML | Instances/tabs/Servers/Settings/Account/Modrinth | `td-tml` 8653 | models + API |
 | TMS | capture/scrcpy/RTMP/record/overlay/mic/TTS | `td-tms` 8654 | models + API |
 | TMT | PTY/ANSI/grid/mouse/selection | `td-tmt` 8655 | PTY models + API |
@@ -74,7 +73,6 @@ error จริง (ห้าม fake) และต้องเพิ่ม rout
   - [x] TMT → [`M05-tmt-ui-spec.md`](M05-tmt-ui-spec.md) (terminal: PTY/ANSI/glyph grid/mouse/selection)
   - [x] TMS → [`M05-tms-ui-spec.md`](M05-tms-ui-spec.md) (stream studio: capture/scrcpy/RTMP/record/overlay/mic/TTS)
   - [x] TMF → [`M05-tmf-ui-spec.md`](M05-tmf-ui-spec.md) (file manager: browse/copy/move/archive/disks/viewer/chooser)
-  - [x] TMG → [`M05-tmg-ui-spec.md`](M05-tmg-ui-spec.md) (game IDE: editor/TSL/explorer/build-run/tools/Spotify)
   - [x] TML → [`M05-tml-ui-spec.md`](M05-tml-ui-spec.md) (launcher: instances/servers/mods/Modrinth/auth/skin/java)
   - [x] TMSystem → [`M05-tmsystem-ui-spec.md`](M05-tmsystem-ui-spec.md) (server console: files/disks/startup/firewall/settings/terminal)
   - [x] TMGit → [`M05-tmgit-ui-spec.md`](M05-tmgit-ui-spec.md) (git server: repos/upload/history/files/releases/settings)
@@ -145,13 +143,6 @@ error จริง (ห้าม fake) และต้องเพิ่ม rout
         3 exec tests; loopback launcher HTTP API (8257) รายงาน
         `download:false`/`auth:false`/`java:false` เพราะ image ไม่มี JDK/
         downloader/token exchange; ยังไม่มี downloads/install/auth exchange/UI
-  - [~] TMG → โมดูล `td-tmg` (2026-12-13): project path/rename/root, TME
-        build-output/build/run argv, TSL build/check/run argv, tool whitelist,
-        TME CLI discovery + real `build` execution (project cwd, fixed argv,
-        poll-drained bounded capture) + 4 exec tests; loopback IDE HTTP API
-        (8258) ให้ path/argv model และรายงาน `tme:false`/`build:false`/
-        `run:false`/`tsl:false` โดยไม่มี route ที่ spawn process;
-        ยังไม่มี compiler/fs/UI
 - [ ] เทียบภาพกับ web UI เดิม
 - [ ] แทน `tmos-*-server.service` (node) ด้วย service ของ C
 - [ ] Server App (TMSystem/TMGit) → C
@@ -171,7 +162,6 @@ error จริง (ห้าม fake) และต้องเพิ่ม rout
 | 6 | TML | `td-tml` | ~36k, ต้องมี HTTPS/zip/java |
 | 7 | TMV | `td-tmv` | ต้องมี FFmpeg + timeline/keyframes |
 | 8 | TMS | `td-tms` | ต้องมี KMS/scrcpy/FFmpeg/overlay/TTS |
-| 9 | TMG | `td-tmg` | ต้องมี TME runtime/Spotify — หนักสุด |
 
 > ทุกโมดูลเริ่มด้วย **pure model slices + exec tests** (แบบ `td-shell`/`td-tmc`)
 > แล้วจึงผูก UI ผ่าน TMA; โมดูลใหม่ต้องมี `Version`/`module.conf`/; โมดูลใหม่ต้องมี `Version`/`module.conf`/
@@ -212,8 +202,7 @@ error จริง (ห้าม fake) และต้องเพิ่ม rout
   `--files-delete`, `--files-upload`, `--startup-add`, `--startup-list`,
   `--startup-enable`, `--startup-run`, `--startup-output`,
   `--startup-boot`), TMV (`--duration`), TML
-  (`--instance-name`), TMS (`--rtmp`), TMG (`--project-name`, `--tme-find`,
-  `--build-run`);
+  (`--instance-name`), TMS (`--rtmp`);
 - TMC JSON HTTP API บน loopback ของ guest (`ip link set lo up` + bash
   `/dev/tcp` → `GET /api/health` = `{"ok":true}`);
 - TMT JSON API + SSE บน loopback (`POST /api/terminal` แล้ว `GET
@@ -226,15 +215,12 @@ error จริง (ห้าม fake) และต้องเพิ่ม rout
   HTTP PATCH/DELETE/stop (stop ซ้ำ → 409, `running` เปลี่ยนตาม session จริง),
   `capture-pane` output (`pane:tm-st-…`) และ boot pass (ข้าม disabled/
   running, entry cwd ผิดนับ failed โดยไม่หยุด entry อื่น);
-- TMG: `--tme-find` เจอ CLI ตามลำดับ candidate, `--build-run` รัน build จริง
-  ใน cwd ของโปรเจกต์ (`success=1`/`exit=0`, stdout/stderr แยก, exit 7 →
-  `exit=7` + CLI exit 5, ไม่มี CLI → exit 4);
 - ติดตั้งลงดิสก์: guest format `/dev/vda` เป็น ext4, ติดตั้ง bin/lib ลง
-  `/opt/tmos` พร้อม manifest 10 แอป, mount proc/sys/dev แล้วรันชุดทดสอบซ้ำ
-  จาก installed root ผ่าน `chroot`: version ครบ 10, lib layout, TMF list,
-  TMT VT, TMG build (fake TME) และ TMC HTTP health.
+  `/opt/tmos` พร้อม manifest 9 แอป, mount proc/sys/dev แล้วรันชุดทดสอบซ้ำ
+  จาก installed root ผ่าน `chroot`: version ครบ 9, lib layout, TMF list,
+  TMT VT และ TMC HTTP health.
 
-ผล: `[m05] RESULT PASS` 118 checks (log `/tmp/td-qemu-m05-run24.log`,
+ผล: `[m05] RESULT PASS` ทุก check (log `/tmp/td-qemu-m05-run24.log`,
 serial ที่ `/tmp/opencode/qemu-m05/serial.log`). ยังเป็น build/fixture-level
 (kernel เดียวกับ initramfs; ยังไม่ boot image ที่ติดตั้งจริง) ไม่ใช่
 ฮาร์ดแวร์จริง

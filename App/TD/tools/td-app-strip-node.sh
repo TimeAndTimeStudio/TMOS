@@ -17,7 +17,7 @@ DATA="${TMOS_DATA_ROOT:-$TMOS_ROOT/../TMOS-data}"
 VERSIONS="$TMOS_ROOT/config/app-versions.json"
 APPS=("$@")
 if ((${#APPS[@]} == 0)); then
-  APPS=(tmc tmf tmg tml tms tmt tmv)
+  APPS=(tmc tmf tml tms tmt tmv)
 fi
 KEEP_RE='/(web|public|assets|TTS|TME|TSL|portal|patches|bundled-instances|output)/'
 

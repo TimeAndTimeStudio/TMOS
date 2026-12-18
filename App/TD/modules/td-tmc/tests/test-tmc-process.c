@@ -9,11 +9,9 @@ int main(void) {
   char *apps[] = {"td-tmc", "--apps", NULL};
   CHECK_EQ_INT(tmc_run(apps, out, sizeof(out), &status), 0);
   CHECK_EQ_INT(status, 0);
-  CHECK(strstr(out, "apps=8\n") != NULL);
+  CHECK(strstr(out, "apps=7\n") != NULL);
   CHECK(strstr(out, "app id=tmc name=TMC entry=src/index.js "
                     "launch=run-tmc.sh timeout=10000\n") != NULL);
-  CHECK(strstr(out, "app id=tmg name=TMG entry=server/server.js "
-                    "launch=run-tmg.sh timeout=10000\n") != NULL);
   CHECK(strstr(out, "app id=tml name=TML entry=src/index.js "
                     "launch=run-tml.sh timeout=40000\n") != NULL);
   CHECK(strstr(out, "app id=tmv name=TMV entry=server.js "

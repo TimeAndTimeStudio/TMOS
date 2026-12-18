@@ -13,13 +13,13 @@ APP_OUTPUT="$DATA_ROOT/output/apps"
 VERSIONS="$ROOT/config/app-versions.json"
 
 declare -A SUBDIR=(
-  [TMC]=web [TMF]=web [TMG]=public [TML]=web
+  [TMC]=web [TMF]=web [TML]=web
   [TMS]=web [TMT]=web [TMV]=public
 )
 
 apps=("$@")
 if ((${#apps[@]} == 0)); then
-  apps=(TMC TMF TMG TML TMS TMT TMV)
+  apps=(TMC TMF TML TMS TMT TMV)
 fi
 
 fail() { printf 'refresh-app-web: %s\n' "$*" >&2; exit 1; }
@@ -81,7 +81,7 @@ if [[ -f $APP_OUTPUT/RESTORED-SHA256SUMS ]]; then
   (
     cd "$APP_OUTPUT"
     : >RESTORED-SHA256SUMS.tmp
-    for app in TMB TMC TMF TMG TML TMS TMT TMV; do
+    for app in TMB TMC TMF TML TMS TMT TMV; do
       find "$app" -maxdepth 2 -type f -name '*.tar.gz' -print0 |
         sort -z | xargs -0 -r sha256sum >>RESTORED-SHA256SUMS.tmp
     done

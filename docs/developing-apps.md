@@ -12,7 +12,6 @@
 | TMB | browser (Chromium, สร้างโดย TMA) | — | [apps/tmb.md](apps/tmb.md) |
 | TMC | App Center | 8650 | [apps/tmc.md](apps/tmc.md) |
 | TMF | Time Mini File | 8651 | [apps/tmf.md](apps/tmf.md) |
-| TMG | Workspace (Google+Spotify) | 8652 | [apps/tmg.md](apps/tmg.md) |
 | TML | Time Mini Launcher (Minecraft) | 8653 | [apps/tml.md](apps/tml.md) |
 | TMS | Time Mini Stream (DRM/KMS) | 8654 | [apps/tms.md](apps/tms.md) |
 | TMT | Time Mini Terminal | 8655 | [apps/tmt.md](apps/tmt.md) |

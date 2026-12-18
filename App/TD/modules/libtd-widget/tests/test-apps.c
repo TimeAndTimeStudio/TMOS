@@ -17,7 +17,8 @@ int main(void) {
 
   /* Register three apps. */
   CHECK_EQ_INT(td_apps_add(a, "org.tmos.TMF", "Files", "tmf"), TD_OK);
-  CHECK_EQ_INT(td_apps_add(a, "org.tmos.TMG", "Gallery", "tmg"), TD_OK);
+  CHECK_EQ_INT(td_apps_add(a, "org.example.Gallery", "Gallery", "gallery"),
+               TD_OK);
   CHECK_EQ_INT(td_apps_add(a, "org.gnome.Calculator", "Calculator",
                            "gnome-calculator"),
                TD_OK);
@@ -30,7 +31,7 @@ int main(void) {
   CHECK(td_apps_exec_at(a, 3) == NULL);
 
   /* Lookup + name fallback. */
-  CHECK_EQ_INT(td_apps_find(a, "org.tmos.TMG"), 1);
+  CHECK_EQ_INT(td_apps_find(a, "org.example.Gallery"), 1);
   CHECK_EQ_INT(td_apps_find(a, "nope"), -1);
   CHECK(strcmp(td_apps_name(a, "org.tmos.TMF"), "Files") == 0);
   CHECK(td_apps_name(a, "nope") == NULL);
@@ -63,7 +64,7 @@ int main(void) {
   CHECK_EQ_INT(n, 1);
   CHECK_EQ_INT(idx[0], 0);
   CHECK_EQ_INT(td_apps_filter(a, NULL, "TM", idx, 8, &n), TD_OK);
-  CHECK_EQ_INT(n, 3); /* TMF, TMG, TMV ids contain "tm" */
+  CHECK_EQ_INT(n, 2); /* TMF and TMV ids contain "tm" */
   CHECK_EQ_INT(td_apps_filter(a, NULL, "calc", idx, 8, &n), TD_OK);
   CHECK_EQ_INT(n, 1);
   CHECK_EQ_INT(idx[0], 2);
@@ -72,10 +73,10 @@ int main(void) {
 
   /* max smaller than the matches: indices truncated, count is the total. */
   CHECK_EQ_INT(td_apps_filter(a, NULL, "tm", idx, 1, &n), TD_OK);
-  CHECK_EQ_INT(n, 3);
+  CHECK_EQ_INT(n, 2);
   CHECK_EQ_INT(idx[0], 0);
   CHECK_EQ_INT(td_apps_filter(a, NULL, "tm", NULL, 0, &n), TD_OK);
-  CHECK_EQ_INT(n, 3);
+  CHECK_EQ_INT(n, 2);
 
   /* Allowlist filtering. */
   td_appgrid *allow = td_appgrid_create();

@@ -11,7 +11,6 @@ const process = require('node:process');
 const APPS = [
   { id: 'tmc', name: 'TMC', entry: 'src/index.js', launch: 'run-tmc.sh', timeoutMs: 10000 },
   { id: 'tmf', name: 'TMF', entry: 'src/index.js', launch: 'run-tmf.sh', timeoutMs: 10000 },
-  { id: 'tmg', name: 'TMG', entry: 'server/server.js', launch: 'run-tmg.sh', timeoutMs: 10000 },
   { id: 'tml', name: 'TML', entry: 'src/index.js', launch: 'run-tml.sh', timeoutMs: 40000 },
   { id: 'tms', name: 'TMS', entry: 'src/index.js', launch: 'run-tms.sh', timeoutMs: 10000 },
   { id: 'tmt', name: 'TMT', entry: 'src/index.js', launch: 'run-tmt.sh', timeoutMs: 10000 },

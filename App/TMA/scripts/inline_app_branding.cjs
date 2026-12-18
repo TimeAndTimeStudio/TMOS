@@ -24,7 +24,6 @@ function picture(svg, old = '', fallback = 24) {
 function replacePictures(html, svg, fallback) {
   return html.replace(/<!-- TMOS_BRAND_BEGIN -->[\s\S]*?<!-- TMOS_BRAND_END -->/g, old => picture(svg, old, fallback))
     .replace(/<img\b[^>]*\bsrc="(?:\/(?:favicon|logo)\.svg|tmb:\/\/resources\/images\/chrome_logo(?:_dark)?\.svg)"[^>]*>/g, old => picture(svg, old, fallback))
-    .replace(/<svg\b[^>]*\bclass="tmg-brand-icon"[^>]*>[\s\S]*?<\/svg>/g, old => picture(svg, old, fallback));
 }
 function save(file, next, changed) {
   if (fs.readFileSync(file, 'utf8') !== next) { fs.writeFileSync(file, next); changed.push(file); }
@@ -53,12 +52,12 @@ function inlineAppBranding(directory, app, tmaRoot) {
     }
     return changed;
   }
-  const icon = path.join(directory,['tmg','tmv'].includes(app) ? 'public/favicon.svg' : 'web/favicon.svg');
+  const icon = path.join(directory, app === 'tmv' ? 'public/favicon.svg' : 'web/favicon.svg');
   if (!fs.existsSync(icon)) return changed;
   const svg = normalizeSvg(fs.readFileSync(icon,'utf8'));
   save(icon,svg,changed);
-  const fallback = {tmc:38,tmf:34,tmg:20,tml:34,tms:30,tmt:24,tmssh:24,tmv:34}[app] || 24;
-  const contentDirs = app === 'tmg' ? ['public','tool'] : app === 'tmv' ? ['public'] : ['web'];
+  const fallback = {tmc:38,tmf:34,tml:34,tms:30,tmt:24,tmssh:24,tmv:34}[app] || 24;
+  const contentDirs = app === 'tmv' ? ['public'] : ['web'];
   for (const sub of contentDirs) walk(path.join(directory,sub),file => {
     if (/\.html?$/.test(file)) {
       let html = replacePictures(fs.readFileSync(file,'utf8'),svg,fallback);
@@ -67,7 +66,7 @@ function inlineAppBranding(directory, app, tmaRoot) {
       html = html.replace(/<link\b[^>]*>/g, tag => /\brel="icon"/.test(tag) && /\bhref="\/favicon\.svg"/.test(tag) ? '<!-- App branding is rendered inline. -->' : tag);
       save(file,html,changed);
     } else if (/\.css$/.test(file)) {
-      const css = fs.readFileSync(file,'utf8').replace(/\.(brand|brand-mark|guide-mark) img\b/g,'.$1 .tmos-brand-icon').replace(/\.menubar-brand \.tmg-brand-icon/g,'.menubar-brand .tmos-brand-icon');
+      const css = fs.readFileSync(file,'utf8').replace(/\.(brand|brand-mark|guide-mark) img\b/g,'.$1 .tmos-brand-icon');
       save(file,css,changed);
     }
   });
@@ -78,7 +77,7 @@ function inlineAppBranding(directory, app, tmaRoot) {
 module.exports = {inlineAppBranding, normalizeSvg};
 if (require.main === module) {
   const [directory,app,tmaRoot] = process.argv.slice(2);
-  if (!directory || !['tmb','tmc','tmf','tmg','tml','tms','tmt','tmssh','tmv'].includes(app)) throw Error('usage: inline_app_branding.cjs ROOT APP [TMA_ROOT]');
+  if (!directory || !['tmb','tmc','tmf','tml','tms','tmt','tmssh','tmv'].includes(app)) throw Error('usage: inline_app_branding.cjs ROOT APP [TMA_ROOT]');
   const changed = inlineAppBranding(path.resolve(directory),app,tmaRoot && path.resolve(tmaRoot));
   console.log(app.toUpperCase()+': updated '+changed.length+' branding files.');
 }

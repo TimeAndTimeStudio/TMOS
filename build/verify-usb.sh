@@ -781,7 +781,7 @@ verify_advance apps
 node - "$work/app-versions.json" >"$work/required-apps" <<'JS'
 const fs = require('node:fs');
 const versions = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-for (const app of ['tmb', 'tmc', 'tmf', 'tmg', 'tml', 'tms', 'tmt', 'tmv']) {
+for (const app of ['tmb', 'tmc', 'tmf', 'tml', 'tms', 'tmt', 'tmv']) {
     const version = versions[app];
     if (typeof version !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._+-]*$/.test(version))
         throw new Error(`Invalid version for ${app}`);
@@ -812,7 +812,7 @@ if ((gnome_payload)); then
         echo 'verify-usb: GNOME installer does not normalize app bundle permissions.' >&2; exit 1;
     }
     verify_advance apps
-    for app in tmc tmf tmg tml tms tmt tmv; do
+    for app in tmc tmf tml tms tmt tmv; do
         unit="squashfs-root/repo/gnome/etc/systemd/user/tmos-$app-server.service"
         grep -Fqx "$unit" <<<"$tree" || {
             echo "verify-usb: missing resident server unit: $unit" >&2; exit 1;

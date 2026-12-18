@@ -108,7 +108,7 @@ test('one app lock failure is returned per app and does not reject the full stat
   try {
     const lifecycle = require(path.join(TMC, 'src/app-process.cjs'));
     const apps = await lifecycle.getAppServices();
-    assert.equal(apps.length, 5);
+    assert.equal(apps.length, 7);
     assert.ok(apps.every(item => item.available === false && item.error));
   } finally {
     if (oldRuntime === undefined) delete process.env.XDG_RUNTIME_DIR;

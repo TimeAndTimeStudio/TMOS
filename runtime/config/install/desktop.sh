@@ -77,7 +77,7 @@ systemctl set-default multi-user.target
 # The apps' systemd units ship as RPM content; enable what this profile needs.
 for unit in tmos-tmc-server.service tmos-tmgit-server.service tmos-tmt-server.service \
             tmos-tmsystem-server.service tmos-tmf-server.service tmos-tmv-server.service \
-            tmos-tms-server.service tmos-tml-server.service tmos-tmg-server.service; do
+            tmos-tms-server.service tmos-tml-server.service; do
     systemctl enable "$unit" 2>/dev/null || true
 done
 

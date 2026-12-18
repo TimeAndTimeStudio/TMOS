@@ -33,12 +33,12 @@ die() { printf 'td-full-rootfs: %s\n' "$*" >&2; exit 1; }
 
 APPS=(td-compositor td-shell td-session td-login td-settingsd td-settings
       td-greeter td-lock td-portal td-trayd
-      td-tmc td-tmgit td-tmt td-tmsystem td-tmf td-tmv td-tms td-tml td-tmg)
+      td-tmc td-tmgit td-tmt td-tmsystem td-tmf td-tmv td-tms td-tml)
 SERVER_UNITS=(tmos-tmc-server.service tmos-tmgit-server.service
               tmos-tmt-server.service tmos-tmsystem-server.service
               tmos-tmf-server.service tmos-tmv-server.service
               tmos-tms-server.service tmos-tml-server.service
-              tmos-tmg-server.service)
+              )
 
 for app in "${APPS[@]}"; do
   [[ -x "$TD_ROOT/modules/$app/build/$app" ]] || \

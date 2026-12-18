@@ -687,7 +687,7 @@ for unit in tmos-tmc-server.service tmos-tmgit-server.service \
             tmos-tmt-server.service tmos-tmsystem-server.service \
             tmos-tmf-server.service tmos-tmv-server.service \
             tmos-tms-server.service tmos-tml-server.service \
-            tmos-tmg-server.service "$session_unit"; do
+            "$session_unit"; do
   if systemctl is-enabled "$unit" >/dev/null 2>&1; then
     pass "enabled-$unit"
   else
@@ -772,7 +772,7 @@ if [[ -x /opt/tmos/bin/td-web-page && -f /opt/tmos/apps/tmt/web/index.html ]]; t
 fi
 
 # 8d) app servers: bundle static UI (GET /) for the apps that ship web/.
-for entry in tmf:8254 tms:8256 tml:8257 tmt:8252 tmv:8255 tmg:8258; do
+for entry in tmf:8254 tms:8256 tml:8257 tmt:8252 tmv:8255; do
   app=${entry%%:*}
   port=${entry##*:}
   if [[ -d "/opt/tmos/apps/$app/web" ]]; then

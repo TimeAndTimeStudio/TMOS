@@ -702,7 +702,7 @@ int td_tmc_exec_parse(const char *exec, const td_tmc_app *app,
 }
 
 const char *td_tmc_managed_id(const char *executable) {
-  static const char *ids[] = {"tmc", "tmf", "tmg", "tml",
+  static const char *ids[] = {"tmc", "tmf", "tml",
                               "tms", "tmt", "tmssh", "tmv"};
   if (executable == NULL) {
     return NULL;
@@ -1399,7 +1399,6 @@ int td_tmc_build_desktop_env(const char *runtime_env, unsigned long uid,
 static const td_tmc_app_def app_defs[] = {
     {"tmc", "TMC", "src/index.js", "run-tmc.sh", 10000},
     {"tmf", "TMF", "src/index.js", "run-tmf.sh", 10000},
-    {"tmg", "TMG", "server/server.js", "run-tmg.sh", 10000},
     {"tml", "TML", "src/index.js", "run-tml.sh", 40000},
     {"tms", "TMS", "src/index.js", "run-tms.sh", 10000},
     {"tmt", "TMT", "src/index.js", "run-tmt.sh", 10000},

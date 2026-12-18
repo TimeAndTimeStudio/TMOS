@@ -37,9 +37,9 @@ Owner: Time And Time Studio · Repo: `/home/timeandtime/Documents/EDIT/TMOS` · 
 
 ## Superseded state (2026-12-16)
 - QEMU chain green: **r35 85/85** (`docs/td/evidence/qemu-chain-2026-12-16-r35.log`)
-  - `engine-tmc-cards` (TMC page via libtd-web: articles=9), `static-tmf..tmg`, negative designed-fail, acceptance qemu=1.
+  - `engine-tmc-cards` (TMC page via libtd-web: articles=9), `static-tmf..tmv`, negative designed-fail, acceptance qemu=1.
 - libtd-web: HTML/CSS/JS engine (P0–P4 core) + JSON + loopback fetch; `td_web_js_run_document` runs all page scripts in one scope.
-- App servers (C) serve static UI: tmf/tms/tml/tmt `web/`, tmv/tmg `public/`; health 200.
+- App servers (C) serve static UI: tmf/tms/tml/tmt `web/`, tmv `public/`; health 200.
 - Open: class + switch parsers landed. TMT advances 439 -> 1245 (next edge).
   TMF segfaults in call_function: node->kids invalid (call_function ~line 1063
   of td-web-js-eval.c) -> a V_FUNC value holds a bad node/pointer. Next:
@@ -57,7 +57,9 @@ D=$PWD/../../TMOS-data/output/apps   # bundles
 TD_WEB_RUN=1 TD_WEB_BASE=http://127.0.0.1:8834 \
   modules/libtd-web/build/td-web-page $D/TMF/tmf-1.0.0/web/index.html 1000
 ```
-Host app servers: `TD_<APP>_WEB_DIR=... td-<app> --serve <port>` (tmf 8254, tms 8256, tml 8257, tmv 8255, tmg 8258, tmt 8252, tmc 8650).
+Host app servers: `TD_<APP>_WEB_DIR=... td-<app> --serve <port>` (tmf 8254, tms 8256, tml 8257, tmv 8255, tmt 8252, tmc 8650).
+- TMG was removed from the product on 2026-12-18 (no app, module, service,
+  launcher entry, bundle or docs); port 8258 is no longer used.
 
 ## Rules of engagement
 - Do not edit `tools/*.sh` while a QEMU gate is running.

@@ -77,7 +77,7 @@ int main(void) {
 
   char out[8192];
 
-  /* Case-insensitive substring on id/name: "tm" matches all 8 seed apps. */
+  /* Case-insensitive substring on id/name: "tm" matches all 7 seed apps. */
   {
     char *argv[] = {(char *)"td-shell", (char *)"--apps-search", (char *)"tm",
                     NULL};
@@ -86,9 +86,9 @@ int main(void) {
            "---------------------------------\n",
            out);
     CHECK_EQ_INT(st, 0);
-    CHECK(strstr(out, "query=\"tm\" allow=all count=8") != NULL);
+    CHECK(strstr(out, "query=\"tm\" allow=all count=7") != NULL);
     CHECK(strstr(out, "app 0 id=tmc name=TMC") != NULL);
-    CHECK(strstr(out, "app 7 id=tmb name=TMB") != NULL);
+    CHECK(strstr(out, "app 6 id=tmb name=TMB") != NULL);
   }
 
   /* Exact id, different case: one match. */
@@ -130,7 +130,7 @@ int main(void) {
     CHECK_EQ_INT(st, 0);
     CHECK(strstr(out, "allow=allowlist count=2") != NULL);
     CHECK(strstr(out, "app 0 id=tmc name=TMC") != NULL);
-    CHECK(strstr(out, "app 6 id=tmv name=TMV") != NULL);
+    CHECK(strstr(out, "app 5 id=tmv name=TMV") != NULL);
 
     /* A bad allowlist is a hard error. */
     CHECK_EQ_INT(write_file(path, "mode = nope\n"), 0);

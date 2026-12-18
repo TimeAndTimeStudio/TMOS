@@ -237,7 +237,7 @@ int main(void) {
     }
   }
 
-  expect(&srv, "GET", "/api/services", NULL, NULL, 200, "\"count\":8");
+  expect(&srv, "GET", "/api/services", NULL, NULL, 200, "\"count\":7");
   expect(&srv, "GET", "/api/services", NULL, NULL, 200, "\"id\":\"tmc\"");
   expect(&srv, "POST", "/api/services/stop", NULL, "{\"id\":\"tmc\"}", 200,
          "\"appId\":\"tmc\"");

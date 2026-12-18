@@ -95,7 +95,7 @@ function launchDesktopCommand(command, args, options) {
     child.once('exit', onExit);
   });
 }
-const managedIds = ['tmc', 'tmf', 'tmg', 'tml', 'tms', 'tmt', 'tmssh', 'tmv'];
+const managedIds = ['tmc', 'tmf', 'tml', 'tms', 'tmt', 'tmssh', 'tmv'];
 const SYSTEMD_UNITS = Object.fromEntries(managedIds.map(id => [id, `tmos-${id}-server.service`]));
 
 function appDirectories() {

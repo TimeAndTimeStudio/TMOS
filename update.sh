@@ -4,7 +4,7 @@ set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 source "$ROOT/App/TMA/scripts/tma_ui.sh"
 export TMOS_CLI_SUDO_POLICY=none
-apps=(TMC TMF TMG TML TMS TMT TMSSH TMV)
+apps=(TMC TMF TML TMS TMT TMSSH TMV)
 
 if [[ ${1:-} == -h || ${1:-} == --help ]]; then
     printf 'Usage: ./update.sh\n\nRuns each app update.sh in order: %s\n' "${apps[*]}"

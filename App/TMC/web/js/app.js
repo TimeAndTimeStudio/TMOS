@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 let apps = [];
-const managedIds = new Set(['tmc', 'tmg', 'tml', 'tms', 'tmv']);
+const managedIds = new Set(['tmc', 'tml', 'tms', 'tmv']);
 const services = new Map();
 const pending = new Map();
 let serviceCheckError = '';

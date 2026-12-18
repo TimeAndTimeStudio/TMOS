@@ -9,7 +9,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const MODULES = path.join(ROOT, 'App/TD/modules');
-const APPS = ['tmc', 'tmf', 'tmg', 'tml', 'tms', 'tmt', 'tmv'];
+const APPS = ['tmc', 'tmf', 'tml', 'tms', 'tmt', 'tmv'];
 
 function unitPath(app) {
   const dir = path.join(MODULES, `td-${app}`, 'systemd');

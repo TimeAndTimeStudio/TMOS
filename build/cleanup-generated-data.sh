@@ -102,7 +102,7 @@ for log_name in "$ROOT/App/TMA"/*.log; do
   [[ -f $log_name ]] || continue
   move_path "$log_name" "$DATA/log/TMA/legacy-$STAMP/$(basename -- "$log_name")"
 done
-for app in TMC TMF TMG TML TMS TMT TMV; do
+for app in TMC TMF TML TMS TMT TMV; do
   move_path "$ROOT/App/$app/tma" "$DATA/legacy/apps/$app/tma-cache-$STAMP"
   for log_name in "$ROOT/App/$app"/*.log; do
     [[ -f $log_name ]] || continue

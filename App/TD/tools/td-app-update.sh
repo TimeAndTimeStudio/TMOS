@@ -5,7 +5,7 @@
 # packed bundle is reused as-is.
 #
 # Usage: bash tools/td-app-update.sh [APP...]
-#   APP defaults to tmc tmf tmg tml tms tmt tmv (tmb/tma excluded).
+#   APP defaults to tmc tmf tml tms tmt tmv (tmb/tma excluded).
 set -euo pipefail
 
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,7 +15,7 @@ DATA_ROOT="${TMOS_DATA_ROOT:-$TMOS_ROOT/../TMOS-data}"
 VERSIONS="$TMOS_ROOT/config/app-versions.json"
 APPS=("$@")
 if ((${#APPS[@]} == 0)); then
-  APPS=(tmc tmf tmg tml tms tmt tmv)
+  APPS=(tmc tmf tml tms tmt tmv)
 fi
 
 [[ -s "$VERSIONS" ]] || { echo "td-app-update: missing $VERSIONS" >&2; exit 1; }

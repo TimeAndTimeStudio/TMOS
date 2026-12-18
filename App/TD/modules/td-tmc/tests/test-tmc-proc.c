@@ -23,7 +23,7 @@ int main(void) {
   char *services[] = {"td-tmc", "--services", NULL};
   CHECK_EQ_INT(tmc_run(services, out, sizeof(out), &status), 0);
   CHECK_EQ_INT(status, 0);
-  CHECK(strstr(out, "services=8\n") != NULL);
+  CHECK(strstr(out, "services=7\n") != NULL);
   CHECK(strstr(out, "service id=tmc server=") != NULL);
   CHECK(strstr(out, "service id=tmv ") != NULL);
   CHECK(strstr(out, "procs=") != NULL);

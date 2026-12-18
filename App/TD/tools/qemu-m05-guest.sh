@@ -5,13 +5,13 @@
 #
 # Unlike qemu-m1-guest.sh this guest needs no DRM device: it runs the app
 # binaries (td-tmc, td-tmgit, td-tmt, td-tmsystem, td-tmf, td-tmv, td-tms,
-# td-tml, td-tmg, td-shell) against a tmpfs and checks their CLI workflows:
+# td-tml, td-shell) against a tmpfs and checks their CLI workflows:
 #   - version/loader smoke for every app module,
 #   - TMF list/search/copy/create+extract (zip and tar.gz) + malicious-tar
 #     refusal,
 #   - TMT grid/history and a real PTY command,
 #   - TMGit create/add/commit/HEAD ls-tree through the guest's git,
-#   - the TMC/TMSystem/TMV/TMS/TML/TMG model CLIs,
+#   - the TMC/TMSystem/TMV/TMS/TML model CLIs,
 #   - the TMC JSON HTTP API over guest loopback (bash /dev/tcp).
 # After the initramfs checks the guest formats a second virtio disk as ext4,
 # installs the payload under /opt/tmos (bin/lib/manifest), and runs a second
@@ -53,7 +53,7 @@ command -v gzip >/dev/null || die 'gzip not found'
 KERNEL="/boot/vmlinuz-$KVER"
 [[ -r "$KERNEL" ]] || die "kernel not readable: $KERNEL"
 
-APPS=(td-tmc td-tmgit td-tmt td-tmsystem td-tmf td-tmv td-tms td-tml td-tmg
+APPS=(td-tmc td-tmgit td-tmt td-tmsystem td-tmf td-tmv td-tms td-tml
       td-shell)
 for app in "${APPS[@]}"; do
   [[ -x "$TD_ROOT/modules/$app/build/$app" ]] || \
@@ -153,7 +153,7 @@ say "M0.5 guest smoke: kernel $(uname -r)"
 
 # 1) every app binary loads in the guest (libtd-* resolve from /td/lib)
 for m in td-tmc td-tmgit td-tmt td-tmsystem td-tmf td-tmv td-tms td-tml \
-         td-tmg td-shell; do
+         td-shell; do
   run_check "version-$m" "$m 0.1.0" /td/bin/$m --version
 done
 
@@ -594,33 +594,7 @@ run_check tmv-duration "duration=14" td-tmv --duration '0,0,5;10,0,4;3,1,2'
 run_check tml-name "name=My World" td-tml --instance-name '  My World  '
 run_check tms-rtmp "rtmp=rtmp://a/live/key" td-tms --rtmp \
   '  rtmp://a/live/key  '
-run_check tmg-name "name=My Game" td-tmg --project-name \
-  '/home/u/games/My Game/'
-
-# 5) TMG build execution through a fake project TME CLI
-rm -rf /tmp/tmgp
-mkdir -p /tmp/tmgp/TME/tme/bin
-cat >/tmp/tmgp/TME/tme/bin/tme <<'TMEOF'
-#!/bin/sh
-echo "cwd=$(pwd) args=$*"
-echo "warn: guest" >&2
-exit 0
-TMEOF
-chmod +x /tmp/tmgp/TME/tme/bin/tme
-run_check tmg-tme-find "cli=/tmp/tmgp/TME/tme/bin/tme" \
-  td-tmg --tme-find /tmp/tmgp
-run_check tmg-build-run "success=1" td-tmg --build-run /tmp/tmgp
-run_check tmg-build-cwd "cwd=/tmp/tmgp args=build" \
-  td-tmg --build-run /tmp/tmgp
-run_check tmg-build-stderr "warn: guest" td-tmg --build-run /tmp/tmgp
-printf '#!/bin/sh\necho nope >&2\nexit 4\n' >/tmp/tmgp/TME/tme/bin/tme
-chmod +x /tmp/tmgp/TME/tme/bin/tme
-out=$(td-tmg --build-run /tmp/tmgp 2>&1); rc=$?
-check_fail tmg-build-fail "$rc" "$out" "exit=4"
-out=$(td-tmg --build-run /tmp/none 2>&1); rc=$?
-check_fail tmg-build-nodir "$rc" "$out" "not a directory"
-
-# 6) TMC HTTP API on guest loopback (no NIC needed; bash /dev/tcp)
+# 5) TMC HTTP API on guest loopback (no NIC needed; bash /dev/tcp)
 ip link set lo up 2>/dev/null || true
 mkdir -p /tmp/apps /tmp/state
 td-tmc --serve /tmp/apps /tmp/state 0 >/tmp/serve.log 2>&1 &
@@ -732,7 +706,7 @@ if [[ -b /dev/vda ]]; then
     [[ -e /mnt/bin/sh ]] || ln -sf bash /mnt/bin/sh
     : >/mnt/opt/tmos/install-manifest.txt
     for m in td-tmc td-tmgit td-tmt td-tmsystem td-tmf td-tmv td-tms td-tml \
-             td-tmg td-shell; do
+             td-shell; do
       v=$(LD_LIBRARY_PATH=/mnt/opt/tmos/lib "/mnt/opt/tmos/bin/$m" --version \
           2>/dev/null)
       [[ -n "$v" ]] && echo "$m $v" >>/mnt/opt/tmos/install-manifest.txt
@@ -764,7 +738,7 @@ export HOME=/tmp LC_ALL=C
 fail=0
 say() { echo "[m05][installed] $*"; }
 for m in td-tmc td-tmgit td-tmt td-tmsystem td-tmf td-tmv td-tms td-tml \
-         td-tmg td-shell; do
+         td-shell; do
   out=$("$m" --version 2>&1); rc=$?
   if [[ $rc -eq 0 && "$out" == "$m 0.1.0" ]]; then
     say "PASS installed-version-$m"
@@ -795,17 +769,6 @@ if [[ $rc -eq 0 && "$out" == *"row0=hello"* ]]; then
   say "PASS tmt-vt"
 else
   say "FAIL tmt-vt rc=$rc out=[$out]"
-  fail=1
-fi
-mkdir -p /tmp/it/game/TME/tme/bin
-printf '#!/bin/sh\necho "cwd=$(pwd)"\n' >/tmp/it/game/TME/tme/bin/tme
-chmod +x /tmp/it/game/TME/tme/bin/tme
-out=$(td-tmg --build-run /tmp/it/game 2>&1); rc=$?
-if [[ $rc -eq 0 && "$out" == *"success=1"* && \
-      "$out" == *"cwd=/tmp/it/game"* ]]; then
-  say "PASS tmg-build"
-else
-  say "FAIL tmg-build rc=$rc out=[$out]"
   fail=1
 fi
 mkdir -p /tmp/it/apps /tmp/it/state

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {inlineAppBranding} = require('./inline_app_branding.cjs');
 const [directoryArg, app, version] = process.argv.slice(2);
-if (!directoryArg || !['tmb', 'tmc', 'tmf', 'tmg', 'tml', 'tms', 'tmt', 'tmssh', 'tmv'].includes(app) ||
+if (!directoryArg || !['tmb', 'tmc', 'tmf', 'tml', 'tms', 'tmt', 'tmssh', 'tmv'].includes(app) ||
     !/^[A-Za-z0-9][A-Za-z0-9._+-]*$/.test(version || '')) {
   throw new Error('usage: prepare_app_bundle.cjs BUNDLE APP VERSION');
 }
@@ -50,7 +50,7 @@ function normalizeBundlePermissions(root) {
 }
 inlineAppBranding(directory, app);
 transformTree(directory, app);
-if (['tmc','tmf','tmg','tml','tms','tmt','tmssh','tmv'].includes(app)) {
+if (['tmc','tmf','tml','tms','tmt','tmssh','tmv'].includes(app)) {
   const repoRoot = path.resolve(__dirname, '../../..');
   fs.copyFileSync(path.join(repoRoot, 'App/TMC/src/app-process.cjs'), path.join(directory, 'app-process.cjs'));
   fs.copyFileSync(path.join(__dirname, 'managed_app_lifecycle.sh'), path.join(directory, 'managed_app_lifecycle.sh'));

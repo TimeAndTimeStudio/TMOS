@@ -23,7 +23,7 @@
 | เบราว์เซอร์/DRM (TMB vs เขียนเอง) | [td/browser-tmb-vs-own.md](td/browser-tmb-vs-own.md) | เปรียบเทียบคง TMB (Chromium) กับเขียนเบราว์เซอร์เอง โดยโฟกัส Widevine/EME |
 | แผนงานแยกตามเฟส TD | [td/README.md](td/README.md) | ดัชนีเฟส M0–M9 + M0.5 พร้อมเป้าหมาย/งาน/เกณฑ์ผ่าน/ความเสี่ยงของแต่ละรอบ |
 | วิธีแก้/พัฒนาแอป (ดัชนี) | [developing-apps.md](developing-apps.md) | วงรอบกลาง (แก้→test→restage→restart), กฎระดับโปรเจกต์, วิธีพัฒนาต่อ |
-| คู่มือแยกรายแอป | [apps/tma.md](apps/tma.md) · [tmb.md](apps/tmb.md) · [tmc.md](apps/tmc.md) · [tmf.md](apps/tmf.md) · [tmg.md](apps/tmg.md) · [tml.md](apps/tml.md) · [tms.md](apps/tms.md) · [tmt.md](apps/tmt.md) · [tmv.md](apps/tmv.md) · [tmssh.md](apps/tmssh.md) | layout, พอร์ต, วงรอบ และกฎเฉพาะของแต่ละแอป |
+| คู่มือแยกรายแอป | [apps/tma.md](apps/tma.md) · [tmb.md](apps/tmb.md) · [tmc.md](apps/tmc.md) · [tmf.md](apps/tmf.md) · [tml.md](apps/tml.md) · [tms.md](apps/tms.md) · [tmt.md](apps/tmt.md) · [tmv.md](apps/tmv.md) · [tmssh.md](apps/tmssh.md) | layout, พอร์ต, วงรอบ และกฎเฉพาะของแต่ละแอป |
 
 ## เอกสารอ้างอิงเฉพาะเรื่อง
 

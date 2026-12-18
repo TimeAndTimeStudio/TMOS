@@ -610,7 +610,7 @@ static const struct {
   const char *exec;
 } k_seed_apps[] = {
     {"tmc", "TMC", "/usr/bin/tmc"},   {"tmf", "TMF", "/usr/bin/tmf"},
-    {"tmg", "TMG", "/usr/bin/tmg"},   {"tml", "TML", "/usr/bin/tml"},
+    {"tml", "TML", "/usr/bin/tml"},
     {"tms", "TMS", "/usr/bin/tms"},   {"tmt", "TMT", "/usr/bin/tmt"},
     {"tmv", "TMV", "/usr/bin/tmv"},   {"tmb", "TMB", "/usr/bin/tmb"},
 };

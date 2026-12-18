@@ -43,7 +43,7 @@ host_log() { printf '%s\n' "$*" >>"$HOST_CTRL_LOG"; }
 stage_start qemu-apps '1/21 Update all TMOS apps'
 phase qemu-apps refresh-apps 'Update bundled TMOS apps' 7
 app_done=0
-for app_name in TMC TMF TMG TML TMT TMV; do
+for app_name in TMC TMF TML TMT TMV; do
   app_update="$ROOT/App/$app_name/update.sh"
   app_lower=$(printf '%s' "$app_name" | tr '[:upper:]' '[:lower:]')
   app_ver=$(cat "$ROOT/App/$app_name/APP_VERSION" 2>/dev/null || true)
