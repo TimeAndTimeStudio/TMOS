@@ -1239,6 +1239,13 @@ SELINUX=enforcing
 SELINUXTYPE=targeted
 SELINUXCONF
 run_tool systemctl --root="$target" enable auditd.service firewalld.service
+# dnf --installroot runs no tmpfiles, so the state directories owned by package
+# users do not exist. auditd then rejects its log directory and chronyd cannot
+# enter its mount namespace; create both before the first boot.
+mkdir -p "$target/var/log/audit" "$target/var/lib/chrony"
+chmod 0700 "$target/var/log/audit"
+chmod 0755 "$target/var/lib/chrony"
+chroot "$target" sh -c 'id chrony >/dev/null 2>&1 && chown -R chrony:chrony /var/lib/chrony' || true
 systemctl --root="$target" disable NetworkManager-wait-online.service >/dev/null 2>&1 || true
 if [[ $bluetooth_support == on ]]; then
     run_tool systemctl --root="$target" enable bluetooth.service
