@@ -63,10 +63,11 @@ class Serial {
   }
   write(text) { this.child.stdin.write(text); }
   waitFor(re, timeoutMs, from = 0) {
-    if (re.test(this.transcript.slice(from))) return Promise.resolve();
+    const matches = (text) => (re instanceof RegExp ? re.test(text) : text.includes(re));
+    if (matches(this.transcript.slice(from))) return Promise.resolve();
     return new Promise((resolve, reject) => {
       const check = () => {
-        if (re.test(this.transcript.slice(from))) { cleanup(); resolve(); }
+        if (matches(this.transcript.slice(from))) { cleanup(); resolve(); }
       };
       const timer = setTimeout(() => {
         cleanup();
