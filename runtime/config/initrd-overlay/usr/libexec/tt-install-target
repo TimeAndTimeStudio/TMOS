@@ -788,6 +788,10 @@ done
 if [[ -d $target/usr/share/dnf5/repos.d ]]; then
     rm -f -- "$target"/usr/share/dnf5/repos.d/*.repo
 fi
+# The chroot desktop transaction must keep the same exclusions as the installer:
+# Fedora Mesa/FFmpeg would collide with the tmos-* payloads.
+install -d -m 0755 "$target/etc/dnf"
+printf '[main]\nexcludepkgs=%s\n' "$dnf_excludes" >"$target/etc/dnf/dnf.conf"
 
 step_done
 step_header 'Configuring Plymouth'
