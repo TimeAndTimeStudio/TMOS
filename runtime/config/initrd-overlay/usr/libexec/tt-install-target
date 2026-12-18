@@ -783,6 +783,11 @@ for offline_repo in "$target"/etc/yum.repos.d/fedora*.repo; do
     [[ -e $offline_repo ]] || continue
     sed -i 's/^enabled=1/enabled=0/' "$offline_repo"
 done
+# dnf5 also loads vendor repos from /usr/share/dnf5/repos.d (fedora-repos puts
+# the metalink definitions there). The install is offline-only.
+if [[ -d $target/usr/share/dnf5/repos.d ]]; then
+    rm -f -- "$target"/usr/share/dnf5/repos.d/*.repo
+fi
 
 step_done
 step_header 'Configuring Plymouth'
