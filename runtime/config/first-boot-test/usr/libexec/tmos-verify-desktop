@@ -21,13 +21,17 @@ for pkg in "${PACKAGES[@]}"; do
     fi
 done
 
-# Binaries and units: a removed package may leave a stray unit behind.
-for pat in gdm gnome-shell mutter gnome-session gnome-settings-daemon \
-           gnome-control-center xdg-desktop-portal-gnome node nodejs; do
-    for base in /usr/bin /usr/sbin /usr/lib/systemd/system /etc/systemd/system; do
-        for hit in "$base"/*"$pat"*; do
-            [[ -e $hit ]] && report "leftover: $hit"
-        done
+# Binaries and units: a removed package may leave a stray unit behind. Match
+# whole names (kmod-static-nodes.service must not look like nodejs).
+for base in /usr/bin /usr/sbin /usr/lib/systemd/system /etc/systemd/system; do
+    for hit in "$base"/*; do
+        [[ -e $hit ]] || continue
+        name=${hit##*/}
+        case $name in
+            gdm*|gnome-shell*|mutter*|gnome-session*|gnome-settings-daemon*|\
+            gnome-control-center*|xdg-desktop-portal-gnome*|node|nodejs|node-*)
+                report "leftover: $hit" ;;
+        esac
     done
 done
 
@@ -37,14 +41,15 @@ if [[ -L /etc/systemd/system/display-manager.service ]] &&
     report "display-manager.service still points at gdm"
 fi
 
-# The TD compositor must be the enabled display server.
+# The TD session (or the headless compositor fallback) must be enabled.
 if command -v systemctl >/dev/null 2>&1; then
-    systemctl is-enabled td-compositor.service >/dev/null 2>&1 ||
-        report 'td-compositor.service is not enabled'
+    systemctl is-enabled td-session.service >/dev/null 2>&1 ||
+        systemctl is-enabled td-compositor.service >/dev/null 2>&1 ||
+        report 'neither td-session.service nor td-compositor.service is enabled'
 fi
 
 if ((fail > 0)); then
     printf 'tmos-verify-desktop: %d leftover(s)\n' "$fail" >&2
     exit 1
 fi
-printf 'tmos-verify-desktop: OK (no GNOME/nodejs; td-compositor enabled)\n'
+printf 'tmos-verify-desktop: OK (no GNOME/nodejs; TD session enabled)\n'
