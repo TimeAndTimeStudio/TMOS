@@ -739,6 +739,7 @@ esp_uuid=$(blkid -s UUID -o value "$esp_part")
 [[ -n $root_uuid && -n $esp_uuid ]] || { log 'Could not read the new filesystem UUIDs.'; exit 1; }
 # Without fstab systemd cannot remount / read-write, so logind, auditd and the
 # first-boot diagnostics all fail on a read-only root.
+mkdir -p "$target/etc"
 cat >"$target/etc/fstab" <<FSTAB
 UUID=$root_uuid / ext4 defaults 0 1
 UUID=$esp_uuid /boot/efi vfat umask=0077,shortname=winnt 0 2
