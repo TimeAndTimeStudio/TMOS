@@ -34,6 +34,38 @@ libffi.i686
 zlib-ng-compat.i686
 ncurses-libs.i686
 xz-libs.i686
-# Xwayland runtime (bundle-only; never installed into the system).
+# Xwayland runtime (bundle-only; never installed into the system). The explicit
+# dependency list keeps the snapshot complete even when the RPM's requires are
+# expressed as capabilities the resolver cannot see without filelists.
 xorg-x11-server-Xwayland
 xkeyboard-config
+libei
+liboeffis
+libxcvt
+libXdmcp
+libXfont2
+libxkbcommon
+libxkbcommon-x11
+libxkbfile
+pixman
+libepoxy
+libtirpc
+libXau
+libX11
+libX11-xcb
+libXext
+libXfixes
+libXrender
+libXrandr
+libXtst
+libXi
+libxcb
+libxcb-xkb
+libdrm
+libgbm
+libfontenc
+freetype
+harfbuzz
+libpng
+libbsd
+libmd
