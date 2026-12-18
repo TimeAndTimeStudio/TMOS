@@ -30,7 +30,7 @@ test('the installer mounts the target and records both UUIDs', () => {
 });
 
 test('the installer performs the base transaction and creates the user', () => {
-  assert.match(script, /installroot[.]conf/);
+  assert.match(script, /etc\/yum[.]repos[.]d\/tmos-local[.]repo/);
   assert.match(script, /install "\$\{base_packages\[@\]\}" tmos-logos/);
   assert.match(script, /useradd -m -G wheel/);
   assert.match(script, /chpasswd/);
