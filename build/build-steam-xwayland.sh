@@ -54,12 +54,21 @@ xwayland="$root/usr/bin/Xwayland"
 
 # Resolve the ELF closure against the snapshot repository metadata.
 provider_for() {
-    local soname=$1 name
-    name=$(dnf -q --repo=snap --repofrompath="snap,file://$rpm_dir" \
-        --releasever="$fedora" --forcearch=x86_64 \
-        repoquery --whatprovides "$soname" --qf '%{name}' 2>/dev/null | head -n1)
-    [[ -n $name ]] || return 1
-    find_rpm "${name}-[0-9]*.rpm"
+    local soname=$1 spec name rpm_file
+    for spec in "${soname}()(64bit)" "$soname" "*/${soname}"; do
+        name=$(dnf -q --repo=snap --repofrompath="snap,file://$rpm_dir" \
+            --releasever="$fedora" --forcearch=x86_64 \
+            repoquery --whatprovides "$spec" --qf '%{name}' 2>/dev/null | head -n1)
+        [[ -n $name ]] || continue
+        rpm_file=$(find_rpm "${name}-[0-9]*.rpm") && { printf '%s\n' "$rpm_file"; return 0; }
+    done
+    # Fallback: scan the snapshot's provides directly.
+    for rpm_file in "$rpm_dir"/*.rpm; do
+        rpm -qp --provides "$rpm_file" 2>/dev/null | grep -Fqx "${soname}()(64bit)" && {
+            printf '%s\n' "$rpm_file"; return 0;
+        }
+    done
+    return 1
 }
 
 for _round in $(seq 1 12); do
