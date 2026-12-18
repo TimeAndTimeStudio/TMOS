@@ -257,7 +257,9 @@ async function main() {
       await pty.waitFor('Installation complete. Remove USB, then press Enter to reboot', options.installTimeoutMinutes * 60_000);
       const resultScreenIndex = pty.transcript.indexOf('Installation complete. Remove USB, then press Enter to reboot');
       pty.write('\n');
-      await pty.waitFor('\x1b[?1049l', 30_000, resultScreenIndex);
+      // The guest may power off immediately; the alternate-screen reset is
+      // optional, but the QEMU exit is not.
+      await pty.waitFor('\x1b[?1049l', 30_000, resultScreenIndex).catch(() => {});
       await pty.waitForExit(30_000);
       process.stdout.write(`UEFI QEMU ${options.profile} installation completed; Enter requested reboot. Log: ${logPath}\n`);
     }
