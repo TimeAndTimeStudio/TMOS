@@ -20,7 +20,8 @@ libwayland-client
 libwayland-server
 # Mesa's Vulkan ICDs (RADV/ANV/lavapipe) found by libtd-render's ICD scan;
 # the loader stays for Chromium/TMB's GPU path.
-mesa-vulkan-drivers
+# Fedora's Mesa Vulkan driver is replaced by the tmos-<gpu>-mesa payload; listing
+# it here only collides with the TMOS package (and is excluded at install time).
 vulkan-loader
 # Intel SOF/HDA audio firmware for the N100 class machines (kernel-loaded).
 alsa-sof-firmware
