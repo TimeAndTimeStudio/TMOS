@@ -54,6 +54,14 @@ else
     exit 1
 fi
 
+# TD desktop payload: compositor, shell, app servers and their units.
+if [[ -s /run/install/media/repo/install/td-payload.tar.gz ]]; then
+    media=/run/install/media/repo/install
+    ( cd "$media" && sha256sum -c td-payload.tar.gz.sha256 )
+    tar -xzf "$media/td-payload.tar.gz" -C /
+    ldconfig
+fi
+
 # The TD session (compositor + panel) is the display entry point when the
 # payload ships it; the headless compositor service remains the fallback for
 # images that only carry the M1 bring-up binary.
@@ -72,14 +80,6 @@ for unit in tmos-tmc-server.service tmos-tmgit-server.service tmos-tmt-server.se
             tmos-tms-server.service tmos-tml-server.service tmos-tmg-server.service; do
     systemctl enable "$unit" 2>/dev/null || true
 done
-
-# TD desktop payload: compositor, shell, app servers and their units.
-if [[ -s /run/install/media/repo/install/td-payload.tar.gz ]]; then
-    media=/run/install/media/repo/install
-    ( cd "$media" && sha256sum -c td-payload.tar.gz.sha256 )
-    tar -xzf "$media/td-payload.tar.gz" -C /
-    ldconfig
-fi
 
 # Steam: the system stack is x86_64-only. The launcher wrapper exposes the
 # bundled 32-bit GL stack (and the bundled Xwayland when shipped) to the Steam
