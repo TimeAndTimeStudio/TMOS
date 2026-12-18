@@ -750,29 +750,8 @@ mounted_sys=1
 step_done
 step_header 'Installing the base system'
 set_step_plan 2
-cat >/run/install/dnf/installroot.conf <<'INSTALLROOTCONF'
-[main]
-reposdir=/run/install/dnf/repos
-cachedir=/run/install/dnf/cache
-system_cachedir=/run/install/dnf/cache
-optional_metadata_types=
-logdir=/run/install/dnf/log
-gpgcheck=1
-install_weak_deps=False
-max_parallel_downloads=16
-timeout=20
-retries=2
-excludepkgs=mesa-dri-drivers*,mesa-vulkan-drivers*,mesa-va-drivers*,mesa-vdpau-drivers*,ffmpeg*,compat-ffmpeg*,libavcodec*,libavdevice*,libavfilter*,libavformat*,libavutil*,libswscale*,libswresample*
-INSTALLROOTCONF
-mapfile -t base_packages < <(sed -e 's/#.*//' -e 's/[[:space:]]//g' \
-    /run/install/media/repo/packages/installed-system.txt | grep -v '^$')
-((${#base_packages[@]} > 0)) || { log 'Installed-system package manifest is empty.'; exit 1; }
-run_tool dnf5 --refresh --color=never --assumeyes --installroot="$target" \
-    --releasever="$fedora_release" --forcearch=x86_64 \
-    --config=/run/install/dnf/installroot.conf --repo=fedora-local --repo=tmos-local \
-    install "${base_packages[@]}" tmos-logos
-complete_step_task
-# The chroot desktop installer resolves the same offline repositories.
+# dnf5 with --installroot reads the target's own repo files; the file:// URLs
+# resolve on the host namespace, where the media is mounted at /run/install/media.
 install -d -m 0755 "$target/etc/yum.repos.d"
 cat >"$target/etc/yum.repos.d/tmos-local.repo" <<REPO
 [fedora-local]
@@ -790,6 +769,13 @@ enabled=1
 gpgcheck=0
 metadata_expire=never
 REPO
+mapfile -t base_packages < <(sed -e 's/#.*//' -e 's/[[:space:]]//g' \
+    /run/install/media/repo/packages/installed-system.txt | grep -v '^$')
+((${#base_packages[@]} > 0)) || { log 'Installed-system package manifest is empty.'; exit 1; }
+run_tool dnf5 --refresh --color=never --assumeyes --installroot="$target" \
+    --releasever="$fedora_release" --forcearch=x86_64 \
+    --setopt=install_weak_deps=False \
+    install "${base_packages[@]}" tmos-logos
 complete_step_task
 
 step_done
@@ -819,7 +805,6 @@ if [[ $graphics_enabled == on ]]; then
     if [[ $install_gpu == intel ]]; then graphics_install+=(tmos-intel-media); fi
     run_tool dnf5 --refresh --color=never --assumeyes --installroot="$target" \
         --releasever="$fedora_release" --forcearch=x86_64 \
-        --config=/run/install/dnf/installroot.conf --repo=tmos-local \
         install "${graphics_install[@]}"
     complete_step_task
 fi
@@ -956,7 +941,6 @@ if ((${#ssh_packages[@]} > 0)); then
     log "OpenSSH packages detected: ${ssh_packages[*]}"
     log 'Removing them because TMOS does not install a system SSH server.'
     run_tool dnf5 --refresh --color=never --assumeyes --installroot="$target" --releasever="$fedora_release" --forcearch=x86_64 \
-        --config=/run/install/dnf/installroot.conf --repo=fedora-local --repo=tmos-local \
         --setopt=logdir=/run/install/dnf/log remove "${ssh_packages[@]}"
 else
     log 'No system OpenSSH packages installed.'
