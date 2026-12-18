@@ -110,7 +110,7 @@ const CHECKS = [
   'echo "AUDITD"; echo TMOSQemu2026 | sudo -S journalctl -b -u auditd -n 8 --no-pager 2>&1 | tail -8',
   'echo "FIRSTBOOT"; echo TMOSQemu2026 | sudo -S journalctl -b -u tmos-first-boot-test -n 12 --no-pager 2>&1 | tail -12',
   'echo "STEAMFILES"; ls -l /opt/tmos/steam32-gl/lib/libGLX_mesa.so.0 /opt/tmos/steam/bin/Xwayland /usr/bin/steam 2>&1',
-  'echo "STEAMLDD"; LD_LIBRARY_PATH=/opt/tmos/steam/lib64 ldd /opt/tmos/steam/bin/Xwayland 2>&1 | grep -c "not found"',
+  'echo "STEAMLDD"; LD_LIBRARY_PATH=/opt/tmos/steam/lib64 ldd /opt/tmos/steam/bin/Xwayland 2>&1 | grep "not found"',
   'echo "BANNED"; rpm -q xorg-x11-server-Xwayland 2>&1 | head -1; rpm -q mesa-dri-drivers.i686 2>&1 | head -1',
   'echo "CHECK-END-$((1000))"',
 ];

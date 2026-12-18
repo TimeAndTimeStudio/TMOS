@@ -95,6 +95,16 @@ mapfile -t remaining < <(LD_LIBRARY_PATH="$root/usr/lib64:$root/lib64" \
 }
 
 cp -a "$xwayland" "$bundle/bin/Xwayland"
+# Bundle every library the binary resolves against; the target may not carry
+# X/GL libraries (libGL.so.1 from libglvnd was the first gap). Glibc and the
+# loader always come from the system and must not be shadowed.
+while IFS= read -r resolved_lib; do
+    case ${resolved_lib##*/} in
+        libc.so.*|libm.so.*|libpthread*|libdl.so.*|librt.so.*|libgcc_s.so.*|ld-linux*) continue ;;
+    esac
+    [[ -f $resolved_lib ]] && cp -a "$resolved_lib" "$bundle/lib64/"
+done < <(LD_LIBRARY_PATH="$root/usr/lib64:$root/lib64" ldd "$xwayland" 2>/dev/null |
+    awk '/=> \// {print $3}' | sort -u)
 for dir in "$root"/usr/lib64 "$root"/lib64; do
     for lib in "$dir"/*.so "$dir"/*.so.*; do
         [[ -f $lib ]] || continue
