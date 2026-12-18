@@ -376,8 +376,16 @@ guest_ssh 'node --version' >/dev/null \
   || die 'Node.js is unavailable in the Fedora build guest after bootstrap.'
 # Upgrade all installed packages in the disposable build VM before building so
 # base-image binaries (e.g. zstd) never mismatch newly pulled shared libraries.
-guest_ssh 'sudo dnf --setopt=install_weak_deps=False upgrade -y' \
-  || die 'could not upgrade packages in the Fedora build guest.'
+upgrade_ok=0
+for upgrade_attempt in 1 2 3; do
+  if guest_ssh 'sudo dnf --refresh --setopt=install_weak_deps=False upgrade -y'; then
+    upgrade_ok=1
+    break
+  fi
+  printf 'host-controller: guest dnf upgrade attempt %s failed; retrying.\n' "$upgrade_attempt" >&2
+  sleep $((upgrade_attempt * 10))
+done
+((upgrade_ok)) || die 'could not upgrade packages in the Fedora build guest.'
 pct qemu-bootstrap node-install 1 1 steps
 stage_done qemu-bootstrap
 
