@@ -60,9 +60,8 @@ libXrandr
 libXtst
 libXi
 libxcb
-libxcb-xkb
 libdrm
-libgbm
+mesa-libgbm
 libfontenc
 freetype
 harfbuzz
