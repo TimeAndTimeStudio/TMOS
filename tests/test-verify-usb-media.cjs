@@ -59,6 +59,10 @@ test('every non-tree media entry is mentioned by build-usb', () => {
       assert.match(usb, /createrepo_c/, `${entry} needs createrepo_c in build-usb.sh`);
       continue;
     }
+    if (/^repo\/install\/td-payload/.test(entry)) {
+      assert.match(usb, /build-td-payload[.]sh/, `${entry} needs the TD payload build`);
+      continue;
+    }
     if (/^repo\/install\/steam/.test(entry)) {
       assert.match(usb, /build-steam32-gl[.]sh|steam-launcher/,
         `${entry} needs the Steam bundling step`);

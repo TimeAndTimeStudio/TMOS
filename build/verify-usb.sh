@@ -210,6 +210,8 @@ media_required=(
     repo/install/tmos-verify-desktop \
     repo/install/plymouth-script.so \
     repo/install/plymouth-script.so.sha256 \
+    repo/install/td-payload.tar.gz \
+    repo/install/td-payload.tar.gz.sha256 \
     repo/install/steam32-gl.tar.gz \
     repo/install/steam32-gl.tar.gz.sha256 \
     repo/install/steam-launcher.tar.gz \
@@ -298,6 +300,13 @@ grep -qx 'steam-launcher/bin_steam.sh' <<<"$launcher_list" || {
     echo 'verify-usb: the Steam launcher archive is missing bin_steam.sh.' >&2; exit 1;
 }
 run_squashfs_tool "$SQFSCAT" "$work/media.squashfs" repo/install/steam-xwayland.tar.gz >"$work/steam-xwayland.tar.gz"
+run_squashfs_tool "$SQFSCAT" "$work/media.squashfs" repo/install/td-payload.tar.gz >"$work/td-payload.tar.gz"
+td_list=$(tar -tzf "$work/td-payload.tar.gz")
+for td_required in ./opt/tmos/bin/td-compositor ./opt/tmos/bin/td-shell ./usr/lib/systemd/system/td-session.service ./usr/lib/systemd/system/td-compositor.service; do
+    grep -qx "$td_required" <<<"$td_list" || {
+        echo "verify-usb: the TD payload is missing $td_required." >&2; exit 1;
+    }
+done
 xwayland_list=$(tar -tzf "$work/steam-xwayland.tar.gz")
 grep -qx 'steam/bin/Xwayland' <<<"$xwayland_list" || {
     echo 'verify-usb: the bundled Xwayland binary is missing.' >&2; exit 1;

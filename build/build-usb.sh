@@ -259,6 +259,9 @@ usb_prepare_step
 FEDORA_REPO="$STAGE/repo/fedora-rpms"
 mkdir -p "$FEDORA_REPO"
 cp -a "$FEDORA_PAYLOAD/rpms/." "$FEDORA_REPO/"
+# TD desktop payload (compositor, shell, app servers, units). Built from the
+# repository source in the guest so the binaries match the target release.
+bash "$ROOT/build/build-td-payload.sh" "$STAGE/repo/install"
 # Steam: ship the pinned official launcher and repack the 32-bit GL stack from
 # the i686 download inputs. The bundle is built before createrepo so the GL
 # RPMs can be dropped from the offline snapshot and can never be installed.
