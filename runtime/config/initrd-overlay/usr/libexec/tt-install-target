@@ -724,10 +724,13 @@ run_tool mkfs.vfat -F32 -n TMOS_EFI "$esp_part"
 complete_step_task
 run_tool mkfs.ext4 -q -L TMOS "$root_part"
 complete_step_task
-mkdir -p "$target" "$target/boot/efi" "$target/run/install/media"
+mkdir -p "$target"
 run_tool mount "$root_part" "$target"
 mounted_root=1
 complete_step_task
+# Create the mount points after the root is mounted: mounting over $target
+# hides anything created before it.
+mkdir -p "$target/boot/efi" "$target/run/install/media"
 run_tool mount "$esp_part" "$target/boot/efi"
 mounted_esp=1
 complete_step_task
