@@ -739,6 +739,7 @@ esp_uuid=$(blkid -s UUID -o value "$esp_part")
 [[ -n $root_uuid && -n $esp_uuid ]] || { log 'Could not read the new filesystem UUIDs.'; exit 1; }
 run_tool mount --bind /run/install/media "$target/run/install/media"
 mounted_media=1
+mkdir -p "$target/dev" "$target/proc" "$target/sys"
 run_tool mount --bind /dev "$target/dev"
 mounted_dev=1
 run_tool mount -t proc proc "$target/proc"
