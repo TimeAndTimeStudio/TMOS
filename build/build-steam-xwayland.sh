@@ -3,8 +3,9 @@
 #
 # Steam needs an X11 display; the TD desktop is Wayland-only, so Xwayland ships
 # inside /opt/tmos/steam with its own libraries and xkb data. Nothing is
-# installed into the system: the RPMs are unpacked into a temporary installroot
-# from the offline snapshot and only the runtime files are copied out.
+# installed into the system: the RPMs are unpacked with rpm2cpio and only the
+# runtime files are copied out. The build guest is unprivileged, so this never
+# uses dnf --installroot (which needs chroot).
 #
 # Usage: build-steam-xwayland.sh RPM-DIR OUTPUT-DIR
 set -euo pipefail
@@ -16,7 +17,7 @@ output_dir=${2:-}
     exit 2
 }
 [[ -d $rpm_dir ]] || { echo "build-steam-xwayland: $rpm_dir is not a directory." >&2; exit 1; }
-for tool in dnf rpm ldd tar sha256sum cpio gzip find; do
+for tool in dnf rpm rpm2cpio ldd tar sha256sum cpio gzip find; do
     command -v "$tool" >/dev/null || {
         echo "build-steam-xwayland: $tool is required." >&2
         exit 1
@@ -27,55 +28,76 @@ work=$(mktemp -d "${TMOS_DATA_ROOT:?}/work/TMOS/tmp/steam-xwayland.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 root=$work/root
 bundle=$work/bundle/steam
-mkdir -p "$bundle/bin" "$bundle/lib64" "$bundle/share"
+mkdir -p "$root" "$bundle/bin" "$bundle/lib64" "$bundle/share"
 
-# Resolve from the offline snapshot only: the mirror never changes mid-build.
-dnf --assumeyes --color=never --releasever="$fedora" --forcearch=x86_64 \
-    --installroot="$root" \
-    --repofrompath="snap,file://$rpm_dir" --repo=snap \
-    --setopt=install_weak_deps=False --setopt=gpgcheck=0 \
-    install xorg-x11-server-Xwayland xkeyboard-config >/dev/null
+extract_rpm() {
+    local rpm_file=$1
+    [[ -s $rpm_file ]] || return 1
+    rpm2cpio "$rpm_file" | ( cd "$root" && cpio -idm --quiet 2>/dev/null )
+}
 
+find_rpm() {
+    local pattern=$1
+    find "$rpm_dir" -maxdepth 1 -type f -name "$pattern" -print -quit
+}
+
+xwayland_rpm=$(find_rpm 'xorg-x11-server-Xwayland-[0-9]*.x86_64.rpm')
+xkb_rpm=$(find_rpm 'xkeyboard-config-[0-9]*.noarch.rpm')
+[[ -n $xwayland_rpm && -n $xkb_rpm ]] || {
+    echo 'build-steam-xwayland: the snapshot lacks Xwayland or xkeyboard-config.' >&2
+    exit 1
+}
+extract_rpm "$xwayland_rpm"
+extract_rpm "$xkb_rpm"
 xwayland="$root/usr/bin/Xwayland"
 [[ -x $xwayland ]] || { echo 'build-steam-xwayland: Xwayland binary is missing.' >&2; exit 1; }
-cp -a "$xwayland" "$bundle/bin/Xwayland"
 
-# Copy every shared library the binary resolves against, plus the usual loader
-# locations (Xwayland loads modules late, so ldd alone is not sufficient).
-copy_lib() {
-    local candidate=$1
-    [[ -f $candidate ]] || return 0
-    cp -a "$candidate" "$bundle/lib64/"
+# Resolve the ELF closure against the snapshot repository metadata.
+provider_for() {
+    local soname=$1 name
+    name=$(dnf -q --repo=snap --repofrompath="snap,file://$rpm_dir" \
+        --releasever="$fedora" --forcearch=x86_64 \
+        repoquery --whatprovides "$soname" --qf '%{name}' 2>/dev/null | head -n1)
+    [[ -n $name ]] || return 1
+    find_rpm "${name}-[0-9]*.rpm"
 }
-while IFS= read -r lib; do
-    copy_lib "$lib"
-done < <(LD_LIBRARY_PATH="$root/usr/lib64:$root/lib64" ldd "$xwayland" 2>/dev/null |
-    awk '/=> \// {print $3} /^[[:space:]]*\// {print $1}' | sort -u)
+
+for _round in $(seq 1 12); do
+    mapfile -t missing < <(LD_LIBRARY_PATH="$root/usr/lib64:$root/lib64" \
+        ldd "$xwayland" 2>/dev/null | awk '/not found/ {print $1}' | sort -u)
+    ((${#missing[@]})) || break
+    progress=0
+    for soname in "${missing[@]}"; do
+        provider=$(provider_for "$soname") || continue
+        extract_rpm "$provider"
+        progress=1
+    done
+    ((progress)) || break
+done
+mapfile -t remaining < <(LD_LIBRARY_PATH="$root/usr/lib64:$root/lib64" \
+    ldd "$xwayland" 2>/dev/null | awk '/not found/ {print $1}' | sort -u)
+((${#remaining[@]} == 0)) || {
+    printf 'build-steam-xwayland: unresolved libraries: %s\n' "${remaining[*]}" >&2
+    exit 1
+}
+
+cp -a "$xwayland" "$bundle/bin/Xwayland"
 for dir in "$root"/usr/lib64 "$root"/lib64; do
-    for pattern in 'libXfont2.so*' 'libxkbcommon.so*' 'libxkbcommon-x11.so*' \
-        'libxkbfile.so*' 'libpixman-1.so*' 'libepoxy.so*' 'libtirpc.so*' \
-        'libXau.so*' 'libXdmcp.so*' 'libxcb.so*' 'libxcb-xkb.so*' 'libdrm.so*' \
-        'libgbm.so*' 'libX11.so*' 'libX11-xcb.so*' 'libXext.so*' 'libXfixes.so*' \
-        'libXrender.so*' 'libXrandr.so*' 'libXtst.so*' 'libXi.so*' 'libfontenc.so*' \
-        'libfreetype.so*' 'libharfbuzz.so*' 'libpng*.so*' 'libz.so*' 'libexpat.so*' \
-        'libbsd.so*' 'libmd.so*' 'libselinux.so*' 'libpcre2-8.so*' 'libglapi.so*'; do
-        for match in "$dir"/$pattern; do
-            [[ -f $match ]] && copy_lib "$match"
-        done
+    for lib in "$dir"/*.so "$dir"/*.so.*; do
+        [[ -f $lib ]] || continue
+        cp -a "$lib" "$bundle/lib64/" 2>/dev/null || true
     done
 done
-# Xwayland's xkb data and locale-free keymap search path.
-if [[ -d $root/usr/share/X11/xkb ]]; then
-    mkdir -p "$bundle/share/X11"
-    cp -a "$root/usr/share/X11/xkb" "$bundle/share/X11/"
-fi
-
-mkdir -p "$bundle/share/tmos"
+[[ -d $root/usr/share/X11/xkb ]] || {
+    echo 'build-steam-xwayland: xkb data is missing.' >&2; exit 1;
+}
+mkdir -p "$bundle/share/X11" "$bundle/share/tmos"
+cp -a "$root/usr/share/X11/xkb" "$bundle/share/X11/"
 {
     printf '{\n  "bundle": "steam-xwayland",\n  "fedora": %s,\n  "packages": [' "$fedora"
     first=1
-    for pkg in xorg-x11-server-Xwayland xkeyboard-config; do
-        nevra=$(rpm --root "$root" -q --qf '%{NEVRA}' "$pkg" 2>/dev/null || true)
+    for rpm_file in "$xwayland_rpm" "$xkb_rpm"; do
+        nevra=$(rpm -qp --qf '%{NEVRA}' "$rpm_file" 2>/dev/null || true)
         [[ -n $nevra ]] || continue
         ((first)) || printf ', '
         first=0
