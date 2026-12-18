@@ -272,7 +272,6 @@ launcher_src="${TMOS_DATA_ROOT:?}/work/TMOS/steam/steam-launcher.tar.gz"
 cp -f "$launcher_src" "$steam_dir/steam-launcher.tar.gz"
 (cd "$steam_dir" && sha256sum steam-launcher.tar.gz >steam-launcher.tar.gz.sha256)
 bash "$ROOT/build/build-steam32-gl.sh" "$FEDORA_REPO" "$steam_dir"
-bash "$ROOT/build/build-steam-xwayland.sh" "$FEDORA_REPO" "$steam_dir"
 while IFS= read -r steam_src_rpm; do
   [[ -n $steam_src_rpm ]] || continue
   rm -f -- "$FEDORA_REPO/$steam_src_rpm"
@@ -281,6 +280,9 @@ group_args=()
 [[ -s "$FEDORA_PAYLOAD/gnome-comps.xml" ]] && group_args=(--groupfile "$FEDORA_PAYLOAD/gnome-comps.xml")
 createrepo_c --quiet "${group_args[@]}" "$FEDORA_REPO"
 (cd "$FEDORA_REPO" && sha256sum -- *.rpm >SHA256SUMS)
+# Xwayland resolves its runtime closure through the snapshot repository, so it
+# must run after createrepo has written the metadata.
+bash "$ROOT/build/build-steam-xwayland.sh" "$FEDORA_REPO" "$steam_dir"
 createrepo_c --quiet "$STAGE/repo/packages"
 printf 'Fedora %s RPM snapshot: %s packages\n' "${TMOS_FEDORA_RELEASE:-44}" \
   "$(find "$FEDORA_REPO" -maxdepth 1 -type f -name '*.rpm' | wc -l)"
