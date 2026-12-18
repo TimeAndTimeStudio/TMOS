@@ -20,9 +20,14 @@ Owner: Time And Time Studio · Repo: `/home/timeandtime/Documents/EDIT/TMOS` · 
   artifacts imported from the guest (`build/media-import.sh`); host Fedora 44
   builds are refused (LLVM 22 vs 23). Next run should skip media compiles.
 - Hardware acceptance (AMD RX 6600 / Intel N100): **NOT RUN**.
-- Steam: currently not installed. Plan to ship it as a self-contained bundle
-  (`/opt/tmos/steam`, XWayland + 32-bit libs inside) is in
-  `docs/td/STEAM-BUNDLE-PLAN.md`; no system-wide XWayland/32-bit packages.
+- Steam: restored as a self-contained bundle (commit `ee9b824`): the official
+  launcher archive + `steam32-gl` + bundled Xwayland under `/opt/tmos`; the
+  `/usr/bin/steam` wrapper exports the bundle paths only. No system-wide
+  XWayland/i686 packages (`verify-usb` rejects leaks). See
+  `docs/td/STEAM-BUNDLE-PLAN.md`.
+- Installer: the missing partition/format/base/user/plymouth body was restored
+  (`docs/td/INSTALLER-BODY-PLAN.md`, commit `ff6eb40`); QEMU install verification
+  is in progress.
 
 ## Superseded state (2026-12-16)
 - QEMU chain green: **r35 85/85** (`docs/td/evidence/qemu-chain-2026-12-16-r35.log`)
