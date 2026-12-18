@@ -833,6 +833,7 @@ if [[ $install_profile == desktop ]]; then
     install -m 0644 /run/install/media/repo/install/desktop-profile.txt "$target/var/tmp/tmos-desktop-profile.txt"
     install -D -m 0755 /run/install/media/repo/install/tmos-verify-desktop "$target/usr/libexec/tmos-verify-desktop"
     install -d -m 0700 "$target/var/tmp/tmos-apps"
+    desktop_install_started=$SECONDS
     cp -a --no-preserve=ownership /run/install/media/repo/apps/. "$target/var/tmp/tmos-apps/"
     complete_step_task
     DNF5_FORCE_INTERACTIVE=1 run_tool chroot "$target" /bin/bash /var/tmp/tmos-install-desktop.sh "$username"
