@@ -36,13 +36,16 @@ extract_rpm() {
     rpm2cpio "$rpm_file" | ( cd "$root" && cpio -idm --quiet 2>/dev/null )
 }
 
+# The 64-bit bundle must never pick the i686 twin from a multi-arch snapshot.
 find_rpm() {
-    local pattern=$1
-    find "$rpm_dir" -maxdepth 1 -type f -name "$pattern" -print -quit
+    local name=$1 match
+    match=$(find "$rpm_dir" -maxdepth 1 -type f -name "$name-[0-9]*.x86_64.rpm" -print -quit)
+    [[ -n $match ]] || match=$(find "$rpm_dir" -maxdepth 1 -type f -name "$name-[0-9]*.noarch.rpm" -print -quit)
+    printf '%s\n' "$match"
 }
 
-xwayland_rpm=$(find_rpm 'xorg-x11-server-Xwayland-[0-9]*.x86_64.rpm')
-xkb_rpm=$(find_rpm 'xkeyboard-config-[0-9]*.noarch.rpm')
+xwayland_rpm=$(find_rpm 'xorg-x11-server-Xwayland')
+xkb_rpm=$(find_rpm 'xkeyboard-config')
 [[ -n $xwayland_rpm && -n $xkb_rpm ]] || {
     echo 'build-steam-xwayland: the snapshot lacks Xwayland or xkeyboard-config.' >&2
     exit 1
@@ -60,10 +63,11 @@ provider_for() {
             --releasever="$fedora" --forcearch=x86_64 \
             repoquery --whatprovides "$spec" --qf '%{name}' 2>/dev/null | head -n1)
         [[ -n $name ]] || continue
-        rpm_file=$(find_rpm "${name}-[0-9]*.rpm") && { printf '%s\n' "$rpm_file"; return 0; }
+        rpm_file=$(find_rpm "$name")
+        [[ -n $rpm_file ]] && { printf '%s\n' "$rpm_file"; return 0; }
     done
     # Fallback: scan the snapshot's provides directly.
-    for rpm_file in "$rpm_dir"/*.rpm; do
+    for rpm_file in "$rpm_dir"/*.x86_64.rpm "$rpm_dir"/*.noarch.rpm; do
         rpm -qp --provides "$rpm_file" 2>/dev/null | grep -Fqx "${soname}()(64bit)" && {
             printf '%s\n' "$rpm_file"; return 0;
         }
