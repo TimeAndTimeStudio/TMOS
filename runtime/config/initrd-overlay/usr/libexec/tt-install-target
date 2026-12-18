@@ -809,6 +809,14 @@ run_tool chroot "$target" useradd -m -G wheel -c "$full_name" "$username"
 complete_step_task
 printf '%s:%s\n' "$username" "$password" | chroot "$target" chpasswd
 complete_step_task
+# Identity: the installed system needs its hostname and a machine-id before
+# logind/journald can start cleanly.
+printf '%s\n' "$hostname" >"$target/etc/hostname"
+chroot "$target" systemd-machine-id-setup >/dev/null 2>&1 || true
+if ! grep -qE "^127[.]0[.]1[.]1[[:space:]]+$hostname(\s|$)" "$target/etc/hosts" 2>/dev/null; then
+    printf '127.0.1.1 %s\n' "$hostname" >>"$target/etc/hosts"
+fi
+complete_step_task
 chroot "$target" passwd -l root >/dev/null 2>&1 || true
 complete_step_task
 
