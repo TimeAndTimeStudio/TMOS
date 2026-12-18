@@ -293,11 +293,13 @@ grep -qx 'steam32-gl/lib/dri/radeonsi_dri.so' <<<"$steam_list" || {
 grep -qx 'steam32-gl/share/tmos/steam32-gl-manifest.json' <<<"$steam_list" || {
     echo 'verify-usb: the Steam 32-bit GL bundle is missing its manifest.' >&2; exit 1;
 }
-tar -tzf "$work/steam-launcher.tar.gz" | grep -qx 'steam-launcher/bin_steam.sh' || {
+launcher_list=$(tar -tzf "$work/steam-launcher.tar.gz")
+grep -qx 'steam-launcher/bin_steam.sh' <<<"$launcher_list" || {
     echo 'verify-usb: the Steam launcher archive is missing bin_steam.sh.' >&2; exit 1;
 }
 run_squashfs_tool "$SQFSCAT" "$work/media.squashfs" repo/install/steam-xwayland.tar.gz >"$work/steam-xwayland.tar.gz"
-tar -tzf "$work/steam-xwayland.tar.gz" | grep -qx 'steam/bin/Xwayland' || {
+xwayland_list=$(tar -tzf "$work/steam-xwayland.tar.gz")
+grep -qx 'steam/bin/Xwayland' <<<"$xwayland_list" || {
     echo 'verify-usb: the bundled Xwayland binary is missing.' >&2; exit 1;
 }
 run_squashfs_tool "$SQFSCAT" "$work/media.squashfs" repo/packages/installed-system.txt >"$work/installed-system.txt"
