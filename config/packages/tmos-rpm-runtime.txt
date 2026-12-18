@@ -30,3 +30,8 @@ gcr-libs
 # gcr3 RPM is not pulled by gcr3-base, so it must be present in the snapshot.
 gcr3
 gcr3-base
+
+# Runtime dependencies of the TMOS media RPMs that the base profile does not
+# install (resolved from the offline snapshot at install time).
+ocl-icd
+lame-libs
