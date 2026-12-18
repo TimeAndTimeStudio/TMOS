@@ -59,6 +59,10 @@ grub2-efi-x64
 # The installer rebuilds the target initramfs and rewrites the EFI menu.
 dracut
 grub2-tools
+# Firmware for the "Keeping firmware" stage; the installer prunes by policy.
+linux-firmware
+amd-gpu-firmware
+intel-gpu-firmware
 # Used to register the TMOS firmware boot entry during installation.
 efibootmgr
 # Vulkan loader and the OpenCL ICD are GNOME-only desktop runtimes. The
