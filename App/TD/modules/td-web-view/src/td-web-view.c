@@ -136,13 +136,6 @@ static void draw(struct view *v) {
     (void)td_web_paint(v->doc->root, v->doc->sheet, v->w, &painter, v, NULL);
     flush_text(v);
   }
-  /* Overlay the app identity after the page paint.  Most TD pages build their
-   * body in JavaScript; when the libtd-web JS subset cannot run them the page
-   * is only a background, so the window must still identify itself. */
-  fill(v, 0, 0, v->w, 36, 0xFF1E1E28u);
-  (void)td_bitmap_text_draw(v->px, v->w, v->h, v->stride, 20, 12,
-                            v->title != NULL ? v->title : "TMOS",
-                            0xFFFFFFFFu, 2);
 }
 
 /* ------------------------------------------------------------- wayland */
