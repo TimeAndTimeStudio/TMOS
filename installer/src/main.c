@@ -1210,6 +1210,8 @@ static void tt_format_disk_size(uint64_t bytes, char *buffer, size_t capacity)
 
 static void tui_step_start(const char *title)
 {
+    /* Wipe the VT and its scrollback: every step owns the whole screen. */
+    (void)printf("\033[H\033[2J\033[3J");
     struct winsize size = {0};
     int width = 80;
     int height = 25;
