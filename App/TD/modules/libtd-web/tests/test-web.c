@@ -148,6 +148,7 @@ static void test_css(void) {
 
 struct rec_paint {
   int fills;
+  int max_fill_w;
   int texts;
   td_web_rect last_fill;
   int last_baseline;
@@ -158,6 +159,9 @@ struct rec_paint {
 static void rec_fill(void *user, td_web_rect r, uint32_t argb) {
   struct rec_paint *rec = user;
   rec->fills++;
+  if (r.w > rec->max_fill_w) {
+    rec->max_fill_w = r.w;
+  }
   rec->last_fill = r;
   (void)argb;
 }
@@ -411,6 +415,35 @@ static void test_percent_width(void) {
   CHECK_EQ_INT(st.overflow_hidden, 1);
   td_web_css_decls_free(decls, count);
 
+  char tmpl[] = "/tmp/td-web-pct.XXXXXX";
+  char *dir = mkdtemp(tmpl);
+  CHECK(dir != NULL);
+  if (dir == NULL) {
+    return;
+  }
+  char path[512];
+  snprintf(path, sizeof(path), "%s/index.html", dir);
+  FILE *f = fopen(path, "w");
+  CHECK(f != NULL);
+  if (f != NULL) {
+    fputs("<html><head><style>div{width:50%;border:2px solid #ffffff}"
+          "</style></head><body><div>x</div></body></html>", f);
+    fclose(f);
+  }
+  char err[192] = "";
+  td_web_document *doc = td_web_load(path, err, sizeof(err));
+  CHECK(doc != NULL);
+  if (doc != NULL) {
+    struct rec_paint rec;
+    memset(&rec, 0, sizeof(rec));
+    td_web_painter painter = {rec_fill, rec_text};
+    CHECK_EQ_INT(td_web_paint(doc->root, doc->sheet, 400, &painter, &rec, NULL),
+                 TD_OK);
+    CHECK(rec.max_fill_w >= 200 && rec.max_fill_w <= 210);
+    td_web_document_free(doc);
+  }
+  remove(path);
+  rmdir(dir);
 }
 
 static void test_dom_events(void) {
