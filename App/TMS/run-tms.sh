@@ -57,11 +57,11 @@ GPU_ABI="$(sed -n 's/^#define TMS_KMS_GPU_COMPOSITOR_ABI_VERSION \([0-9][0-9]*\)
 # Serialize startup before either a backend or window is created.
 APP_ID=tms
 LIFECYCLE="$ROOT/managed_app_lifecycle.sh"
-[[ -f "$LIFECYCLE" ]] || LIFECYCLE="$ROOT/../TMA/scripts/managed_app_lifecycle.sh"
+[[ -f "$LIFECYCLE" ]] || LIFECYCLE="$ROOT/../TMB/scripts/managed_app_lifecycle.sh"
 [[ -f "$LIFECYCLE" ]] || die "managed app lifecycle helper is missing"
 source "$LIFECYCLE"
 SYSTEMD_HELPER="$ROOT/app_server_systemd.sh"
-[[ -f "$SYSTEMD_HELPER" ]] || SYSTEMD_HELPER="$ROOT/../TMA/scripts/app_server_systemd.sh"
+[[ -f "$SYSTEMD_HELPER" ]] || SYSTEMD_HELPER="$ROOT/../TMB/scripts/app_server_systemd.sh"
 [[ -f "$SYSTEMD_HELPER" ]] || die "app server systemd helper is missing"
 source "$SYSTEMD_HELPER"
 tmos_managed_begin "$APP_ID"

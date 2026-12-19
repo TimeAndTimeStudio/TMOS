@@ -32,7 +32,7 @@ BASE="http://127.0.0.1:$PORT"
 SERVER_SCRIPT="$ROOT/src/index.js"
 EXPECTED_BUILD_ID="$(cat "$ROOT/build-id" 2>/dev/null || true)"
 SYSTEMD_HELPER="$ROOT/app_server_systemd.sh"
-[[ -f "$SYSTEMD_HELPER" ]] || SYSTEMD_HELPER="$ROOT/../TMA/scripts/app_server_systemd.sh"
+[[ -f "$SYSTEMD_HELPER" ]] || SYSTEMD_HELPER="$ROOT/../TMB/scripts/app_server_systemd.sh"
 [[ -f "$SYSTEMD_HELPER" ]] || die "app server systemd helper is missing"
 source "$SYSTEMD_HELPER"
 health_json() { node -e 'fetch(process.argv[1],{signal:AbortSignal.timeout(1000)}).then(async r=>{if(!r.ok)process.exit(1);process.stdout.write(await r.text())},()=>process.exit(1))' "$BASE/api/health"; }

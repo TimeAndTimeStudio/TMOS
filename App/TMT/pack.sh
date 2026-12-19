@@ -65,7 +65,7 @@ cp "$ROOT/web/favicon.svg" "$OUT/favicon.svg"
 
 chmod +x "$OUT/run-tmt.sh" "$OUT/tmt"
 
-node "$ROOT/../TMA/scripts/prepare_app_bundle.cjs" "$OUT" tmt "$VER"
+node "$ROOT/../TMB/scripts/prepare_app_bundle.cjs" "$OUT" tmt "$VER"
 node "$ROOT/validate-web-bundle.cjs" "$OUT/web"
 command -v desktop-file-validate >/dev/null && desktop-file-validate "$OUT/TMT.desktop"
 

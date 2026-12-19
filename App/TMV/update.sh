@@ -26,10 +26,10 @@ printf 'Refreshing TMV server and UI from source while preserving the existing C
 rm -rf -- "$TMP_OUT/public"
 cp -a "$ROOT/public" "$TMP_OUT/public"
 cp "$ROOT/server.js" "$ROOT/APP_VERSION" "$ROOT/TMV.desktop" "$ROOT/run-tmv.sh" "$TMP_OUT/"
-cp "$ROOT/../TMA/scripts/select-vaapi-device.sh" "$TMP_OUT/"
+cp "$ROOT/../TMB/scripts/select-vaapi-device.sh" "$TMP_OUT/"
 cp "$ROOT/public/favicon.svg" "$TMP_OUT/favicon.svg"
 chmod +x "$TMP_OUT/run-tmv.sh"
-node "$ROOT/../TMA/scripts/prepare_app_bundle.cjs" "$TMP_OUT" tmv "$VER"
+node "$ROOT/../TMB/scripts/prepare_app_bundle.cjs" "$TMP_OUT" tmv "$VER"
 command -v desktop-file-validate >/dev/null && desktop-file-validate "$TMP_OUT/TMV.desktop" || true
 tar -C "$TMP_DIR" -czf "$TMP_ARCHIVE" "$NAME"
 

@@ -33,7 +33,7 @@ tma_ui_bootstrap 'TMT BUILD' "$REPO_ROOT" "$ROOT/build.log" "$0" "$@"
 tma_ui_begin 'TMT BUILD'
 tma_plan_singleton "action-${BASHPID}-build" 'TMT BUILD'
 TMA_DIR="$(tmos_app_work_dir "$ROOT")"
-TMA_SOURCE="$(cd "$ROOT/.." && pwd)/TMA"
+TMB_SOURCE="$(cd "$ROOT/.." && pwd)/TMB"
 
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 log() { tma_log "$@"; }
@@ -74,10 +74,10 @@ if [[ -e "$TMA_DIR" ]]; then
 fi
 
 # --- fresh local copy ---------------------------------------------------------
-[[ -x "$TMA_SOURCE/build.sh" ]] || die "missing local TMA source or executable build.sh: $TMA_SOURCE"
-log "Copying TMA from $TMA_SOURCE"
+[[ -x "$TMB_SOURCE/build.sh" ]] || die "missing local TMA source or executable build.sh: $TMB_SOURCE"
+log "Copying TMA from $TMB_SOURCE"
 mkdir -p "$TMA_DIR"
-tar -C "$TMA_SOURCE" --exclude='./build' --exclude='./dist' --exclude='./browser' --exclude='./browser.svg' -cf - . | tar -C "$TMA_DIR" -xf -
+tar -C "$TMB_SOURCE" --exclude='./build' --exclude='./dist' --exclude='./browser' --exclude='./browser.svg' -cf - . | tar -C "$TMA_DIR" -xf -
 
 # --- identity: our tmb.conf replaces the clone's -------------------------------
 [[ -f "$ROOT/tmb.conf" ]] || die "missing $ROOT/tmb.conf"

@@ -1,4 +1,4 @@
-#include "../../../TMA/tma/browser/tma_preview_timing.h"
+#include "../../../TMB/tma/browser/tma_preview_timing.h"
 #include <cassert>
 #include <iostream>
 int main() {

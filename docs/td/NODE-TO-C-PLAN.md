@@ -31,7 +31,7 @@ Health checking in the launchers is Node too:
 
 ```
 rm -rf "$OUT/server" …; cp -a "$ROOT/server" "$OUT/server"   # Node server
-node "$ROOT/../TMA/scripts/prepare_app_bundle.cjs" "$OUT" tmg "$VER"
+node "$ROOT/../TMB/scripts/prepare_app_bundle.cjs" "$OUT" tmg "$VER"
 ```
 
 So every build (and every manual update run) re-copies the Node server and

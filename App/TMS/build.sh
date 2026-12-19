@@ -4,7 +4,7 @@
 #
 # ./build.sh — one command:
 #
-#   remove tma/ (always), copy ../TMA locally, install our tmb.conf, then run
+#   remove tma/ (always), copy ../TMB locally, install our tmb.conf, then run
 #   TMA's build + pack like TML/TMF. Screen and audio capture run in the TMS
 #   server, not in Chromium.
 #
@@ -24,7 +24,7 @@ tma_ui_bootstrap 'TMS BUILD' "$REPO_ROOT" "$ROOT/build.log" "$0" "$@"
 tma_ui_begin 'TMS BUILD'
 tma_plan_singleton "action-${BASHPID}-build" 'TMS BUILD'
 TMA_DIR="$(tmos_app_work_dir "$ROOT")"
-TMA_SOURCE="$(cd "$ROOT/.." && pwd)/TMA"
+TMB_SOURCE="$(cd "$ROOT/.." && pwd)/TMB"
 TMA_REPO="https://github.com/TimeAndTimeStudio/TMA.git"
 
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
@@ -63,10 +63,10 @@ if [[ -e "$TMA_DIR" ]]; then
 fi
 
 # --- fresh local copy ---------------------------------------------------------
-[[ -x "$TMA_SOURCE/build.sh" ]] || die "missing local TMA source or executable build.sh: $TMA_SOURCE"
-log "Copying TMA from $TMA_SOURCE"
+[[ -x "$TMB_SOURCE/build.sh" ]] || die "missing local TMA source or executable build.sh: $TMB_SOURCE"
+log "Copying TMA from $TMB_SOURCE"
 mkdir -p "$TMA_DIR"
-tar -C "$TMA_SOURCE" --exclude='./build' --exclude='./dist' --exclude='./browser' --exclude='./browser.svg' -cf - . | tar -C "$TMA_DIR" -xf -
+tar -C "$TMB_SOURCE" --exclude='./build' --exclude='./dist' --exclude='./browser' --exclude='./browser.svg' -cf - . | tar -C "$TMA_DIR" -xf -
 git -C "$TMA_DIR" remote set-url origin "$TMA_REPO"
 [[ -d "$TMA_DIR/.git" ]] || die "$TMA_DIR is not a git checkout"
 

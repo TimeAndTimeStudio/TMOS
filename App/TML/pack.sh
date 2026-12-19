@@ -58,7 +58,7 @@ cp "$REPO_ROOT/App/TMC/src/app-process.cjs" "$REPO_ROOT/App/TMB/scripts/managed_
 
 chmod +x "$OUT/run-tml.sh" "$OUT/tml"
 
-node "$ROOT/../TMA/scripts/prepare_app_bundle.cjs" "$OUT" tml "$VER"
+node "$ROOT/../TMB/scripts/prepare_app_bundle.cjs" "$OUT" tml "$VER"
 command -v desktop-file-validate >/dev/null && desktop-file-validate "$OUT/TML.desktop"
 
 # --- tarball for moving -----------------------------------------------------

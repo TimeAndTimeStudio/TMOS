@@ -27,7 +27,7 @@ cp -a "$ROOT/web" "$OUT/"
 rm -f -- "$OUT/browser.svg" "$OUT/tmb.svg" "$OUT/tmc.svg"
 cp "$ROOT/APP_VERSION" "$ROOT/run-tmc.sh" "$ROOT/TMC.desktop" "$OUT/"
 chmod +x "$OUT/run-tmc.sh" "$OUT/tmc"
-node "$ROOT/../TMA/scripts/prepare_app_bundle.cjs" "$OUT" tmc "$VER"
+node "$ROOT/../TMB/scripts/prepare_app_bundle.cjs" "$OUT" tmc "$VER"
 command -v desktop-file-validate >/dev/null && desktop-file-validate "$OUT/TMC.desktop" || true
 tar -C "$DIST" -czf "$DIST/$NAME.tar.gz" "$NAME"
 printf 'Bundle: %s\nArchive: %s.tar.gz\n' "$OUT" "$OUT"

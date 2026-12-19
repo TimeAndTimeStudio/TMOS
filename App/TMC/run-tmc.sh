@@ -7,11 +7,11 @@ die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 [[ -n "${WAYLAND_DISPLAY:-}" ]] || die "TMC needs a Wayland session"
 APP_ID=tmc
 LIFECYCLE="$ROOT/managed_app_lifecycle.sh"
-[[ -f "$LIFECYCLE" ]] || LIFECYCLE="$ROOT/../TMA/scripts/managed_app_lifecycle.sh"
+[[ -f "$LIFECYCLE" ]] || LIFECYCLE="$ROOT/../TMB/scripts/managed_app_lifecycle.sh"
 [[ -f "$LIFECYCLE" ]] || die "managed app lifecycle helper is missing"
 source "$LIFECYCLE"
 SYSTEMD_HELPER="$ROOT/app_server_systemd.sh"
-[[ -f "$SYSTEMD_HELPER" ]] || SYSTEMD_HELPER="$ROOT/../TMA/scripts/app_server_systemd.sh"
+[[ -f "$SYSTEMD_HELPER" ]] || SYSTEMD_HELPER="$ROOT/../TMB/scripts/app_server_systemd.sh"
 [[ -f "$SYSTEMD_HELPER" ]] || die "app server systemd helper is missing"
 source "$SYSTEMD_HELPER"
 # Ask an existing instance to raise its window instead of silently no-opping.

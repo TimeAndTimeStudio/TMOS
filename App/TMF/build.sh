@@ -4,7 +4,7 @@
 #
 # TMF — one command:
 #
-#   ./build.sh            remove tma/ (always), copy ../TMA locally, drop
+#   ./build.sh            remove tma/ (always), copy ../TMB locally, drop
 #                         our tmb.conf over the copy's (app_name=tmf, app_id=TMF —
 #                         the one file upstream reads for binary name, resource
 #                         directory and Wayland app_id), then run tma's own build
@@ -14,7 +14,7 @@
 #
 # This script only manages tma/ — nothing else in this repository is touched.
 #
-# Requires: ../TMA, node, curl and TMA's build dependencies.
+# Requires: ../TMB, node, curl and TMA's build dependencies.
 # A Wayland session is needed to run the app, not to build it.
 
 set -euo pipefail
@@ -28,7 +28,7 @@ tma_ui_bootstrap 'TMF BUILD' "$REPO_ROOT" "$ROOT/build.log" "$0" "$@"
 tma_ui_begin 'TMF BUILD'
 tma_plan_singleton "action-${BASHPID}-build" 'TMF BUILD'
 TMA_DIR="$(tmos_app_work_dir "$ROOT")"
-TMA_SOURCE="$(cd "$ROOT/.." && pwd)/TMA"
+TMB_SOURCE="$(cd "$ROOT/.." && pwd)/TMB"
 
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 log() { tma_log "$@"; }
@@ -37,7 +37,7 @@ case "${1:-}" in
   "") [[ $# -eq 0 ]] || die "usage: ./build.sh" ;;
   *) die "usage: ./build.sh" ;;
 esac
-[[ -d "$TMA_SOURCE" && -x "$TMA_SOURCE/build.sh" ]] || die "missing local TMA source or executable build.sh: $TMA_SOURCE"
+[[ -d "$TMB_SOURCE" && -x "$TMB_SOURCE/build.sh" ]] || die "missing local TMA source or executable build.sh: $TMB_SOURCE"
 [[ -f "$ROOT/tmb.conf" ]] || die "missing $ROOT/tmb.conf"
 
 log "Installing TMF build dependencies"
@@ -50,9 +50,9 @@ if [[ -e "$TMA_DIR" ]]; then
 fi
 
 # --- fresh local copy ---------------------------------------------------------
-log "Copying TMA from $TMA_SOURCE"
+log "Copying TMA from $TMB_SOURCE"
 mkdir -p "$TMA_DIR"
-tar -C "$TMA_SOURCE" --exclude='./build' --exclude='./dist' --exclude='./browser' --exclude='./browser.svg' -cf - . | tar -C "$TMA_DIR" -xf -
+tar -C "$TMB_SOURCE" --exclude='./build' --exclude='./dist' --exclude='./browser' --exclude='./browser.svg' -cf - . | tar -C "$TMA_DIR" -xf -
 
 # --- identity: our tmb.conf replaces the copy's --------------------------------
 log "Installing the TMF tmb.conf (app_name/app_id)"

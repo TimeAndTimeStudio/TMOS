@@ -14764,7 +14764,7 @@
       "phase": "build",
       "type": "callsite",
       "role": "comment",
-      "value": "# Requires: ../TMA, node, curl and TMA's build dependencies.",
+      "value": "# Requires: ../TMB, node, curl and TMA's build dependencies.",
       "path": "App/TMF/build.sh",
       "line": 17,
       "column": 1

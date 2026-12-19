@@ -12,7 +12,7 @@ tma_ui_bootstrap 'TMC BUILD' "$REPO_ROOT" "$ROOT/build.log" "$0" "$@"
 tma_ui_begin 'TMC BUILD'
 tma_plan_singleton "action-${BASHPID}-build" 'TMC BUILD'
 TMA_DIR="$(tmos_app_work_dir "$ROOT")"
-TMA_SOURCE="$(cd "$ROOT/.." && pwd)/TMA"
+TMB_SOURCE="$(cd "$ROOT/.." && pwd)/TMB"
 
 usage() {
   printf 'usage: ./build.sh [build|setup|deps|package|run|clean|distclean]\n'
@@ -20,12 +20,12 @@ usage() {
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 log() { tma_log "$@"; }
 prepare_tma() {
-  [[ -x "$TMA_SOURCE/build.sh" ]] || die "missing TMA source or executable build.sh: $TMA_SOURCE"
+  [[ -x "$TMB_SOURCE/build.sh" ]] || die "missing TMA source or executable build.sh: $TMB_SOURCE"
   [[ -f "$ROOT/tmb.conf" ]] || die "missing $ROOT/tmb.conf"
   rm -rf "$TMA_DIR"
-  log "Copying TMA from $TMA_SOURCE"
+  log "Copying TMA from $TMB_SOURCE"
   mkdir -p "$TMA_DIR"
-tar -C "$TMA_SOURCE" --exclude='./build' --exclude='./dist' --exclude='./browser' --exclude='./browser.svg' -cf - . | tar -C "$TMA_DIR" -xf -
+tar -C "$TMB_SOURCE" --exclude='./build' --exclude='./dist' --exclude='./browser' --exclude='./browser.svg' -cf - . | tar -C "$TMA_DIR" -xf -
   node "$TMA_DIR/scripts/enable_single_instance.cjs"
 }
 

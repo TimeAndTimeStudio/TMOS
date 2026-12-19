@@ -49,7 +49,7 @@ command -v flock >/dev/null || die "flock is required"
 exec 9>"$XDG_RUNTIME_DIR/TMT.server.lock"
 flock 9
 SYSTEMD_HELPER="$ROOT/app_server_systemd.sh"
-[[ -f "$SYSTEMD_HELPER" ]] || SYSTEMD_HELPER="$ROOT/../TMA/scripts/app_server_systemd.sh"
+[[ -f "$SYSTEMD_HELPER" ]] || SYSTEMD_HELPER="$ROOT/../TMB/scripts/app_server_systemd.sh"
 [[ -f "$SYSTEMD_HELPER" ]] || die "app server systemd helper is missing"
 source "$SYSTEMD_HELPER"
 

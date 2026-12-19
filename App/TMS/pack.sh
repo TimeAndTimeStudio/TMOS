@@ -98,7 +98,7 @@ chmod 0644 "$OUT/tools/libtms-kms-gpu.so"
 cp "$GPU_ABI_TMP" "$OUT/tools/libtms-kms-gpu.so.abi"
 chmod 0644 "$OUT/tools/libtms-kms-gpu.so.abi"
 
-node "$ROOT/../TMA/scripts/prepare_app_bundle.cjs" "$OUT" tms "$VER"
+node "$ROOT/../TMB/scripts/prepare_app_bundle.cjs" "$OUT" tms "$VER"
 command -v desktop-file-validate >/dev/null && desktop-file-validate "$OUT/TMS.desktop"
 tar -C "$DIST" -czf "$DIST/$NAME.tar.gz" "$NAME"
 

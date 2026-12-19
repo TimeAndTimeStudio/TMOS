@@ -17,7 +17,7 @@ node "$ROOT/scripts/stage-runtime.cjs" "$OUT"
 cp -a "$ROOT/web" "$OUT/"
 cp "$ROOT/APP_VERSION" "$ROOT/run-tmc.sh" "$ROOT/TMC.desktop" "$OUT/"
 chmod +x "$OUT/run-tmc.sh"
-node "$ROOT/../TMA/scripts/prepare_app_bundle.cjs" "$OUT" tmc "$VER"
+node "$ROOT/../TMB/scripts/prepare_app_bundle.cjs" "$OUT" tmc "$VER"
 command -v desktop-file-validate >/dev/null && desktop-file-validate "$OUT/TMC.desktop" || true
 tar -C "$APP_OUTPUT_DIR" -czf "$APP_OUTPUT_DIR/tmc-$VER.tar.gz" "tmc-$VER"
 printf 'Updated %s\n' "$OUT"

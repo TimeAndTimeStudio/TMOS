@@ -64,7 +64,7 @@ chmod +x "$OUT/run-tmf.sh" "$OUT/install.sh" "$OUT/tmf" "$OUT/portal/tmf-portal"
 chmod +x "$OUT/install-policy.sh"
 chmod +x "$OUT"/src/disk-actions/tmf*
 
-node "$ROOT/../TMA/scripts/prepare_app_bundle.cjs" "$OUT" tmf "$VER"
+node "$ROOT/../TMB/scripts/prepare_app_bundle.cjs" "$OUT" tmf "$VER"
 command -v desktop-file-validate >/dev/null && desktop-file-validate "$OUT/TMF.desktop"
 
 # --- tarball for moving -----------------------------------------------------

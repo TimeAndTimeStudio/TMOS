@@ -70,7 +70,7 @@ cp "$ROOT/TMT.desktop" "$TMP_OUT/TMT.desktop"
 cp "$ROOT/web/favicon.svg" "$TMP_OUT/favicon.svg"
 chmod +x "$TMP_OUT/run-tmt.sh"
 
-node "$ROOT/../TMA/scripts/prepare_app_bundle.cjs" "$TMP_OUT" tmt "$VER"
+node "$ROOT/../TMB/scripts/prepare_app_bundle.cjs" "$TMP_OUT" tmt "$VER"
 node "$ROOT/validate-web-bundle.cjs" "$TMP_OUT/web"
 command -v desktop-file-validate >/dev/null && desktop-file-validate "$TMP_OUT/TMT.desktop"
 tar -C "$TMP_DIR" -czf "$TMP_ARCHIVE" "$NAME"

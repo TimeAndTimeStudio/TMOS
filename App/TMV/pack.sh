@@ -31,7 +31,7 @@ cp "$REPO_ROOT/App/TMB/scripts/select-vaapi-device.sh" "$OUT/"
 cp "$ROOT/public/favicon.svg" "$OUT/favicon.svg"
 cp "$REPO_ROOT/App/TMC/src/app-process.cjs" "$REPO_ROOT/App/TMB/scripts/managed_app_lifecycle.sh" "$OUT/"
 chmod +x "$OUT/tmv" "$OUT/run-tmv.sh"
-node "$ROOT/../TMA/scripts/prepare_app_bundle.cjs" "$OUT" tmv "$VER"
+node "$ROOT/../TMB/scripts/prepare_app_bundle.cjs" "$OUT" tmv "$VER"
 command -v desktop-file-validate >/dev/null && desktop-file-validate "$OUT/TMV.desktop" || true
 tar -C "$DIST" -czf "$DIST/$NAME.tar.gz" "$NAME"
 printf 'Bundle: %s\nArchive: %s.tar.gz\n' "$OUT" "$OUT"

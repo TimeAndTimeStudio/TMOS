@@ -5,5 +5,5 @@
   "src/services.js": "src/services.js",
   "src/app-process.cjs": "src/app-process.cjs",
   "app-process.cjs": "src/app-process.cjs",
-  "managed_app_lifecycle.sh": "../TMA/scripts/managed_app_lifecycle.sh"
+  "managed_app_lifecycle.sh": "../TMB/scripts/managed_app_lifecycle.sh"
 }

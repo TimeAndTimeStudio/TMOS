@@ -12,16 +12,16 @@ command -v ffprobe >/dev/null || die 'ffprobe is required to read imported media
 command -v ffplay >/dev/null || die 'ffplay is required for preview audio'
 APP_ID=tmv
 LIFECYCLE="$ROOT/managed_app_lifecycle.sh"
-[[ -f "$LIFECYCLE" ]] || LIFECYCLE="$ROOT/../TMA/scripts/managed_app_lifecycle.sh"
+[[ -f "$LIFECYCLE" ]] || LIFECYCLE="$ROOT/../TMB/scripts/managed_app_lifecycle.sh"
 [[ -f "$LIFECYCLE" ]] || die 'managed app lifecycle helper is missing'
 source "$LIFECYCLE"
 SYSTEMD_HELPER="$ROOT/app_server_systemd.sh"
-[[ -f "$SYSTEMD_HELPER" ]] || SYSTEMD_HELPER="$ROOT/../TMA/scripts/app_server_systemd.sh"
+[[ -f "$SYSTEMD_HELPER" ]] || SYSTEMD_HELPER="$ROOT/../TMB/scripts/app_server_systemd.sh"
 [[ -f "$SYSTEMD_HELPER" ]] || die 'app server systemd helper is missing'
 source "$SYSTEMD_HELPER"
 tmos_managed_begin "$APP_ID"
 GPU_HELPER="$ROOT/select-vaapi-device.sh"
-[[ -f $GPU_HELPER ]] || GPU_HELPER="$ROOT/../TMA/scripts/select-vaapi-device.sh"
+[[ -f $GPU_HELPER ]] || GPU_HELPER="$ROOT/../TMB/scripts/select-vaapi-device.sh"
 [[ -f $GPU_HELPER ]] || die 'shared GPU capability helper is missing'
 source "$GPU_HELPER"
 if [[ -n ${TMV_VAAPI_DEVICE:-${TMS_VAAPI_DEVICE:-}} ]]; then

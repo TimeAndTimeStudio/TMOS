@@ -8,7 +8,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const checkout = path.resolve(process.argv[2] || '/home/timeandtime/chromium/src');
 const output = path.resolve(process.argv[3] || path.join(checkout, 'out/Default'));
-const tma = path.resolve(__dirname, '../../../TMA');
+const tma = path.resolve(__dirname, '../../../TMB');
 
 function words(command) {
   const tokens = []; let word = '', quote = '', active = false;

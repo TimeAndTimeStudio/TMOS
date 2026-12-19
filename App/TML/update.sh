@@ -43,7 +43,7 @@ cp "$ROOT/web/favicon.svg" "$OUT/favicon.svg"
 
 chmod +x "$OUT/run-tml.sh"
 
-node "$ROOT/../TMA/scripts/prepare_app_bundle.cjs" "$OUT" tml "$VER"
+node "$ROOT/../TMB/scripts/prepare_app_bundle.cjs" "$OUT" tml "$VER"
 command -v desktop-file-validate >/dev/null && desktop-file-validate "$OUT/TML.desktop"
 
 tar -C "$DIST" -czf "$DIST/tml-$VER.tar.gz" "tml-$VER"
