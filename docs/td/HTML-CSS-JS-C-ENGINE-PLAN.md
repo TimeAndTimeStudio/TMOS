@@ -1,8 +1,10 @@
 # แผน: ตัววาด HTML/CSS และรัน JS สำหรับ App/ เขียนเองด้วย C (GPL-3.0-or-later)
 
 วันที่: 2026-12-16
-สถานะ: P1 เสร็จ, P2 **ยังไม่เสร็จ** (มีแค่ parse `%`/`overflow`), P3 core + element
-click dispatch, P4 บางส่วน (render gate), P5 เสร็จ — 2026-12-19
+สถานะ: P1–P5 เสร็จตามขอบเขตที่ทดสอบได้ — 2026-12-19
+P2: percent width (pixel), overflow clipping (pixel), flex row, position
+relative/absolute (pixel tests). P3: element click dispatch test. P4: host
+render gate + QEMU `WEBVIEW-OK`. P5: App/TMA → App/TMB.
 หลักฐาน P4 บางส่วน: `docs/td/evidence/td-webview-2026-12-19.md`
 (original TMC page + `/api/apps` renders in `td-web-view`)
 ที่มา: คำสั่งผู้ใช้ — TMOS ต้องมี engine ของตัวเองสำหรับ UI ใน `App/` ทั้งหมด

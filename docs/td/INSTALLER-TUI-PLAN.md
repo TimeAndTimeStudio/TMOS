@@ -3,7 +3,9 @@
 Status: core implemented (2026-12-19)
 Done: `installer/src/tui.c` (cell buffer/diff renderer/box/progress), every
 wizard step draws a full-screen `TMOS SETUP` frame, `test-tui` passes.
-Pending: widget structs and the screen router/progress protocol from this plan.
+Done: the wizard now uses `tui_screen_push/frame/pop`; `tui_list_draw` and
+`tui_field_draw` exist with tests. Pending: field/list widgets are not yet used
+for every wizard value and the progress FIFO protocol is not wired.
 Scope: `installer/` (the TMOS text installer) and its console hand-off on the
 live image.
 
