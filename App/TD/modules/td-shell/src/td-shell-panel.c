@@ -1260,9 +1260,22 @@ static void launch_selected(void) {
       }
     }
     if (found) {
-      char command[512];
-      snprintf(command, sizeof(command),
-               "td-web-view --run --title '%s' '%s'", name, page);
+      int port = 0;
+      if (strcmp(id, "tmc") == 0) port = 8650;
+      else if (strcmp(id, "tmf") == 0) port = 8254;
+      else if (strcmp(id, "tml") == 0) port = 8257;
+      else if (strcmp(id, "tms") == 0) port = 8256;
+      else if (strcmp(id, "tmt") == 0) port = 8252;
+      else if (strcmp(id, "tmv") == 0) port = 8255;
+      char command[640];
+      if (port > 0) {
+        snprintf(command, sizeof(command),
+                 "TD_WEB_BASE=http://127.0.0.1:%d td-web-view --run "
+                 "--title '%s' '%s'", port, name, page);
+      } else {
+        snprintf(command, sizeof(command),
+                 "td-web-view --run --title '%s' '%s'", name, page);
+      }
       int rc = td_apps_spawn(command);
       char msg[48];
       if (rc == TD_OK) {
