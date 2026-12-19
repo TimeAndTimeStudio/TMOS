@@ -62,6 +62,27 @@ int main(void)
     assert(strstr(fourth, "resized") != NULL);
     free(fourth);
 
+    /* Screen stack + widgets. */
+    tui_screen *root = tui_screen_push(NULL, 40, 12, "Root");
+    tui_screen *child = tui_screen_push(root, 40, 12, "Child");
+    assert(root != NULL && child != NULL);
+    assert(tui_screen_buffer(child) != NULL);
+    tui_screen_frame(child, TUI_ACCENT);
+    static const char *const items[] = {"one", "two", "three"};
+    tui_list_draw(tui_screen_buffer(child), 3, 4, 20, items, 3, 1,
+                  TUI_PLAIN, TUI_ACCENT);
+    tui_field_draw(tui_screen_buffer(child), 3, 8, 20, "Name", "TMOS", true,
+                   TUI_PLAIN, TUI_ACCENT);
+    char *frame = flush_text(tui_screen_buffer(child), &length);
+    assert(strstr(frame, "Child") != NULL);
+    assert(strstr(frame, "two") != NULL);
+    assert(strstr(frame, "TMOS") != NULL);
+    free(frame);
+    child = tui_screen_pop(child);
+    assert(child == root);
+    root = tui_screen_pop(root);
+    assert(root == NULL);
+
     tui_free(ui);
     (void)printf("test-tui: ok\n");
     return 0;

@@ -125,6 +125,11 @@ typedef struct {
   size_t retained_count;
   value listeners[32];
   size_t listener_count;
+  struct {
+    td_web_node *node;
+    value fn;
+  } node_listeners[32];
+  size_t node_listener_count;
 } ctx;
 
 static value make_native_obj(ctx *c, int ok, int status, int json_native,
@@ -1999,6 +2004,32 @@ static value eval_call(ctx *c, scope *s, td_js_node *n) {
       out.o = list;
       return out;
     }
+  }
+  if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
+      n->nkids >= 3 && strcmp(callee->name, "addEventListener") == 0) {
+    value base = eval_expr(c, s, callee->kids[0]);
+    value fn = eval_expr(c, s, n->kids[2]);
+    if (base.type == V_NODE && base.node != NULL && fn.type == V_FUNC &&
+        c->node_listener_count <
+            sizeof(c->node_listeners) / sizeof(c->node_listeners[0])) {
+      c->node_listeners[c->node_listener_count].node = base.node;
+      c->node_listeners[c->node_listener_count].fn = fn;
+      c->node_listener_count++;
+    }
+    return v_undef();
+  }
+  if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
+      callee->nkids == 1 && strcmp(callee->name, "click") == 0) {
+    value base = eval_expr(c, s, callee->kids[0]);
+    if (base.type == V_NODE && base.node != NULL) {
+      value event = v_undef();
+      for (size_t i = 0; i < c->node_listener_count; i++) {
+        if (c->node_listeners[i].node == base.node) {
+          (void)call_function(c, c->node_listeners[i].fn, &event, 1);
+        }
+      }
+    }
+    return v_undef();
   }
   if (callee->type == TD_JS_MEMBER && callee->name != NULL &&
       callee->nkids == 1 && callee->kids[0]->type == TD_JS_IDENT &&

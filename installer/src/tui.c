@@ -300,3 +300,79 @@ void tui_flush(tui *ui, FILE *out)
     (void)fflush(out);
     ui->force = false;
 }
+
+tui_screen *tui_screen_push(tui_screen *parent, int width, int height,
+                            const char *title)
+{
+    tui_screen *screen = calloc(1U, sizeof(*screen));
+    if (screen == NULL) {
+        return NULL;
+    }
+    screen->buffer = tui_create(width, height);
+    if (screen->buffer == NULL) {
+        free(screen);
+        return NULL;
+    }
+    screen->parent = parent;
+    if (title != NULL) {
+        (void)snprintf(screen->title, sizeof(screen->title), "%s", title);
+    }
+    return screen;
+}
+
+tui_screen *tui_screen_pop(tui_screen *screen)
+{
+    if (screen == NULL) {
+        return NULL;
+    }
+    tui_screen *parent = screen->parent;
+    tui_free(screen->buffer);
+    free(screen);
+    return parent;
+}
+
+tui *tui_screen_buffer(tui_screen *screen)
+{
+    return screen != NULL ? screen->buffer : NULL;
+}
+
+void tui_screen_frame(tui_screen *screen, tui_style frame)
+{
+    if (screen == NULL || screen->buffer == NULL) {
+        return;
+    }
+    tui *ui = screen->buffer;
+    tui_clear(ui, TUI_PLAIN);
+    tui_box(ui, 0, 0, tui_width(ui), tui_height(ui), frame);
+    tui_text(ui, 2, 1, screen->title, TUI_ACCENT);
+    tui_hline(ui, 1, 2, tui_width(ui) - 2, frame);
+}
+
+void tui_list_draw(tui *ui, int x, int y, int width, const char *const *items,
+                   size_t count, int selected, tui_style normal,
+                   tui_style active)
+{
+    if (ui == NULL || items == NULL) {
+        return;
+    }
+    for (size_t i = 0; i < count; i++) {
+        tui_style style = ((int)i == selected) ? active : normal;
+        if ((int)i == selected) {
+            tui_fill(ui, x - 1, y + (int)i, width + 1, 1, style);
+        }
+        tui_text(ui, x, y + (int)i, items[i], style);
+    }
+}
+
+void tui_field_draw(tui *ui, int x, int y, int width, const char *label,
+                    const char *value, bool focused, tui_style normal,
+                    tui_style active)
+{
+    if (ui == NULL) {
+        return;
+    }
+    tui_text(ui, x, y, label, TUI_DIM);
+    tui_fill(ui, x, y + 1, width, 1, focused ? active : normal);
+    tui_text(ui, x + 1, y + 1, value != NULL ? value : "",
+             focused ? TUI_PLAIN : normal);
+}

@@ -45,6 +45,26 @@ void tui_hline(tui *ui, int x, int y, int width, tui_style style);
 int tui_progress(tui *ui, int x, int y, int width, unsigned percent,
                  tui_style style);
 
+/* ---- screen stack and simple widgets -------------------------------- */
+
+typedef struct tui_screen {
+    struct tui_screen *parent;
+    tui *buffer;
+    char title[48];
+} tui_screen;
+
+tui_screen *tui_screen_push(tui_screen *parent, int width, int height,
+                            const char *title);
+tui_screen *tui_screen_pop(tui_screen *screen);
+tui *tui_screen_buffer(tui_screen *screen);
+void tui_screen_frame(tui_screen *screen, tui_style frame);
+void tui_list_draw(tui *ui, int x, int y, int width, const char *const *items,
+                   size_t count, int selected, tui_style normal,
+                   tui_style active);
+void tui_field_draw(tui *ui, int x, int y, int width, const char *label,
+                    const char *value, bool focused, tui_style normal,
+                    tui_style active);
+
 /* Repaint every cell on the next flush (used after a console clear). */
 void tui_force_redraw(tui *ui);
 void tui_flush(tui *ui, FILE *out);

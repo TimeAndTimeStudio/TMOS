@@ -201,6 +201,9 @@ void td_web_style_init(td_web_style *st, const td_web_node *node) {
   st->background = 0x00000000u;
   st->width = -1;
   st->height = -1;
+  st->width_pct = 0;
+  st->height_pct = 0;
+  st->overflow_hidden = 0;
   if (node == NULL || node->name == NULL) {
     st->display = TD_WEB_DISPLAY_BLOCK;
     st->font_px = 16;
@@ -277,14 +280,25 @@ void td_web_style_apply(td_web_style *st, const td_web_decl *decls,
       }
     } else if (strcmp(prop, "width") == 0) {
       int px = 0;
-      if (parse_px(val, st->font_px, &px)) {
-        st->width = px;
+      size_t len = strlen(val);
+      if (len > 1 && val[len - 1] == '%') {
+        int pct = atoi(val);
+        if (pct > 0 && pct <= 100) { st->width_pct = pct; st->width = -1; }
+      } else if (parse_px(val, st->font_px, &px)) {
+        st->width = px; st->width_pct = 0;
       }
     } else if (strcmp(prop, "height") == 0) {
       int px = 0;
-      if (parse_px(val, st->font_px, &px)) {
-        st->height = px;
+      size_t len = strlen(val);
+      if (len > 1 && val[len - 1] == '%') {
+        int pct = atoi(val);
+        if (pct > 0 && pct <= 100) { st->height_pct = pct; st->height = -1; }
+      } else if (parse_px(val, st->font_px, &px)) {
+        st->height = px; st->height_pct = 0;
       }
+    } else if (strcmp(prop, "overflow") == 0) {
+      st->overflow_hidden = (strcmp(val, "hidden") == 0 ||
+                             strcmp(val, "clip") == 0);
     }
   }
 }
@@ -406,7 +420,11 @@ static int layout_node(const td_web_node *node, struct paint_ctx *ctx, int x,
   int outer_y = y + st->margin[0];
   int inner_x = outer_x + st->border[3] + st->padding[3];
   int inner_y = outer_y + st->border[0] + st->padding[0];
-  int content_w = st->width >= 0 ? st->width : avail_w - st->margin[1] -
+  int content_w = st->width >= 0
+                      ? st->width
+                      : st->width_pct > 0
+                            ? avail_w * st->width_pct / 100
+                            : avail_w - st->margin[1] -
                                                        st->margin[3] -
                                                        st->border[1] -
                                                        st->border[3] -

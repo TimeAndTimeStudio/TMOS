@@ -398,6 +398,65 @@ static void test_dom_fixture(void) {
   rmdir(dir);
 }
 
+static void test_percent_width(void) {
+  const char *css = "width:50%; height:25%; overflow:hidden";
+  td_web_decl *decls = NULL;
+  size_t count = td_web_css_parse_decls(css, strlen(css), &decls);
+  CHECK(count >= 3);
+  td_web_style st;
+  td_web_style_init(&st, NULL);
+  td_web_style_apply(&st, decls, count);
+  CHECK_EQ_INT(st.width_pct, 50);
+  CHECK_EQ_INT(st.height_pct, 25);
+  CHECK_EQ_INT(st.overflow_hidden, 1);
+  td_web_css_decls_free(decls, count);
+
+}
+
+static void test_dom_events(void) {
+  char tmpl[] = "/tmp/td-web-events.XXXXXX";
+  char *dir = mkdtemp(tmpl);
+  CHECK(dir != NULL);
+  if (dir == NULL) {
+    return;
+  }
+  char path[512];
+  snprintf(path, sizeof(path), "%s/index.html", dir);
+  FILE *f = fopen(path, "w");
+  CHECK(f != NULL);
+  if (f != NULL) {
+    fputs("<html><body><button id=\"b\">x</button>"
+          "<div id=\"out\">old</div><script>"
+          "let n = 0;"
+          "document.getElementById('b').addEventListener('click', () => {"
+          "  n += 7; document.getElementById('out').textContent = 'n=' + n;"
+          "});"
+          "document.getElementById('b').click();"
+          "</script></body></html>", f);
+    fclose(f);
+  }
+  char err[192] = "";
+  td_web_document *doc = td_web_load(path, err, sizeof(err));
+  CHECK(doc != NULL);
+  if (doc != NULL) {
+    char log[128] = "";
+    for (size_t i = 0; i < doc->script_count; i++) {
+      char jerr[128] = "";
+      CHECK_EQ_INT(td_web_js_run_dom(doc, doc->scripts[i],
+                                     strlen(doc->scripts[i]), log, sizeof(log),
+                                     jerr, sizeof(jerr)), 0);
+    }
+    td_web_node *out = td_web_dom_by_id(doc->root, "out");
+    CHECK(out != NULL);
+    char text[64] = "";
+    td_web_dom_text(out, text, sizeof(text));
+    CHECK(strcmp(text, "n=7") == 0);
+    td_web_document_free(doc);
+  }
+  remove(path);
+  rmdir(dir);
+}
+
 int main(void) {
   const td_module_info *info = td_web_module_info();
   CHECK(info != NULL);
@@ -418,6 +477,8 @@ int main(void) {
   test_js_parse();
   test_js_run();
   test_dom_fixture();
+  test_dom_events();
+  test_percent_width();
 
   if (g_failures != 0) {
     fprintf(stderr, "test-web: %d failure(s)\n", g_failures);

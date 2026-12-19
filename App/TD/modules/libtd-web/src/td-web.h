@@ -161,6 +161,9 @@ typedef struct {
   int border[4];
   int width;             /* -1 = auto */
   int height;            /* -1 = auto */
+  int width_pct;         /* 0 = not set, 1..100 */
+  int height_pct;        /* 0 = not set, 1..100 */
+  int overflow_hidden;   /* 1 = clip descendants */
   int line_height;       /* 0 = derived from font_px */
 } td_web_style;
 
