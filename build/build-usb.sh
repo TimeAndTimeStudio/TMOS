@@ -392,6 +392,32 @@ cc -std=c17 -O2 -Wall -Wextra -Werror "$ROOT/build/tmos-app-stage.c" \
   -o "$ROOT/build/tmos-app-stage"
 TMOS_DATA_ROOT="$TMOS_DATA_ROOT" "$ROOT/build/tmos-app-stage" \
   "$ROOT/App" "$STAGE/repo/apps"
+# TD apps render their bundled web UI through libtd-web; drop the retired
+# node/TMA launchers from the media archives and point desktop entries at
+# td-web-view before the installer ever sees them.
+for archive in "$STAGE/repo/apps"/*.tar.gz; do
+  [[ -s $archive ]] || continue
+  repack=$(mktemp -d "$TMOS_WORK_ROOT/TMOS/app-pack.XXXXXX")
+  tar -xzf "$archive" -C "$repack"
+  find "$repack" -type f \( -name 'run-*.sh' -o -name managed_app_lifecycle.sh \
+       -o -name app_server_systemd.sh \) -delete
+  for desk in "$repack"/*/*.desktop; do
+    [[ -f $desk ]] || continue
+    app_id=$(basename "$(dirname "$desk")")
+    app_id=${app_id%%-*}
+    page=
+    for candidate in web/index.html public/index.html index.html; do
+      if [[ -f "$(dirname "$desk")/$candidate" ]]; then
+        page="/opt/tmos/apps/$app_id/$candidate"
+        break
+      fi
+    done
+    [[ -n $page ]] || continue
+    sed -i "s|^Exec=.*|Exec=td-web-view --run --title ${app_id^^} $page|" "$desk"
+  done
+  tar -czf "$archive" -C "$repack" .
+  rm -rf "$repack"
+done
 # App icons for the Overview: render the bundled SVG favicons to the tiny PPM
 # format td-image can rasterise without an image library.
 mkdir -p "$STAGE/repo/icons"
