@@ -44,6 +44,14 @@ struct view {
   int running;
   td_web_document *doc;
   const char *title;
+  struct {
+    int x;
+    int baseline;
+    int font_px;
+    uint32_t argb;
+    char text[96];
+  } pending_text[256];
+  size_t pending_count;
 };
 
 static void fill(struct view *v, int x, int y, int w, int h, uint32_t argb) {
@@ -85,13 +93,37 @@ static void on_fill(void *user, td_web_rect r, uint32_t argb) {
 static void on_text(void *user, int x, int baseline, const char *text,
                     size_t len, int font_px, uint32_t argb) {
   struct view *v = user;
-  int scale = font_px >= 24 ? 3 : font_px >= 17 ? 2 : 1;
-  char buf[512];
-  size_t n = len < sizeof(buf) - 1 ? len : sizeof(buf) - 1;
-  memcpy(buf, text, n);
-  buf[n] = '\0';
-  (void)td_bitmap_text_draw(v->px, v->w, v->h, v->stride, x,
-                            baseline - font_px, buf, argb, scale);
+  if (v->pending_count >= sizeof(v->pending_text) / sizeof(v->pending_text[0])) {
+    return;
+  }
+  size_t n = len < sizeof(v->pending_text[0].text) - 1
+                 ? len
+                 : sizeof(v->pending_text[0].text) - 1;
+  size_t slot = v->pending_count++;
+  v->pending_text[slot].x = x;
+  v->pending_text[slot].baseline = baseline;
+  v->pending_text[slot].font_px = font_px;
+  v->pending_text[slot].argb = argb;
+  memcpy(v->pending_text[slot].text, text, n);
+  v->pending_text[slot].text[n] = '\0';
+}
+
+static void flush_text(struct view *v) {
+  for (size_t i = 0; i < v->pending_count; i++) {
+    int scale = v->pending_text[i].font_px >= 24
+                    ? 3
+                    : v->pending_text[i].font_px >= 17 ? 2 : 1;
+    uint32_t argb = v->pending_text[i].argb;
+    if (argb == 0xFF000000u || (argb & 0xFF000000u) == 0) {
+      argb = 0xFFFFFFFFu;
+    }
+    (void)td_bitmap_text_draw(v->px, v->w, v->h, v->stride,
+                              v->pending_text[i].x,
+                              v->pending_text[i].baseline -
+                                  v->pending_text[i].font_px,
+                              v->pending_text[i].text, argb, scale);
+  }
+  v->pending_count = 0;
 }
 
 static void draw(struct view *v) {
@@ -99,16 +131,18 @@ static void draw(struct view *v) {
     return;
   }
   fill(v, 0, 0, v->w, v->h, BG);
-  /* Always show which app this window belongs to.  Many app pages build their
-   * body from JavaScript; if the libtd-web JS subset cannot run a page, the
-   * window still identifies itself instead of looking like a black hole. */
-  (void)td_bitmap_text_draw(v->px, v->w, v->h, v->stride, 20, 20,
-                            v->title != NULL ? v->title : "TMOS",
-                            0xFFFFFFFFu, 2);
   if (v->doc != NULL) {
     td_web_painter painter = {on_fill, on_text};
     (void)td_web_paint(v->doc->root, v->doc->sheet, v->w, &painter, v, NULL);
+    flush_text(v);
   }
+  /* Overlay the app identity after the page paint.  Most TD pages build their
+   * body in JavaScript; when the libtd-web JS subset cannot run them the page
+   * is only a background, so the window must still identify itself. */
+  fill(v, 0, 0, v->w, 36, 0xFF1E1E28u);
+  (void)td_bitmap_text_draw(v->px, v->w, v->h, v->stride, 20, 12,
+                            v->title != NULL ? v->title : "TMOS",
+                            0xFFFFFFFFu, 2);
 }
 
 /* ------------------------------------------------------------- wayland */
@@ -332,9 +366,39 @@ static int load_page(struct view *v, const char *page, int run_scripts) {
   return 0;
 }
 
+static int dump_page(struct view *v, const char *path) {
+  v->stride = v->w * 4;
+  v->px = malloc((size_t)v->stride * (size_t)v->h);
+  if (v->px == NULL) {
+    return -1;
+  }
+  draw(v);
+  FILE *f = fopen(path, "wb");
+  if (f == NULL) {
+    free(v->px);
+    v->px = NULL;
+    return -1;
+  }
+  (void)fprintf(f, "P6\n%d %d\n255\n", v->w, v->h);
+  for (int y = 0; y < v->h; y++) {
+    const uint8_t *row = v->px + (size_t)y * (size_t)v->stride;
+    for (int x = 0; x < v->w; x++) {
+      const uint8_t *p = row + (size_t)x * 4;
+      (void)fputc(p[2], f);
+      (void)fputc(p[1], f);
+      (void)fputc(p[0], f);
+    }
+  }
+  fclose(f);
+  free(v->px);
+  v->px = NULL;
+  return 0;
+}
+
 int main(int argc, char **argv) {
   const char *page = NULL;
   const char *title = "TMOS";
+  const char *dump_path = NULL;
   int run_scripts = 0;
   for (int i = 1; i < argc; i++) {
     if (strcmp(argv[i], "--version") == 0) {
@@ -345,6 +409,8 @@ int main(int argc, char **argv) {
       run_scripts = 1;
     } else if (strcmp(argv[i], "--title") == 0 && i + 1 < argc) {
       title = argv[++i];
+    } else if (strcmp(argv[i], "--dump") == 0 && i + 1 < argc) {
+      dump_path = argv[++i];
     } else if (page == NULL) {
       page = argv[i];
     }
@@ -360,6 +426,11 @@ int main(int argc, char **argv) {
   v.title = title;
   if (load_page(&v, page, run_scripts) != 0) {
     return 1;
+  }
+  if (dump_path != NULL) {
+    int rc = dump_page(&v, dump_path);
+    td_web_document_free(v.doc);
+    return rc == 0 ? 0 : 1;
   }
   v.dpy = wl_display_connect(NULL);
   if (v.dpy == NULL) {
