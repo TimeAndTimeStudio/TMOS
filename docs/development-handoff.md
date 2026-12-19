@@ -35,26 +35,26 @@
 cd /path/to/TMOS
 node --test tests/test-build-version-selection.cjs tests/test-tmb-redirect-loop-link.cjs
 bash -n build.sh
-node --check App/TMA/scripts/remove_google_ui_links_tmb.cjs
+node --check App/TMB/scripts/remove_google_ui_links_tmb.cjs
 ```
 
 `build/preflight-tests.sh` รันชุดตรวจที่กว้างกว่านี้ก่อน compile image. หาก test เรียก child process หรือ Unix sockets ให้รันใน environment ที่อนุญาตตามปกติ อย่าตีความการปฏิเสธจาก sandbox ว่าเป็น regression ของโค้ด
 
 ## TMB: patch, build, package
 
-- แก้ patch ของ Chromium ใน `App/TMA/scripts/remove_google_ui_links_tmb.cjs`; script build/setup เรียก patch ให้ทั้ง checkout ใหม่และ incremental checkout
+- แก้ patch ของ Chromium ใน `App/TMB/scripts/remove_google_ui_links_tmb.cjs`; script build/setup เรียก patch ให้ทั้ง checkout ใหม่และ incremental checkout
 - ค่าเริ่มต้นของ source คือ `$HOME/chromium-tmb/src`; ปรับ `TMB_SRC`, `TMB_OUT`, `DEPOT_TOOLS` เมื่อย้ายเครื่อง
 - Build `//chrome:chrome` ด้วย:
 
   ```bash
-  bash App/TMA/scripts/build_tmb.sh --jobs 8
+  bash App/TMB/scripts/build_tmb.sh --jobs 8
   ```
 
 - Stage และแพ็ก browser runtime ด้วย:
 
   ```bash
-  bash App/TMA/scripts/package_tmb.sh
-  bash App/TMA/pack.sh browser
+  bash App/TMB/scripts/package_tmb.sh
+  bash App/TMB/pack.sh browser
   ```
 
 - ตรวจ archive, hash ของ `tmb-bin` ใน output เทียบกับ binary ต้นทาง และรัน TMB regression ก่อนนำ archive เข้า image. การแพ็กใหม่ไม่เท่ากับติดตั้งแอปทับเครื่องพัฒนา

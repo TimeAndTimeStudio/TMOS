@@ -61,7 +61,7 @@ void BuildSuggestions(int suggestions, bool is_kiosk_mode) {
     fs.mkdirSync(path.dirname(translationFile), {recursive: true});
     fs.writeFileSync(translationFile, `<translation id="8009460986924589054"><ph name="BEGIN_LINK" />Try deleting your cookies<ph name="END_LINK" /></translation>
 `);
-    const patcher = path.resolve(__dirname, '../App/TMA/scripts/remove_redirect_loop_google_link_tmb.cjs');
+    const patcher = path.resolve(__dirname, '../App/TMB/scripts/remove_redirect_loop_google_link_tmb.cjs');
     for (let i = 0; i < 2; i += 1) {
       const result = spawnSync(process.execPath, [patcher, root], {encoding: 'utf8'});
       assert.equal(result.status, 0, result.stderr);

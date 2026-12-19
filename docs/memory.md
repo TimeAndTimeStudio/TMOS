@@ -17,7 +17,7 @@ TMOS เป็นชุดระบบ Fedora-based พร้อมแอปแ�
 
 | พาธ | เนื้อหา |
 |---|---|
-| `App/` | ซอร์สแอป; TMS media engine อยู่ใน `App/TMS/src/media/`, broker อยู่ `App/TMS/src/kms/`; TMB Chromium integration อยู่ใน `App/TMA/` |
+| `App/` | ซอร์สแอป; TMS media engine อยู่ใน `App/TMS/src/media/`, broker อยู่ `App/TMS/src/kms/`; TMB Chromium integration อยู่ใน `App/TMB/` |
 | `build/`, `build.sh` | version selection, QEMU/KVM build controller, package resolution, verifier (`verify-usb.sh`, `verify-amd-mesa-payload.sh`) |
 | `gpu-amd/`, `gpu-intel/` | builders/Mesa packaging แยกค่าย |
 | `installer/`, `runtime/`, `config/` | tt-install, services, artwork, profile policy, `config/packages/installed-system.txt` |

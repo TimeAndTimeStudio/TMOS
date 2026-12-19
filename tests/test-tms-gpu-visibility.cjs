@@ -7,7 +7,7 @@ test('GPU visibility patch scopes duplicate anchors to browser visibility, is re
   const dependency='    "//content/public/browser:browser_sources",';
   const source=`source_set("browser") {\n  visibility = [\n${dependency}\n  ]\n}\nsource_set("other") {\n  deps = [\n${dependency}\n  ]\n}\n`;
   fs.writeFileSync(file,source);
-  const run=()=>spawnSync(process.execPath,[path.resolve('App/TMA/scripts/tms_gpu_visibility.cjs'),file],{encoding:'utf8'});
+  const run=()=>spawnSync(process.execPath,[path.resolve('App/TMB/scripts/tms_gpu_visibility.cjs'),file],{encoding:'utf8'});
   assert.equal(run().status,0);
   const patched=fs.readFileSync(file,'utf8');
   assert.equal(patched.split('//tma:tma_shell').length,2);

@@ -57,7 +57,7 @@ TMB ใช้ Chromium native scrollbar ผ่าน `ui/views/controls/scrollba
 
 ```text
 /home/timeandtime/chromium-tmb/src/ui/views/controls/scrollbar/scroll_bar.cc
-/home/timeandtime/Documents/EDIT/TMOS/App/TMA/scripts/controls_scrollbars_tmb.sh
+/home/timeandtime/Documents/EDIT/TMOS/App/TMB/scripts/controls_scrollbars_tmb.sh
 ```
 
 ### แนวทางที่เสนอ
@@ -72,8 +72,8 @@ TMB ใช้ Chromium native scrollbar ผ่าน `ui/views/controls/scrollba
 
 ### ไฟล์ที่จะแก้ในอนาคต
 
-- เพิ่มสคริปต์ `App/TMA/scripts/scrollbar_jump_tmb.sh` หรือขยาย `controls_scrollbars_tmb.sh`
-- เรียกจาก `App/TMA/scripts/finalize_minimal_tmb.sh` หลัง `controls_scrollbars_tmb.sh`
+- เพิ่มสคริปต์ `App/TMB/scripts/scrollbar_jump_tmb.sh` หรือขยาย `controls_scrollbars_tmb.sh`
+- เรียกจาก `App/TMB/scripts/finalize_minimal_tmb.sh` หลัง `controls_scrollbars_tmb.sh`
 - เพิ่ม test ตรวจว่า source มี `ScrollToThumbPosition` ใน `ProcessPressEvent` และไม่มี `repeater_.Start()` ใน mouse path
 
 ## 3) ข้อ 2 — Apps scrollbar แนวตั้ง + แนวนอน (TMF)
@@ -162,7 +162,7 @@ TMF ใช้ native web scrollbar ซึ่งคลิก track แล้ว�
 
 ### ผู้ต้องสงสัยหลัก
 
-`App/TMA/scripts/orange_tmb.sh` ประมาณบรรทัด 159–178:
+`App/TMB/scripts/orange_tmb.sh` ประมาณบรรทัด 159–178:
 
 ```text
 if (!GetLocationBarModel()->ShouldDisplayURL() ||
@@ -175,9 +175,9 @@ if (!GetLocationBarModel()->ShouldDisplayURL() ||
 
 จุดอื่นที่เกี่ยวข้อง:
 
-- `App/TMA/scripts/finish_ui_tmb.sh` เปลี่ยน `is_caret_visible` ให้คืน `false` และวาดกรอบบางเอง
-- `App/TMA/scripts/minimal_tmb.sh` ตั้ง placeholder `Search or enter address`
-- `App/TMA/scripts/fix_omnibox_hover_tmb.cjs` จัดการ hover ของ suggestion row
+- `App/TMB/scripts/finish_ui_tmb.sh` เปลี่ยน `is_caret_visible` ให้คืน `false` และวาดกรอบบางเอง
+- `App/TMB/scripts/minimal_tmb.sh` ตั้ง placeholder `Search or enter address`
+- `App/TMB/scripts/fix_omnibox_hover_tmb.cjs` จัดการ hover ของ suggestion row
 
 ### แนวทางที่เสนอ
 
@@ -495,11 +495,11 @@ Journal รอบ 15:23–15:25:
 ### TMB
 
 ```text
-App/TMA/scripts/controls_scrollbars_tmb.sh
-App/TMA/scripts/finalize_minimal_tmb.sh
-App/TMA/scripts/orange_tmb.sh
-App/TMA/scripts/finish_ui_tmb.sh
-App/TMA/scripts/minimal_tmb.sh
+App/TMB/scripts/controls_scrollbars_tmb.sh
+App/TMB/scripts/finalize_minimal_tmb.sh
+App/TMB/scripts/orange_tmb.sh
+App/TMB/scripts/finish_ui_tmb.sh
+App/TMB/scripts/minimal_tmb.sh
 /home/timeandtime/chromium-tmb/src/ui/views/controls/scrollbar/scroll_bar.cc
 /home/timeandtime/chromium-tmb/src/third_party/blink/renderer/core/html/resources/html.css
 ```

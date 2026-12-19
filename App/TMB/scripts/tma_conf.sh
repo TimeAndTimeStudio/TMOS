@@ -1,7 +1,7 @@
 # Owner: Time And Time Studio
 # Date: 2026-10-09 08:50 +0700
 #
-# Shared reader for <repo>/tma.conf. Sourced by build.sh and scripts/*.sh so
+# Shared reader for <repo>/tmb.conf. Sourced by build.sh and scripts/*.sh so
 # that the application name is resolved in exactly one place instead of being
 # re-derived in each script.
 #
@@ -10,7 +10,7 @@
 # to the end of the line (so a value must not contain `#`).
 
 _tma_conf_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TMA_CONF="${TMA_CONF:-$_tma_conf_dir/tma.conf}"
+TMA_CONF="${TMA_CONF:-$_tma_conf_dir/tmb.conf}"
 
 # tma_conf_get <key>
 #

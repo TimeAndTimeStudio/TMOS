@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 source "$ROOT/config/release.conf"
-source "$ROOT/App/TMA/scripts/tma_ui.sh"
+source "$ROOT/App/TMB/scripts/tma_ui.sh"
 source "$ROOT/build/mirror-config.sh"
 
 manifest=''

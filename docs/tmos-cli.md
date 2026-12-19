@@ -13,7 +13,7 @@ build/update/pack script
 ```
 
 - `build/tmos-cli.sh` สร้าง native binary จาก `build/tmos-cli.c`, `build/cli_core.c` และ `build/cli_core.h` ด้วย C17 และ warning แบบเข้มงวด แล้วเขียนไฟล์ชั่วคราวก่อนเปลี่ยนชื่อเป็น `TMOS_DATA_ROOT/tools/tmos-cli` หาก source ใหม่กว่า binary จะ compile ใหม่
-- `App/TMA/scripts/tma_ui.sh` เป็น API ของ shell scripts สำหรับเริ่ม UI, วางแผน stage และส่ง event/progress ส่วน `build/with-cli-box.sh` เปิด run ปกติและจัดการ plain fallback
+- `App/TMB/scripts/tma_ui.sh` เป็น API ของ shell scripts สำหรับเริ่ม UI, วางแผน stage และส่ง event/progress ส่วน `build/with-cli-box.sh` เปิด run ปกติและจัดการ plain fallback
 - `build/tmos-cli.c` จัดการ process ลูก, signals, terminal, event stream, log และ metadata; `build/cli_core.c` วาดกรอบ/ข้อความ/แถบ progress และคำนวณความกว้างตัวอักษร
 - `installer/src/main.c` มี state machine ของตัวติดตั้งเอง แต่ใช้ `cli_core.c` สำหรับวาดส่วนกลาง จึงต้องตรวจทั้ง CLI และ `tt-install` เมื่อเปลี่ยน renderer ที่แชร์
 
@@ -145,7 +145,7 @@ plain fallback อาจมีเพียง `output.log` และ `metadata.j
 - เพิ่ม/แก้ process, signal, event parsing หรือ metadata ใน `build/tmos-cli.c`
 - แก้ width, clipping, border, row layout และ shared frame rendering ใน `build/cli_core.c` กับ `build/cli_core.h`; เปลี่ยนจุดนี้ต้องตรวจ `tt-install` ด้วย
 - แก้ compile/rebuild behavior ของ native binary ใน `build/tmos-cli.sh`; แก้การเริ่ม run/plain fallback ใน `build/with-cli-box.sh`
-- ปรับการเรียกใช้จาก build/update/pack scripts ผ่าน `App/TMA/scripts/tma_ui.sh` ไม่ควรสร้าง renderer ซ้ำเฉพาะแอป
+- ปรับการเรียกใช้จาก build/update/pack scripts ผ่าน `App/TMB/scripts/tma_ui.sh` ไม่ควรสร้าง renderer ซ้ำเฉพาะแอป
 
 ## ทดสอบ
 

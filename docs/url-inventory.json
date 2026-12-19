@@ -48,7 +48,7 @@
   "archives": [],
   "files": [
     {
-      "path": "App/TMA/.gitignore",
+      "path": "App/TMB/.gitignore",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -56,7 +56,7 @@
       "sha256": "f4b17b45d7ad385831e6435a240f33d7b347171ca9e2a5ba2c1dfbaef309d36b"
     },
     {
-      "path": "App/TMA/APP_VERSION",
+      "path": "App/TMB/APP_VERSION",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -64,7 +64,7 @@
       "sha256": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03"
     },
     {
-      "path": "App/TMA/assets/tmb/blank_new_tab.html",
+      "path": "App/TMB/assets/tmb/blank_new_tab.html",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -72,7 +72,7 @@
       "sha256": "21c1ad6d7fb38aee21cfc11f0dfcc9d20c0713532d4ac3f302b248b7f8a3f719"
     },
     {
-      "path": "App/TMA/assets/tmb/blocklists/easylist.txt",
+      "path": "App/TMB/assets/tmb/blocklists/easylist.txt",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -81,7 +81,7 @@
       "contentRole": "blocking rules, not outbound destinations"
     },
     {
-      "path": "App/TMA/assets/tmb/blocklists/easyprivacy.txt",
+      "path": "App/TMB/assets/tmb/blocklists/easyprivacy.txt",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -90,7 +90,7 @@
       "contentRole": "blocking rules, not outbound destinations"
     },
     {
-      "path": "App/TMA/assets/tmb/button_hover_contrast.css",
+      "path": "App/TMB/assets/tmb/button_hover_contrast.css",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -98,7 +98,7 @@
       "sha256": "8d62368f87edb4f9715a2f372eeed9a0036e1f455c46ca0a033fffe314bb0ea9"
     },
     {
-      "path": "App/TMA/assets/tmb/flags_experiment_theme.css",
+      "path": "App/TMB/assets/tmb/flags_experiment_theme.css",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -106,7 +106,7 @@
       "sha256": "a45f66e834dfc4d9c1c3b3110929756cb026a5af75105c52f72cbabe96614bfe"
     },
     {
-      "path": "App/TMA/assets/tmb/flags_theme.css",
+      "path": "App/TMB/assets/tmb/flags_theme.css",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -114,7 +114,7 @@
       "sha256": "5c699ed66dc3697b708824ca9096fbdd36f493a41b67fd160b1ef6cf497f88b9"
     },
     {
-      "path": "App/TMA/assets/tmb/icons/tmb-24-mono.svg",
+      "path": "App/TMB/assets/tmb/icons/tmb-24-mono.svg",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -122,7 +122,7 @@
       "sha256": "27f8b878a57205a3ce8ad36a77d7328b9d505551b06dc9eb59890f0cfe02faff"
     },
     {
-      "path": "App/TMA/assets/tmb/icons/tmb-24.svg",
+      "path": "App/TMB/assets/tmb/icons/tmb-24.svg",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -130,7 +130,7 @@
       "sha256": "3c04f2dd42e77ef4fb312fe9a8b50c8717c443900bf019d111bc8052673c4c51"
     },
     {
-      "path": "App/TMA/assets/tmb/icons/tmb-favicon.svg",
+      "path": "App/TMB/assets/tmb/icons/tmb-favicon.svg",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -138,7 +138,7 @@
       "sha256": "d09b7402394756cbfff30456764fd2a0aae9f3218a81e92c09fdff0d0f080a27"
     },
     {
-      "path": "App/TMA/assets/tmb/icons/tmb-mark.svg",
+      "path": "App/TMB/assets/tmb/icons/tmb-mark.svg",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -146,7 +146,7 @@
       "sha256": "baffc1ff64796ddd699d28b8304228c8273cb0cd6d0b50c96aa73e7179ad75cd"
     },
     {
-      "path": "App/TMA/assets/tmb/nav_hover_contrast.css",
+      "path": "App/TMB/assets/tmb/nav_hover_contrast.css",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -154,7 +154,7 @@
       "sha256": "6bf34f00418521559452a49ca3ebb01d18050055f663df3a6c666241e732a824"
     },
     {
-      "path": "App/TMA/assets/tmb/new_tab.html",
+      "path": "App/TMB/assets/tmb/new_tab.html",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -162,7 +162,7 @@
       "sha256": "6a82c35df468f49bf4b5dd9907209f1dbeca122f706c1b0190257d5e8d51bddc"
     },
     {
-      "path": "App/TMA/assets/tmb/row_hover_contrast.css",
+      "path": "App/TMB/assets/tmb/row_hover_contrast.css",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -170,7 +170,7 @@
       "sha256": "830ec7aca1bc8d510904d73f3b067fe95eee612acf0e23981c0bbe88d60e65df"
     },
     {
-      "path": "App/TMA/assets/tmb/settings_pages.html",
+      "path": "App/TMB/assets/tmb/settings_pages.html",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -178,7 +178,7 @@
       "sha256": "76fcb4753ee9d5e9be887bc2fbf155abd93ed1109b3f67491dc8387428a1b079"
     },
     {
-      "path": "App/TMA/assets/tmb/shields_local_filters.txt",
+      "path": "App/TMB/assets/tmb/shields_local_filters.txt",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -187,7 +187,7 @@
       "contentRole": "blocking rules, not outbound destinations"
     },
     {
-      "path": "App/TMA/assets/tmb/square_css.awk",
+      "path": "App/TMB/assets/tmb/square_css.awk",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -195,7 +195,7 @@
       "sha256": "525ac78984fe74be9d8cb9f8fbe0da22722fa3db8811a8b379b87cb0beb80e76"
     },
     {
-      "path": "App/TMA/assets/tmb/youtube_shields.js",
+      "path": "App/TMB/assets/tmb/youtube_shields.js",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -203,7 +203,7 @@
       "sha256": "3de790181401811cccdf58fa8f339be28ccecd5f639e34aab89211920e7941eb"
     },
     {
-      "path": "App/TMA/browser.svg",
+      "path": "App/TMB/browser.svg",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -211,7 +211,7 @@
       "sha256": "baffc1ff64796ddd699d28b8304228c8273cb0cd6d0b50c96aa73e7179ad75cd"
     },
     {
-      "path": "App/TMA/build.sh",
+      "path": "App/TMB/build.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -219,7 +219,7 @@
       "sha256": "4dce174fd1a77c423752ba4d2efdb68e30c55a94bd8db6f42df260b94af9156a"
     },
     {
-      "path": "App/TMA/CHROMIUM_VERSION",
+      "path": "App/TMB/CHROMIUM_VERSION",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -227,7 +227,7 @@
       "sha256": "27d939a2c4280b345f49bfbd6c19c6c1b77cc77fa5db155cd52574addc736fd5"
     },
     {
-      "path": "App/TMA/Makefile",
+      "path": "App/TMB/Makefile",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -235,7 +235,7 @@
       "sha256": "6cd1593a708b2d2234fbbfcb105198b15d58dad01fe308be41545fc4d477bad5"
     },
     {
-      "path": "App/TMA/pack.sh",
+      "path": "App/TMB/pack.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -243,7 +243,7 @@
       "sha256": "775a48a5d014105636a137a204c0b129e290344452200c08269ed82ffe8300d1"
     },
     {
-      "path": "App/TMA/scripts/app_server_systemd.sh",
+      "path": "App/TMB/scripts/app_server_systemd.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -251,7 +251,7 @@
       "sha256": "1ef1a072eba920c56e48480effdae6fc5d737c1eb7fab93ec97f780caf9e8c93"
     },
     {
-      "path": "App/TMA/scripts/audit_settings_tmb.sh",
+      "path": "App/TMB/scripts/audit_settings_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -259,7 +259,7 @@
       "sha256": "55a42b10e96c88a11c9dd1f4c261742e63037d4382e259576c68fa05a510c04b"
     },
     {
-      "path": "App/TMA/scripts/back_to_opener_tmb.sh",
+      "path": "App/TMB/scripts/back_to_opener_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -267,7 +267,7 @@
       "sha256": "d37fc3425189e8db1018b787f83b7d5fb7a6cfa5e9db7fa7e148aef6be442c5c"
     },
     {
-      "path": "App/TMA/scripts/block_extension_installs_tmb.cjs",
+      "path": "App/TMB/scripts/block_extension_installs_tmb.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -275,7 +275,7 @@
       "sha256": "62fbfab9c44aee7f61539618c23f76a8511ba959aa2382f515b1db9fd28242ee"
     },
     {
-      "path": "App/TMA/scripts/brand_about_tmb.sh",
+      "path": "App/TMB/scripts/brand_about_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -283,7 +283,7 @@
       "sha256": "5710d74cac803803fadda19d8acefb48517367ea11c9d6bff36143352152ee37"
     },
     {
-      "path": "App/TMA/scripts/brand_outbound_extra_tmb.awk",
+      "path": "App/TMB/scripts/brand_outbound_extra_tmb.awk",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -291,7 +291,7 @@
       "sha256": "4224bff3d35ec6ab6d67ea8e0b33f1cf92f780b2c7c295c5654c958593646b0f"
     },
     {
-      "path": "App/TMA/scripts/brand_outbound_tmb.awk",
+      "path": "App/TMB/scripts/brand_outbound_tmb.awk",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -299,7 +299,7 @@
       "sha256": "5ad8e88dbb3a698cab99d56e9167dad231cdcb2f8ddd62a73f6d3118dc38f04b"
     },
     {
-      "path": "App/TMA/scripts/brand_source_edits_tmb.awk",
+      "path": "App/TMB/scripts/brand_source_edits_tmb.awk",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -307,7 +307,7 @@
       "sha256": "a670f6704590ac97694f82939e51a6fe1d2a3ef355c5036101c48babbcf5dbe2"
     },
     {
-      "path": "App/TMA/scripts/brand_strings_tmb.awk",
+      "path": "App/TMB/scripts/brand_strings_tmb.awk",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -315,7 +315,7 @@
       "sha256": "863a601d82e58c8bfa7dce533c9853a4ab306614fe86300b735d0e94f0694a3d"
     },
     {
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -323,7 +323,7 @@
       "sha256": "90847e8ce9454a3f23e415aaf116af2cff0a5adb20a7614363f8bf6b75c53a0d"
     },
     {
-      "path": "App/TMA/scripts/build_tma.sh",
+      "path": "App/TMB/scripts/build_tma.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -331,7 +331,7 @@
       "sha256": "546bb1819274b5e0e6873aa2edb58a3f2b2ef7f5f73936887083ac7aa291abc2"
     },
     {
-      "path": "App/TMA/scripts/build_tmb.sh",
+      "path": "App/TMB/scripts/build_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -339,7 +339,7 @@
       "sha256": "05bfdd489b74d75a7e914b126930c39f23aaa38ef867df0aabe55eefa19ce478"
     },
     {
-      "path": "App/TMA/scripts/button_contrast_tmb.sh",
+      "path": "App/TMB/scripts/button_contrast_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -347,7 +347,7 @@
       "sha256": "f9a95e31c764b750e445bad968fa40a7288e7f528ea704cc4cf0100ebb60a903"
     },
     {
-      "path": "App/TMA/scripts/check_endpoints_tmb.awk",
+      "path": "App/TMB/scripts/check_endpoints_tmb.awk",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -355,7 +355,7 @@
       "sha256": "c9c40eb0e8704f0ef6a615f920231eb85793c95eb0852cf494a141dba16356f5"
     },
     {
-      "path": "App/TMA/scripts/check_shields_tmb.cjs",
+      "path": "App/TMB/scripts/check_shields_tmb.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -363,7 +363,7 @@
       "sha256": "e31521ec7eb2e56a903a7b4ed8aae7a47a04de1cacd36fb16bfd7c39ae1dcff8"
     },
     {
-      "path": "App/TMA/scripts/compile_cosmetic_tmb.awk",
+      "path": "App/TMB/scripts/compile_cosmetic_tmb.awk",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -371,7 +371,7 @@
       "sha256": "a401a4ffbe0587175417367df817183099f3ebaa09f9e0b371a5efc819032aa2"
     },
     {
-      "path": "App/TMA/scripts/compile_shields_rules_tmb.awk",
+      "path": "App/TMB/scripts/compile_shields_rules_tmb.awk",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -379,7 +379,7 @@
       "sha256": "a46ccd37392f9e86ac58e07646fd9db21d20c8843adb553e2b59f18aa0177c64"
     },
     {
-      "path": "App/TMA/scripts/content_shields_tmb.sh",
+      "path": "App/TMB/scripts/content_shields_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -387,7 +387,7 @@
       "sha256": "036e1c269a152d3d4f0dcb2226077eeb20b5b1c935b357ccb853db43f0fcccf0"
     },
     {
-      "path": "App/TMA/scripts/controls_scrollbars_tmb.sh",
+      "path": "App/TMB/scripts/controls_scrollbars_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -395,7 +395,7 @@
       "sha256": "4789f264a171a3cd2b0e71b13fd23190e0cd3c9bb13e7ed5c913ff208d316a52"
     },
     {
-      "path": "App/TMA/scripts/dark_content_scheme_tmb.sh",
+      "path": "App/TMB/scripts/dark_content_scheme_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -403,7 +403,7 @@
       "sha256": "e6268f2556bcac6f3109d2481eac6dfa0436b2c98801aacd1a514f8507e1a8bf"
     },
     {
-      "path": "App/TMA/scripts/deny_notifications_tmb.cjs",
+      "path": "App/TMB/scripts/deny_notifications_tmb.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -411,7 +411,7 @@
       "sha256": "05edc4c1029ff7665285846f432586939cce174087194d4597617b30f5b709d8"
     },
     {
-      "path": "App/TMA/scripts/desktop_cleanup_tmb.sh",
+      "path": "App/TMB/scripts/desktop_cleanup_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -419,7 +419,7 @@
       "sha256": "d09515ad4991d0d7e9c77ec4a6bf1bc646e7c9b701a020e2792dd31bb76bfb0c"
     },
     {
-      "path": "App/TMA/scripts/dialogs_languages_tmb.sh",
+      "path": "App/TMB/scripts/dialogs_languages_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -427,7 +427,7 @@
       "sha256": "89ffdcabc58d71d73e80054fc714d5dd08200e07e5e29793b3ca80c552c1d5fd"
     },
     {
-      "path": "App/TMA/scripts/disable_desktop_handoffs_tmb.cjs",
+      "path": "App/TMB/scripts/disable_desktop_handoffs_tmb.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -435,7 +435,7 @@
       "sha256": "28020ada377e9a9e0fc1a8a8bca5d3f60237c14a27291c8ec95981def09be1aa"
     },
     {
-      "path": "App/TMA/scripts/disable_external_extensions_tmb.cjs",
+      "path": "App/TMB/scripts/disable_external_extensions_tmb.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -443,7 +443,7 @@
       "sha256": "99fe3806e8cbc1e2c5588be578e0bc9b0a8d66ffecad212b4fcc6678f5462205"
     },
     {
-      "path": "App/TMA/scripts/disable_split_view_tmb.sh",
+      "path": "App/TMB/scripts/disable_split_view_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -451,7 +451,7 @@
       "sha256": "4bcce35eeef622bf9bd73542df2cb11be274d472ecac8f6f3e87e60f9d87cb30"
     },
     {
-      "path": "App/TMA/scripts/disable_vertical_tabs_tmb.sh",
+      "path": "App/TMB/scripts/disable_vertical_tabs_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -459,7 +459,7 @@
       "sha256": "39efa4ae0cf3282a270264fae29691afe8b143964f5db87ed25b9978df30fa03"
     },
     {
-      "path": "App/TMA/scripts/disable_web_app_install_shortcuts_tmb.cjs",
+      "path": "App/TMB/scripts/disable_web_app_install_shortcuts_tmb.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -467,7 +467,7 @@
       "sha256": "ec160f64970a9a447bb00c0685667e11efc00d23682ed5100bc0d7a6fb361e4b"
     },
     {
-      "path": "App/TMA/scripts/enable_single_instance.cjs",
+      "path": "App/TMB/scripts/enable_single_instance.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -475,7 +475,7 @@
       "sha256": "18ae9b014ce5cb99513080b6687d53a851450b5730c410d56206d684380e452c"
     },
     {
-      "path": "App/TMA/scripts/finalize_minimal_tmb.sh",
+      "path": "App/TMB/scripts/finalize_minimal_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -483,7 +483,7 @@
       "sha256": "c160504640e10c4eb4da696654cc1bb2e142b14e70c1e4b5e2912c6fceec5a4c"
     },
     {
-      "path": "App/TMA/scripts/finish_ui_tmb.sh",
+      "path": "App/TMB/scripts/finish_ui_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -491,7 +491,7 @@
       "sha256": "e51ea6d89c4ec6c37be4b245fec12200b7204b4b4361a2352a725a47967a4919"
     },
     {
-      "path": "App/TMA/scripts/fix_omnibox_hover_tmb.cjs",
+      "path": "App/TMB/scripts/fix_omnibox_hover_tmb.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -499,7 +499,7 @@
       "sha256": "90ea34ad9944b4f94c4ad59f4ae8a572b42ed1acc549e7ea7093e8da59155b48"
     },
     {
-      "path": "App/TMA/scripts/frame_downloads_tmb.sh",
+      "path": "App/TMB/scripts/frame_downloads_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -507,7 +507,7 @@
       "sha256": "310a3338f4ea896a98b1b552c1837678d1653ab7998a8df6b2700fcdda0ded03"
     },
     {
-      "path": "App/TMA/scripts/history_popup_tmb.sh",
+      "path": "App/TMB/scripts/history_popup_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -515,7 +515,7 @@
       "sha256": "c2bc3648590a76f79d0d4b93341fcdba4213fe9b36ed0a828e68b7acb3fb3bca"
     },
     {
-      "path": "App/TMA/scripts/hover_events_tmb.sh",
+      "path": "App/TMB/scripts/hover_events_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -523,7 +523,7 @@
       "sha256": "8efa4580c0357de08500084b4864d41e4b4642fe489e25c2623321b52f786e0e"
     },
     {
-      "path": "App/TMA/scripts/https_typed_navigation_tmb.sh",
+      "path": "App/TMB/scripts/https_typed_navigation_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -531,7 +531,7 @@
       "sha256": "62a0cf2bda495eca9f64668b2388e51e958704783248c54d6bb6e05673fbae61"
     },
     {
-      "path": "App/TMA/scripts/icons_tmb.sh",
+      "path": "App/TMB/scripts/icons_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -539,7 +539,7 @@
       "sha256": "a47bb338b1478008556c39ba249a6d4f7ff4fc196a9a7f25c6df0b5dbcaa950c"
     },
     {
-      "path": "App/TMA/scripts/incognito_newtab_tmb.sh",
+      "path": "App/TMB/scripts/incognito_newtab_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -547,7 +547,7 @@
       "sha256": "32f51e90e07fdef8dba80b0c191a0fe022df364a297de80d0bb2658f868a8a29"
     },
     {
-      "path": "App/TMA/scripts/inline_app_branding.cjs",
+      "path": "App/TMB/scripts/inline_app_branding.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -555,7 +555,7 @@
       "sha256": "ebb4eb07a25736908acb02783a263ee5d819511e0d2517e41034bba644f261b3"
     },
     {
-      "path": "App/TMA/scripts/inspect_tmb_package.cjs",
+      "path": "App/TMB/scripts/inspect_tmb_package.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -563,7 +563,7 @@
       "sha256": "0c0756917a9abb93cb2a4600b5fdaf7ff9335c8291d67100f6108c34b31d5b63"
     },
     {
-      "path": "App/TMA/scripts/install_deps.sh",
+      "path": "App/TMB/scripts/install_deps.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -571,7 +571,7 @@
       "sha256": "b0960a148a19dd8eb7edb4f0dc5c4835099366a6abc2c17da441317abc0fc138"
     },
     {
-      "path": "App/TMA/scripts/install_tmb_desktop.sh",
+      "path": "App/TMB/scripts/install_tmb_desktop.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -579,7 +579,7 @@
       "sha256": "80562401d6451206877737637c2339ee3575c9f4c878559aa7c0b377c23d0f74"
     },
     {
-      "path": "App/TMA/scripts/internal_pages_omnibox_tmb.sh",
+      "path": "App/TMB/scripts/internal_pages_omnibox_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -587,7 +587,7 @@
       "sha256": "f7181c730021bc48ff0aea3c197c1c4f09caee1f3ea241a163e4caa52dac9094"
     },
     {
-      "path": "App/TMA/scripts/local_security_tmb.sh",
+      "path": "App/TMB/scripts/local_security_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -595,7 +595,7 @@
       "sha256": "692afd5b23187bacd045a0cbe1d2b47fb2dd0645311fd6953b702bdbbd0a4d3e"
     },
     {
-      "path": "App/TMA/scripts/mailto_notice_tmb.cjs",
+      "path": "App/TMB/scripts/mailto_notice_tmb.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -603,7 +603,7 @@
       "sha256": "da2d0b11e1497a03ac5c57e35bb4c2af64bcb4b83ca882e6a351f96705c45df6"
     },
     {
-      "path": "App/TMA/scripts/managed_app_lifecycle.sh",
+      "path": "App/TMB/scripts/managed_app_lifecycle.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -611,7 +611,7 @@
       "sha256": "696dd2b862b1b98ca5fb8b738c44115284dfd34d553031dc298f6fc71294afb0"
     },
     {
-      "path": "App/TMA/scripts/minimal_tmb_extra.sh",
+      "path": "App/TMB/scripts/minimal_tmb_extra.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -619,7 +619,7 @@
       "sha256": "8980b982de06a3743e3a6deea9219022e30c6d730529633760d33ba42150b4bb"
     },
     {
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -627,7 +627,7 @@
       "sha256": "688784a79aeaba661833e75acb8378ca47d6d7062f7c4c9f689ca4a5082500d8"
     },
     {
-      "path": "App/TMA/scripts/orange_tmb.sh",
+      "path": "App/TMB/scripts/orange_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -635,7 +635,7 @@
       "sha256": "4889994414d53daf4de1ded97490c5fa2e802db8298dd70103ca5745e80df033"
     },
     {
-      "path": "App/TMA/scripts/package_tma.sh",
+      "path": "App/TMB/scripts/package_tma.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -643,7 +643,7 @@
       "sha256": "dee05be30c8fa432f55e9f0e75c569a5edc66ec74d0dbcbceb8c6ab39b486e20"
     },
     {
-      "path": "App/TMA/scripts/package_tmb.sh",
+      "path": "App/TMB/scripts/package_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -651,7 +651,7 @@
       "sha256": "3fb0c38bed4291daf8758c01d44b18769e284068abf89aad29cc1e3058fe4253"
     },
     {
-      "path": "App/TMA/scripts/patch-tmb-source.cjs",
+      "path": "App/TMB/scripts/patch-tmb-source.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -659,7 +659,7 @@
       "sha256": "71b2bae033174ee0f21e9c5b7d2c0215d7b50b540ec7f5973c5b98ad9c2f41ab"
     },
     {
-      "path": "App/TMA/scripts/performance_fonts_tmb.sh",
+      "path": "App/TMB/scripts/performance_fonts_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -667,7 +667,7 @@
       "sha256": "44a1c93fb26d2cdeb10f715fb455e412a00085a56cf4b986cd1862084b4b9f4c"
     },
     {
-      "path": "App/TMA/scripts/pip_context_tmb.sh",
+      "path": "App/TMB/scripts/pip_context_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -675,7 +675,7 @@
       "sha256": "aeec8e573e6ec7c5901fd05568b5ed528c087ebbc14552c4d47defd3715d8230"
     },
     {
-      "path": "App/TMA/scripts/port_policy_tmb.sh",
+      "path": "App/TMB/scripts/port_policy_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -683,7 +683,7 @@
       "sha256": "73dbcb4e16982eb1871b8a8ea495bab5d1a855735a7d8a4df0e3def7f013e49f"
     },
     {
-      "path": "App/TMA/scripts/prepare_app_bundle.cjs",
+      "path": "App/TMB/scripts/prepare_app_bundle.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -691,7 +691,7 @@
       "sha256": "cd4b6b5792256a386d051fb9fa1be82656187cd004024f901fbcadd4203d1bd8"
     },
     {
-      "path": "App/TMA/scripts/prune_ui_tmb.sh",
+      "path": "App/TMB/scripts/prune_ui_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -699,7 +699,7 @@
       "sha256": "1299614f49c10b9810f77cfac2ff647ad6a39ef8bedbea8633c19f88bdad38d3"
     },
     {
-      "path": "App/TMA/scripts/qr_branding_tmb.sh",
+      "path": "App/TMB/scripts/qr_branding_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -707,7 +707,7 @@
       "sha256": "4837acf432f5e9db89805fcfa1ba67993881ee8593ba89a3d8acc7a866f8f5f8"
     },
     {
-      "path": "App/TMA/scripts/refine_browser_tmb.sh",
+      "path": "App/TMB/scripts/refine_browser_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -715,7 +715,7 @@
       "sha256": "7842e9ca0f92a6c655fc65d01f4a8c6ec3560642fc6f5c8cca5d7ce07a26fa3f"
     },
     {
-      "path": "App/TMA/scripts/reload_only_tmb.cjs",
+      "path": "App/TMB/scripts/reload_only_tmb.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -723,7 +723,7 @@
       "sha256": "20e18eecf7c43ddedebcca9bae1eee6f19852ce1ca7f49318de9315cf72c28ee"
     },
     {
-      "path": "App/TMA/scripts/remove_devtools_tmb.sh",
+      "path": "App/TMB/scripts/remove_devtools_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -731,7 +731,7 @@
       "sha256": "ee2983ef4ba1820f231f7b9aeaca91cacc28ce437ac4235b485b8f94026ebbcc"
     },
     {
-      "path": "App/TMA/scripts/remove_dino_tmb.sh",
+      "path": "App/TMB/scripts/remove_dino_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -739,7 +739,7 @@
       "sha256": "85122b14994461d4b0fd2c4f430d6115fb2b9a8c8ef3c27deca8cc9dded32b5c"
     },
     {
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -747,7 +747,7 @@
       "sha256": "e5d4b697adf99bc7b6a1dd1d90ab9e25e48a7574bcb9cb2cdded602ec5a0a56b"
     },
     {
-      "path": "App/TMA/scripts/remove_passkeys_and_internal_urls_tmb.sh",
+      "path": "App/TMB/scripts/remove_passkeys_and_internal_urls_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -755,7 +755,7 @@
       "sha256": "bd9b1065bd628ce540eb43bce69c18e1128ea224ecf3c370403a8075e69b10e5"
     },
     {
-      "path": "App/TMA/scripts/remove_read_aloud_tmb.sh",
+      "path": "App/TMB/scripts/remove_read_aloud_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -763,7 +763,7 @@
       "sha256": "b425319ae13a14fd3ebd5835e2a8a63044eb74cd5d05df45e0a3f6328cecc456"
     },
     {
-      "path": "App/TMA/scripts/remove_redirect_loop_google_link_tmb.cjs",
+      "path": "App/TMB/scripts/remove_redirect_loop_google_link_tmb.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -771,7 +771,7 @@
       "sha256": "5bb2693bebade2bf7ecd2aa2d4aec8387e5c7a507324ec78e851a4613ab64e84"
     },
     {
-      "path": "App/TMA/scripts/remove_toolbar_separator_tmb.sh",
+      "path": "App/TMB/scripts/remove_toolbar_separator_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -779,7 +779,7 @@
       "sha256": "8889b18f30cd47ccc8c4e7409ccf3f12b712dc872f6b821203d8bcadd2c5f682"
     },
     {
-      "path": "App/TMA/scripts/rename_scheme_edits_tmb.awk",
+      "path": "App/TMB/scripts/rename_scheme_edits_tmb.awk",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -787,7 +787,7 @@
       "sha256": "c690393c746a7c189bacf15096b8719bc66ea51b04657c2b7b064cadc6a8aede"
     },
     {
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -795,7 +795,7 @@
       "sha256": "949f8db769d61c8bdc1c3ee9234ad8417472b8885387a714398bdff027e27815"
     },
     {
-      "path": "App/TMA/scripts/repair_omnibox_tmb.sh",
+      "path": "App/TMB/scripts/repair_omnibox_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -803,7 +803,7 @@
       "sha256": "af194fd2e91fc028165a8b6db73dae13ea02bb23bd9e4633e9086d9101c7b28c"
     },
     {
-      "path": "App/TMA/scripts/restore_session_tmb.sh",
+      "path": "App/TMB/scripts/restore_session_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -811,7 +811,7 @@
       "sha256": "9504b5b0cf0061c1314d1242415d3a80a81b4c569f0fe24143a95e9fc185038b"
     },
     {
-      "path": "App/TMA/scripts/run_tma.sh",
+      "path": "App/TMB/scripts/run_tma.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -819,7 +819,7 @@
       "sha256": "5405f59d956127cb53762c83a68a13cb07b35630db63a0a34564948d25d25cd2"
     },
     {
-      "path": "App/TMA/scripts/select-vaapi-device.sh",
+      "path": "App/TMB/scripts/select-vaapi-device.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -827,7 +827,7 @@
       "sha256": "b1610173f5d74c6aaec0135e4cc2ef00d235f9a881104623e5d011d5ef7233a9"
     },
     {
-      "path": "App/TMA/scripts/setup_chromium.sh",
+      "path": "App/TMB/scripts/setup_chromium.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -835,7 +835,7 @@
       "sha256": "c29f70dfd3a158ee7dec4e5ff2951c1f5c00096cfd058ae78f99a5ca5772b39b"
     },
     {
-      "path": "App/TMA/scripts/setup_tmb.sh",
+      "path": "App/TMB/scripts/setup_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -843,7 +843,7 @@
       "sha256": "4456ccc1e95b21c584d2edeaff8d86ad5e49c6877027271ff89c655b22bb24f1"
     },
     {
-      "path": "App/TMA/scripts/setup_widevine_tmb.sh",
+      "path": "App/TMB/scripts/setup_widevine_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -851,7 +851,7 @@
       "sha256": "0b6997893695942c3a09cbc6c67af91ca0cf7d4320b4db6a2b67b64c39d64be9"
     },
     {
-      "path": "App/TMA/scripts/shields_drm_tmb.sh",
+      "path": "App/TMB/scripts/shields_drm_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -859,7 +859,7 @@
       "sha256": "d6bec8bd11d28496456dbfbd489f5e0755b84a44a1fdea83d19c0d081c42e14f"
     },
     {
-      "path": "App/TMA/scripts/silence_download_protection_tmb.sh",
+      "path": "App/TMB/scripts/silence_download_protection_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -867,7 +867,7 @@
       "sha256": "dfbac5a9cbad49b4b0b3af0ccde80212a2073550c204d80e8b07b22e67ecfebc"
     },
     {
-      "path": "App/TMA/scripts/silence_live_translate_tmb.sh",
+      "path": "App/TMB/scripts/silence_live_translate_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -875,7 +875,7 @@
       "sha256": "41c4e9c62eba2c8246fa4dc3e43eee7193a90d351ce6d21963bc0f640a03e9ae"
     },
     {
-      "path": "App/TMA/scripts/silence_model_quality_logs_tmb.sh",
+      "path": "App/TMB/scripts/silence_model_quality_logs_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -883,7 +883,7 @@
       "sha256": "61ef617359254e44e3b245a3b73bc473b487697d38216e8f02f5b8e6249c4596"
     },
     {
-      "path": "App/TMA/scripts/silence_safe_search_stub_tmb.sh",
+      "path": "App/TMB/scripts/silence_safe_search_stub_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -891,7 +891,7 @@
       "sha256": "2d0e849266bff4c5eaae6b19ca8ffc8c41a81a27cb4ea5f760af4fe6182d11f2"
     },
     {
-      "path": "App/TMA/scripts/silence_tmb.awk",
+      "path": "App/TMB/scripts/silence_tmb.awk",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -899,7 +899,7 @@
       "sha256": "4d7889dc630948afbdf677258b973c2555c2941d5e9f6bd9a8b9b554d5469057"
     },
     {
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -907,7 +907,7 @@
       "sha256": "8d9cec81669b4d3344c6d8fe99c89d77e68a48a1a1d54847b9ba07562e1cc25f"
     },
     {
-      "path": "App/TMA/scripts/silence_unverified_download_warning_tmb.sh",
+      "path": "App/TMB/scripts/silence_unverified_download_warning_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -915,7 +915,7 @@
       "sha256": "4cf8ebad8c7ebad96d090623dd96d7d6ffe2fea2bcdf74137cc9bbdc98649460"
     },
     {
-      "path": "App/TMA/scripts/tab_audio_hover_contrast_tmb.sh",
+      "path": "App/TMB/scripts/tab_audio_hover_contrast_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -923,7 +923,7 @@
       "sha256": "1d876ebbe4e16b596ed43f29732a48384c9de07535e466e3509e49379e588bac"
     },
     {
-      "path": "App/TMA/scripts/tab_closing_responsive_tmb.sh",
+      "path": "App/TMB/scripts/tab_closing_responsive_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -931,7 +931,7 @@
       "sha256": "5a653cea41c95fb1ce1086cec07d101c126592e01848caf4cc1dafc9bf31d344"
     },
     {
-      "path": "App/TMA/scripts/tab_modal_position_tmb.sh",
+      "path": "App/TMB/scripts/tab_modal_position_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -939,7 +939,7 @@
       "sha256": "5680965b7e33f3235117bf7f60fdbeaa239bf12ad0e61fd599af507cadc9e5bb"
     },
     {
-      "path": "App/TMA/scripts/tma_conf.sh",
+      "path": "App/TMB/scripts/tma_conf.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -947,7 +947,7 @@
       "sha256": "d0362eb0ad7aa331feb8670e710c5e281680d0db0af50e3993355f215a6c4b6c"
     },
     {
-      "path": "App/TMA/scripts/tma_ui.sh",
+      "path": "App/TMB/scripts/tma_ui.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -955,7 +955,7 @@
       "sha256": "55d49f3e106554c7287d2e53cf53fe8401c899540596a591024f132d42d3e58a"
     },
     {
-      "path": "App/TMA/scripts/tmb_cosmetic_runtime.h",
+      "path": "App/TMB/scripts/tmb_cosmetic_runtime.h",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -963,7 +963,7 @@
       "sha256": "a1cd78bf48c4b8ab7e1724ed570f298d8ba8024775348f36c03934f4aaff6150"
     },
     {
-      "path": "App/TMA/scripts/tmb_filter_runtime_tmb.h",
+      "path": "App/TMB/scripts/tmb_filter_runtime_tmb.h",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -971,7 +971,7 @@
       "sha256": "b0f1031891d672b15333e98820ca506d846397451f4c6698fe89e87c22ba9332"
     },
     {
-      "path": "App/TMA/scripts/tmb_newtab_favicon.cjs",
+      "path": "App/TMB/scripts/tmb_newtab_favicon.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -979,7 +979,7 @@
       "sha256": "92b1521ddf36019f9845c598d45906f69a24bddb87908035d97a9c83a7ab66c8"
     },
     {
-      "path": "App/TMA/scripts/tmb_request_metadata.h",
+      "path": "App/TMB/scripts/tmb_request_metadata.h",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -987,7 +987,7 @@
       "sha256": "f3086b37c14b3a254c74d32717cd57aeb40b08f9ef6d1ad3d9248dc8b618ee11"
     },
     {
-      "path": "App/TMA/scripts/tmb_shields_tab_helper.cc",
+      "path": "App/TMB/scripts/tmb_shields_tab_helper.cc",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -995,7 +995,7 @@
       "sha256": "dcdf1688dd690d21885b76882000f5a48d36d005a89725d011432a6b60649771"
     },
     {
-      "path": "App/TMA/scripts/tmb_shields_tab_helper.h",
+      "path": "App/TMB/scripts/tmb_shields_tab_helper.h",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -1003,7 +1003,7 @@
       "sha256": "352b80979b47fa9b1fb0382f28db8c1c149a3dd1d9f8017e52968703eaebec90"
     },
     {
-      "path": "App/TMA/scripts/tmb-remove-devtools.cjs",
+      "path": "App/TMB/scripts/tmb-remove-devtools.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -1011,7 +1011,7 @@
       "sha256": "8cb32478e91998b671546174649e0dab058e7d611919e5dc373beab46c51afa6"
     },
     {
-      "path": "App/TMA/scripts/tmb-remove-dino.cjs",
+      "path": "App/TMB/scripts/tmb-remove-dino.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -1019,7 +1019,7 @@
       "sha256": "07ec074f9ab2236310426fe4cf30a8462694b4834fbb585aa79115cd33049075"
     },
     {
-      "path": "App/TMA/scripts/tmb-source-patches.cjs",
+      "path": "App/TMB/scripts/tmb-source-patches.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -1027,7 +1027,7 @@
       "sha256": "74faa1aeccf1cedb44d9c0beafc011723db7de628ecb608905dea7fef55c3a8d"
     },
     {
-      "path": "App/TMA/scripts/tms_gpu_visibility.cjs",
+      "path": "App/TMB/scripts/tms_gpu_visibility.cjs",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -1035,7 +1035,7 @@
       "sha256": "59caa39e3279048cfd63e366b6368a24be22c82aaebaa044d37a476993a4d092"
     },
     {
-      "path": "App/TMA/scripts/toolbar_colors_tmb.sh",
+      "path": "App/TMB/scripts/toolbar_colors_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -1043,7 +1043,7 @@
       "sha256": "0cd3d5a4075be0982b0041c54948a9c366a13ae11b57e7cc4b2e3c82090401a4"
     },
     {
-      "path": "App/TMA/scripts/verify_scheme_tmb.sh",
+      "path": "App/TMB/scripts/verify_scheme_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -1051,7 +1051,7 @@
       "sha256": "bcef96c353d4aa1ca020f8522d0bd75d4105cf09001a49c1bf517d05f348fbbd"
     },
     {
-      "path": "App/TMA/scripts/verify_silence_tmb.awk",
+      "path": "App/TMB/scripts/verify_silence_tmb.awk",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -1059,7 +1059,7 @@
       "sha256": "0a8c244232353f0c52aca361ad6fb57a28bf90a5bc6ee9e8d4e63c48323cfd90"
     },
     {
-      "path": "App/TMA/scripts/window_identity_tmb.sh",
+      "path": "App/TMB/scripts/window_identity_tmb.sh",
       "app": "TMB",
       "scope": "source",
       "phase": "build",
@@ -1067,7 +1067,7 @@
       "sha256": "9180eb844b1c1d6605d90f6755a3b44f8671f40a94381bf3f8782a3373f5ea30"
     },
     {
-      "path": "App/TMA/tma/app/tma_main_delegate.cc",
+      "path": "App/TMB/tma/app/tma_main_delegate.cc",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1075,7 +1075,7 @@
       "sha256": "a0f5b7acba125eb70d6247d8512f54cd13d293b125de94adc1a95cf7fbcfb353"
     },
     {
-      "path": "App/TMA/tma/app/tma_main_delegate.h",
+      "path": "App/TMB/tma/app/tma_main_delegate.h",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1083,7 +1083,7 @@
       "sha256": "106dddcdc0a11ecc749a6d2c05a620b78c52404f10d0ce1e65d1b070b0848e9f"
     },
     {
-      "path": "App/TMA/tma/app/tma_main.cc",
+      "path": "App/TMB/tma/app/tma_main.cc",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1091,7 +1091,7 @@
       "sha256": "c5a1d9cf4a112acd13d0c852174939672cd5c1f5c4a886f8478e58839e716aa2"
     },
     {
-      "path": "App/TMA/tma/app/tma_single_instance.cc",
+      "path": "App/TMB/tma/app/tma_single_instance.cc",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1099,7 +1099,7 @@
       "sha256": "fe65103ba0a86e305210de73dd775dfc40f6b68c64ff196171191d7995ae997e"
     },
     {
-      "path": "App/TMA/tma/app/tma_single_instance.h",
+      "path": "App/TMB/tma/app/tma_single_instance.h",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1107,7 +1107,7 @@
       "sha256": "2ed855e2644e8cd5822503096c03570f3484f014d38cdb74c74b08444ffa5438"
     },
     {
-      "path": "App/TMA/tma/browser/tma_browser_main_parts.cc",
+      "path": "App/TMB/tma/browser/tma_browser_main_parts.cc",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1115,7 +1115,7 @@
       "sha256": "b7a4467313123cb9df31268bff84488a402062b8102425b9e6ca81ed63278775"
     },
     {
-      "path": "App/TMA/tma/browser/tma_browser_main_parts.h",
+      "path": "App/TMB/tma/browser/tma_browser_main_parts.h",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1123,7 +1123,7 @@
       "sha256": "ece321f22089bc47694114a71a1707e531b90e87cc311999f11720d1833be3ea"
     },
     {
-      "path": "App/TMA/tma/browser/tma_caption_button.cc",
+      "path": "App/TMB/tma/browser/tma_caption_button.cc",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1131,7 +1131,7 @@
       "sha256": "836f89b66003b698d26ebd0ee97441b196ab61943b2fbd072ab8119cb28a5a91"
     },
     {
-      "path": "App/TMA/tma/browser/tma_caption_button.h",
+      "path": "App/TMB/tma/browser/tma_caption_button.h",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1139,7 +1139,7 @@
       "sha256": "163dda9a7c5b961d8f3a2f8ea067e6eff81c8e53751ae0138625249d2de72b9d"
     },
     {
-      "path": "App/TMA/tma/browser/tma_content_browser_client.cc",
+      "path": "App/TMB/tma/browser/tma_content_browser_client.cc",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1147,7 +1147,7 @@
       "sha256": "66ad90943427215aa2dc1c0bbe28e7ab5a4870071093c990c1f4aa21791811c3"
     },
     {
-      "path": "App/TMA/tma/browser/tma_content_browser_client.h",
+      "path": "App/TMB/tma/browser/tma_content_browser_client.h",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1155,7 +1155,7 @@
       "sha256": "a075e2558743e6958144f2b86afa5bd571810745ea2de5d8c46449c1676d7a40"
     },
     {
-      "path": "App/TMA/tma/browser/tma_dark_mode.cc",
+      "path": "App/TMB/tma/browser/tma_dark_mode.cc",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1163,7 +1163,7 @@
       "sha256": "4bd07144cad74e59daaf234c4e6014ae1029477af1476d752ee617c4d1e22954"
     },
     {
-      "path": "App/TMA/tma/browser/tma_dark_mode.h",
+      "path": "App/TMB/tma/browser/tma_dark_mode.h",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1171,7 +1171,7 @@
       "sha256": "a7c31d0f9ceb7aa8baea32ac8dcf77ed2fae8d0aff99d9b5d086f48edf5ff15c"
     },
     {
-      "path": "App/TMA/tma/browser/tma_frame_sink_capture.cc",
+      "path": "App/TMB/tma/browser/tma_frame_sink_capture.cc",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1179,7 +1179,7 @@
       "sha256": "73b77fd577603fbb2ab1383ef2a79f8030b7f92e887ab2044b8154e49dd8c48a"
     },
     {
-      "path": "App/TMA/tma/browser/tma_frame_sink_capture.h",
+      "path": "App/TMB/tma/browser/tma_frame_sink_capture.h",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1187,7 +1187,7 @@
       "sha256": "615bf171ae0c06814bd0acab7199a2e4c6c25300c3362ffb45852522dba69065"
     },
     {
-      "path": "App/TMA/tma/browser/tma_frame_view.cc",
+      "path": "App/TMB/tma/browser/tma_frame_view.cc",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1195,7 +1195,7 @@
       "sha256": "7163abf5657192246262db753c8bf51ffac6ce8e77141e3dfdc700d0fb7eafbf"
     },
     {
-      "path": "App/TMA/tma/browser/tma_frame_view.h",
+      "path": "App/TMB/tma/browser/tma_frame_view.h",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1203,7 +1203,7 @@
       "sha256": "14d51e49b47642225601f4e70f097624eb65b45b375112529301dddc5a31c6ed"
     },
     {
-      "path": "App/TMA/tma/browser/tma_fullscreen.cc",
+      "path": "App/TMB/tma/browser/tma_fullscreen.cc",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1211,7 +1211,7 @@
       "sha256": "e6484779d88e5b3a2d63e32e7f7e992dc55214d0b352be3ff64c82110759f926"
     },
     {
-      "path": "App/TMA/tma/browser/tma_fullscreen.h",
+      "path": "App/TMB/tma/browser/tma_fullscreen.h",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1219,7 +1219,7 @@
       "sha256": "d30fcc8b7ab1c63444f5d57797e236a9313500ad75d109d66cca5dd362f5b9fe"
     },
     {
-      "path": "App/TMA/tma/browser/tma_kms_overlay_bridge.cc",
+      "path": "App/TMB/tma/browser/tma_kms_overlay_bridge.cc",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1227,7 +1227,7 @@
       "sha256": "8742e29582885d463f92886e73f52d4c43fe29d51fd47c7b0a35811a7437516a"
     },
     {
-      "path": "App/TMA/tma/browser/tma_kms_overlay_bridge.h",
+      "path": "App/TMB/tma/browser/tma_kms_overlay_bridge.h",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1235,7 +1235,7 @@
       "sha256": "4b926a776006eb2044a0568b561812f9200fe9df1eeff965d8889c8143f74882"
     },
     {
-      "path": "App/TMA/tma/browser/tma_kms_preview.cc",
+      "path": "App/TMB/tma/browser/tma_kms_preview.cc",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1243,7 +1243,7 @@
       "sha256": "31cf8f26ace24bda7f74332ccaad11bd06c33869299140e7e6a85c1869033710"
     },
     {
-      "path": "App/TMA/tma/browser/tma_kms_preview.h",
+      "path": "App/TMB/tma/browser/tma_kms_preview.h",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1251,7 +1251,7 @@
       "sha256": "8c5fbec178a848082d8223afd048446a64b387b6f8a8a77efc5d39cfa53ce067"
     },
     {
-      "path": "App/TMA/tma/browser/tma_metrics.h",
+      "path": "App/TMB/tma/browser/tma_metrics.h",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1259,7 +1259,7 @@
       "sha256": "dad8f7c21a8eb8fdd05fc2d1ce409c45eb21aeb72b84be4d5427d340c010e3fe"
     },
     {
-      "path": "App/TMA/tma/browser/tma_overlay_geometry.h",
+      "path": "App/TMB/tma/browser/tma_overlay_geometry.h",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1267,7 +1267,7 @@
       "sha256": "8dfe0f09b39c6be87cef5eebca765fac205ce76eb4dda4600fc4cde2d46ea89e"
     },
     {
-      "path": "App/TMA/tma/browser/tma_platform_delegate.cc",
+      "path": "App/TMB/tma/browser/tma_platform_delegate.cc",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1275,7 +1275,7 @@
       "sha256": "221cc203d58427a4e9bca84a80b7d5585164849c8203e7c1522f8d867a6c9a8e"
     },
     {
-      "path": "App/TMA/tma/browser/tma_platform_delegate.h",
+      "path": "App/TMB/tma/browser/tma_platform_delegate.h",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1283,7 +1283,7 @@
       "sha256": "3b0733062b6491171eb87f90443c0a4125f140d9eb3558d8c5111639b4113ffa"
     },
     {
-      "path": "App/TMA/tma/browser/tma_preview_timing.h",
+      "path": "App/TMB/tma/browser/tma_preview_timing.h",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1291,7 +1291,7 @@
       "sha256": "f713fe688dceda0aa3e686d5ec4121e28354987e530a9bfb24eec6fe31d00018"
     },
     {
-      "path": "App/TMA/tma/browser/tma_title_parser.h",
+      "path": "App/TMB/tma/browser/tma_title_parser.h",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1299,7 +1299,7 @@
       "sha256": "71f0c14daf3933b7419281296778c8ab17e4986adfbf954b4af6c3527cce4827"
     },
     {
-      "path": "App/TMA/tma/browser/tma_view.cc",
+      "path": "App/TMB/tma/browser/tma_view.cc",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1307,7 +1307,7 @@
       "sha256": "2aa2a0cf8db25475ef3ca905dbd2f99cdfa78106bbe02ae730356ef05c199147"
     },
     {
-      "path": "App/TMA/tma/browser/tma_view.h",
+      "path": "App/TMB/tma/browser/tma_view.h",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1315,7 +1315,7 @@
       "sha256": "3b1d6edb9e9862bbfcc05d5f5dea5e1ba2ee59631e8c1cf948994bdced36cd12"
     },
     {
-      "path": "App/TMA/tma/browser/tma_widget_delegate.cc",
+      "path": "App/TMB/tma/browser/tma_widget_delegate.cc",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1323,7 +1323,7 @@
       "sha256": "516cb17bb99f3d11b9340a3eb1cd4dc2a93c0c1cf0136f2ab61a102630c8399d"
     },
     {
-      "path": "App/TMA/tma/browser/tma_widget_delegate.h",
+      "path": "App/TMB/tma/browser/tma_widget_delegate.h",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1331,7 +1331,7 @@
       "sha256": "8e4fbf59978f2bb30018ef4a717f3eedf389f39154648dfaabf0aafc0e32c03c"
     },
     {
-      "path": "App/TMA/tma/BUILD.gn",
+      "path": "App/TMB/tma/BUILD.gn",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1339,7 +1339,7 @@
       "sha256": "91ab3db1a26311c478cbf4cd99eb987a6867b8ff62fdeabf2bd6c55217ff1508"
     },
     {
-      "path": "App/TMA/tma/tma_config.gni",
+      "path": "App/TMB/tma/tma_config.gni",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1347,7 +1347,7 @@
       "sha256": "54e3dfff995b735c45ffc26ada45e48e0ad5d5861e928d6672423321ba364ea3"
     },
     {
-      "path": "App/TMA/tma/tma_pak.gni",
+      "path": "App/TMB/tma/tma_pak.gni",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1355,7 +1355,7 @@
       "sha256": "7343afa4f12f71d26728463d244ad8c6fc03af652b90d81a57e1afbe91b3f487"
     },
     {
-      "path": "App/TMA/tma.conf",
+      "path": "App/TMB/tmb.conf",
       "app": "TMB",
       "scope": "source",
       "phase": "runtime",
@@ -1451,7 +1451,7 @@
       "sha256": "e3e80703d28921f04f8f50a0e62527d70b1ac6b216a64e21d527b56b7abab8fb"
     },
     {
-      "path": "App/TMC/tma.conf",
+      "path": "App/TMC/tmb.conf",
       "app": "TMC",
       "scope": "source",
       "phase": "runtime",
@@ -2131,7 +2131,7 @@
       "sha256": "146eef5695e2b13584ebfea740feea89155700a8bc1c8d21941709acd3f03539"
     },
     {
-      "path": "App/TMF/tma.conf",
+      "path": "App/TMF/tmb.conf",
       "app": "TMF",
       "scope": "source",
       "phase": "runtime",
@@ -2747,7 +2747,7 @@
       "sha256": "40491a99776416a45438d1b7080e41089c8c2624376cd1146786936ba3d720c0"
     },
     {
-      "path": "App/TML/tma.conf",
+      "path": "App/TML/tmb.conf",
       "app": "TML",
       "scope": "source",
       "phase": "runtime",
@@ -3475,7 +3475,7 @@
       "sha256": "8bdd852fca58eb21f43a548d8cf004c34a863be854cdf5c196f4167700f6d3e3"
     },
     {
-      "path": "App/TMS/tma.conf",
+      "path": "App/TMS/tmb.conf",
       "app": "TMS",
       "scope": "source",
       "phase": "runtime",
@@ -3963,7 +3963,7 @@
       "sha256": "041a9fac6138577e70a1bb937bceeb3a72c59d43921e3c9ab04dd22dd4e2c62f"
     },
     {
-      "path": "App/TMT/tma.conf",
+      "path": "App/TMT/tmb.conf",
       "app": "TMT",
       "scope": "source",
       "phase": "runtime",
@@ -4211,7 +4211,7 @@
       "sha256": "e0f7d32309519a3ad4111236b7d284a43705cd490999e2edf012d3c0e897d479"
     },
     {
-      "path": "App/TMV/tma.conf",
+      "path": "App/TMV/tmb.conf",
       "app": "TMV",
       "scope": "source",
       "phase": "runtime",
@@ -5831,22 +5831,22 @@
   ],
   "excluded": [
     {
-      "path": "App/TMA/.git",
+      "path": "App/TMB/.git",
       "scope": "source",
       "reason": "generated/dependency directory; packaged text audited separately where shipped"
     },
     {
-      "path": "App/TMA/assets/tmb/icons/tmb-product.icon",
+      "path": "App/TMB/assets/tmb/icons/tmb-product.icon",
       "scope": "source",
       "reason": "non-text artifact; behavior not inferred from binary strings"
     },
     {
-      "path": "App/TMA/browser-button-contrast-audit.md",
+      "path": "App/TMB/browser-button-contrast-audit.md",
       "scope": "source",
       "reason": "documentation excluded from URL inventory"
     },
     {
-      "path": "App/TMA/TMB_PENDING.md",
+      "path": "App/TMB/TMB_PENDING.md",
       "scope": "source",
       "reason": "documentation excluded from URL inventory"
     },
@@ -9306,11 +9306,11 @@
       "note": "Chromium checkout อยู่นอก workspace และไม่ได้แจกแจงทุก URL ที่ DEPS ของ revision นั้นอ้างถึง",
       "evidence": [
         {
-          "path": "App/TMA/scripts/setup_chromium.sh",
+          "path": "App/TMB/scripts/setup_chromium.sh",
           "line": 138
         },
         {
-          "path": "App/TMA/scripts/setup_chromium.sh",
+          "path": "App/TMB/scripts/setup_chromium.sh",
           "line": 30
         }
       ]
@@ -9323,7 +9323,7 @@
       "note": "ไม่สามารถคาดเดา host ก่อนผู้ใช้เปิดเว็บได้; ดู URL จริงที่พบในซอร์ส/นโยบายในตารางหลักฐาน",
       "evidence": [
         {
-          "path": "App/TMA/scripts/port_policy_tmb.sh",
+          "path": "App/TMB/scripts/port_policy_tmb.sh",
           "line": 71
         }
       ]
@@ -9336,7 +9336,7 @@
       "note": "ไฟล์นี้เป็น DEB ของ Google ที่ใช้ระหว่าง build",
       "evidence": [
         {
-          "path": "App/TMA/scripts/setup_widevine_tmb.sh",
+          "path": "App/TMB/scripts/setup_widevine_tmb.sh",
           "line": 41
         }
       ]
@@ -9344,7 +9344,7 @@
     {
       "app": "TMC",
       "category": "project source",
-      "value": "ซอร์สใน workspace: App/TMC และ App/TMA",
+      "value": "ซอร์สใน workspace: App/TMC และ App/TMB",
       "purpose": "Build จากซอร์สแอปใน checkout นี้/เชลล์ TMA ที่ใช้ร่วมกัน; ไม่พบ URL checkout source เฉพาะแอปใน build entrypoint ที่สแกน",
       "note": "แพ็กเกจระบบที่ต้องใช้ตอน build มาจาก Fedora/DNF; ดูส่วนแหล่ง RPM",
       "evidence": [
@@ -9357,7 +9357,7 @@
     {
       "app": "TMF",
       "category": "project source",
-      "value": "ซอร์สใน workspace: App/TMF และ App/TMA",
+      "value": "ซอร์สใน workspace: App/TMF และ App/TMB",
       "purpose": "Build จากซอร์สแอปใน checkout นี้/เชลล์ TMA ที่ใช้ร่วมกัน; ไม่พบ URL checkout source เฉพาะแอปใน build entrypoint ที่สแกน",
       "note": "แพ็กเกจระบบที่ต้องใช้ตอน build มาจาก Fedora/DNF; ดูส่วนแหล่ง RPM",
       "evidence": [
@@ -9370,7 +9370,7 @@
     {
       "app": "TMV",
       "category": "project source",
-      "value": "ซอร์สใน workspace: App/TMV และ App/TMA",
+      "value": "ซอร์สใน workspace: App/TMV และ App/TMB",
       "purpose": "Build จากซอร์สแอปใน checkout นี้/เชลล์ TMA ที่ใช้ร่วมกัน; ไม่พบ URL checkout source เฉพาะแอปใน build entrypoint ที่สแกน",
       "note": "แพ็กเกจระบบที่ต้องใช้ตอน build มาจาก Fedora/DNF; ดูส่วนแหล่ง RPM",
       "evidence": [
@@ -9725,7 +9725,7 @@
       "note": "เป็นค่าเริ่มต้น; พอร์ต/host อาจเปลี่ยนจาก config หรือ environment",
       "evidence": [
         {
-          "path": "App/TMC/tma.conf",
+          "path": "App/TMC/tmb.conf",
           "line": 5
         },
         {
@@ -9744,7 +9744,7 @@
       "note": "เป็นค่าเริ่มต้น; พอร์ต/host อาจเปลี่ยนจาก config หรือ environment",
       "evidence": [
         {
-          "path": "App/TMF/tma.conf",
+          "path": "App/TMF/tmb.conf",
           "line": 64
         },
         {
@@ -9763,7 +9763,7 @@
       "note": "เป็นค่าเริ่มต้น; พอร์ต/host อาจเปลี่ยนจาก config หรือ environment",
       "evidence": [
         {
-          "path": "App/TML/tma.conf",
+          "path": "App/TML/tmb.conf",
           "line": 64
         },
         {
@@ -9782,7 +9782,7 @@
       "note": "เป็นค่าเริ่มต้น; พอร์ต/host อาจเปลี่ยนจาก config หรือ environment",
       "evidence": [
         {
-          "path": "App/TMS/tma.conf",
+          "path": "App/TMS/tmb.conf",
           "line": 64
         },
         {
@@ -9801,7 +9801,7 @@
       "note": "เป็นค่าเริ่มต้น; พอร์ต/host อาจเปลี่ยนจาก config หรือ environment",
       "evidence": [
         {
-          "path": "App/TMT/tma.conf",
+          "path": "App/TMT/tmb.conf",
           "line": 64
         },
         {
@@ -9820,7 +9820,7 @@
       "note": "เป็นค่าเริ่มต้น; พอร์ต/host อาจเปลี่ยนจาก config หรือ environment",
       "evidence": [
         {
-          "path": "App/TMV/tma.conf",
+          "path": "App/TMV/tmb.conf",
           "line": 4
         },
         {
@@ -9839,7 +9839,7 @@
       "note": "ไม่สามารถระบุโดเมนทุกเว็บล่วงหน้า; กฎ port ไม่ใช่รายการโดเมนที่ติดต่อจริง",
       "evidence": [
         {
-          "path": "App/TMA/scripts/port_policy_tmb.sh",
+          "path": "App/TMB/scripts/port_policy_tmb.sh",
           "line": 71
         }
       ],
@@ -9854,7 +9854,7 @@
       "note": "",
       "evidence": [
         {
-          "path": "App/TMA/assets/tmb/settings_pages.html",
+          "path": "App/TMB/assets/tmb/settings_pages.html",
           "line": 15
         }
       ],
@@ -9869,7 +9869,7 @@
       "note": "แยกจากการเปิด TMB ตามปกติ",
       "evidence": [
         {
-          "path": "App/TMA/scripts/setup_widevine_tmb.sh",
+          "path": "App/TMB/scripts/setup_widevine_tmb.sh",
           "line": 41
         }
       ],
@@ -10569,11 +10569,11 @@
       "note": "เป็น network บนเครื่อง build; ไม่ใช่การติดตั้ง Minimal หรือการเปิดแอปทุกครั้ง",
       "evidence": [
         {
-          "path": "App/TMA/scripts/setup_chromium.sh",
+          "path": "App/TMB/scripts/setup_chromium.sh",
           "line": 138
         },
         {
-          "path": "App/TMA/scripts/setup_tmb.sh",
+          "path": "App/TMB/scripts/setup_tmb.sh",
           "line": 125
         }
       ],
@@ -10634,7 +10634,7 @@
       "role": "namespace",
       "value": "http://www.w3.org/2000/svg",
       "method": "",
-      "path": "App/TMA/assets/tmb/icons/tmb-24-mono.svg",
+      "path": "App/TMB/assets/tmb/icons/tmb-24-mono.svg",
       "line": 1,
       "column": 13
     },
@@ -10646,7 +10646,7 @@
       "role": "namespace",
       "value": "http://www.w3.org/2000/svg",
       "method": "",
-      "path": "App/TMA/assets/tmb/icons/tmb-24.svg",
+      "path": "App/TMB/assets/tmb/icons/tmb-24.svg",
       "line": 1,
       "column": 13
     },
@@ -10658,7 +10658,7 @@
       "role": "namespace",
       "value": "http://www.w3.org/2000/svg",
       "method": "",
-      "path": "App/TMA/assets/tmb/icons/tmb-favicon.svg",
+      "path": "App/TMB/assets/tmb/icons/tmb-favicon.svg",
       "line": 1,
       "column": 13
     },
@@ -10670,7 +10670,7 @@
       "role": "namespace",
       "value": "http://www.w3.org/2000/svg",
       "method": "",
-      "path": "App/TMA/assets/tmb/icons/tmb-mark.svg",
+      "path": "App/TMB/assets/tmb/icons/tmb-mark.svg",
       "line": 1,
       "column": 13
     },
@@ -10682,7 +10682,7 @@
       "role": "internal",
       "value": "tmb://settings/tmbPages",
       "method": "",
-      "path": "App/TMA/assets/tmb/settings_pages.html",
+      "path": "App/TMB/assets/tmb/settings_pages.html",
       "line": 15,
       "column": 6
     },
@@ -10694,7 +10694,7 @@
       "role": "internal",
       "value": "tmb://settings/",
       "method": "",
-      "path": "App/TMA/assets/tmb/settings_pages.html",
+      "path": "App/TMB/assets/tmb/settings_pages.html",
       "line": 32,
       "column": 18
     },
@@ -10706,7 +10706,7 @@
       "role": "internal",
       "value": "tmb://settings/",
       "method": "",
-      "path": "App/TMA/assets/tmb/settings_pages.html",
+      "path": "App/TMB/assets/tmb/settings_pages.html",
       "line": 32,
       "column": 35
     },
@@ -10718,7 +10718,7 @@
       "role": "internal",
       "value": "tmb://flags/",
       "method": "",
-      "path": "App/TMA/assets/tmb/settings_pages.html",
+      "path": "App/TMB/assets/tmb/settings_pages.html",
       "line": 33,
       "column": 18
     },
@@ -10730,7 +10730,7 @@
       "role": "internal",
       "value": "tmb://flags/",
       "method": "",
-      "path": "App/TMA/assets/tmb/settings_pages.html",
+      "path": "App/TMB/assets/tmb/settings_pages.html",
       "line": 33,
       "column": 32
     },
@@ -10742,7 +10742,7 @@
       "role": "internal",
       "value": "tmb://gpu/",
       "method": "",
-      "path": "App/TMA/assets/tmb/settings_pages.html",
+      "path": "App/TMB/assets/tmb/settings_pages.html",
       "line": 34,
       "column": 18
     },
@@ -10754,7 +10754,7 @@
       "role": "internal",
       "value": "tmb://gpu/",
       "method": "",
-      "path": "App/TMA/assets/tmb/settings_pages.html",
+      "path": "App/TMB/assets/tmb/settings_pages.html",
       "line": 34,
       "column": 30
     },
@@ -10766,7 +10766,7 @@
       "role": "internal",
       "value": "tmb://downloads/",
       "method": "",
-      "path": "App/TMA/assets/tmb/settings_pages.html",
+      "path": "App/TMB/assets/tmb/settings_pages.html",
       "line": 35,
       "column": 18
     },
@@ -10778,7 +10778,7 @@
       "role": "internal",
       "value": "tmb://downloads/",
       "method": "",
-      "path": "App/TMA/assets/tmb/settings_pages.html",
+      "path": "App/TMB/assets/tmb/settings_pages.html",
       "line": 35,
       "column": 36
     },
@@ -10790,7 +10790,7 @@
       "role": "internal",
       "value": "tmb://history/",
       "method": "",
-      "path": "App/TMA/assets/tmb/settings_pages.html",
+      "path": "App/TMB/assets/tmb/settings_pages.html",
       "line": 36,
       "column": 18
     },
@@ -10802,7 +10802,7 @@
       "role": "internal",
       "value": "tmb://history/",
       "method": "",
-      "path": "App/TMA/assets/tmb/settings_pages.html",
+      "path": "App/TMB/assets/tmb/settings_pages.html",
       "line": 36,
       "column": 34
     },
@@ -10814,7 +10814,7 @@
       "role": "internal",
       "value": "tmb://newtab/",
       "method": "",
-      "path": "App/TMA/assets/tmb/settings_pages.html",
+      "path": "App/TMB/assets/tmb/settings_pages.html",
       "line": 37,
       "column": 18
     },
@@ -10826,7 +10826,7 @@
       "role": "internal",
       "value": "tmb://newtab/",
       "method": "",
-      "path": "App/TMA/assets/tmb/settings_pages.html",
+      "path": "App/TMB/assets/tmb/settings_pages.html",
       "line": 37,
       "column": 33
     },
@@ -10838,7 +10838,7 @@
       "role": "candidate",
       "value": "https://1.1.1.1/dns-query",
       "method": "",
-      "path": "App/TMA/assets/tmb/settings_pages.html",
+      "path": "App/TMB/assets/tmb/settings_pages.html",
       "line": 47,
       "column": 144
     },
@@ -10849,7 +10849,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "youtube.com",
-      "path": "App/TMA/assets/tmb/youtube_shields.js",
+      "path": "App/TMB/assets/tmb/youtube_shields.js",
       "line": 34,
       "column": 25
     },
@@ -10860,7 +10860,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "youtube-nocookie.com",
-      "path": "App/TMA/assets/tmb/youtube_shields.js",
+      "path": "App/TMB/assets/tmb/youtube_shields.js",
       "line": 34,
       "column": 40
     },
@@ -10871,7 +10871,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "youtubekids.com",
-      "path": "App/TMA/assets/tmb/youtube_shields.js",
+      "path": "App/TMB/assets/tmb/youtube_shields.js",
       "line": 34,
       "column": 64
     },
@@ -10883,7 +10883,7 @@
       "role": "namespace",
       "value": "http://www.w3.org/2000/svg",
       "method": "",
-      "path": "App/TMA/browser.svg",
+      "path": "App/TMB/browser.svg",
       "line": 1,
       "column": 13
     },
@@ -10894,7 +10894,7 @@
       "type": "callsite",
       "role": "call-needs-context",
       "value": "if command -v curl >/dev/null 2>&1; then",
-      "path": "App/TMA/scripts/app_server_systemd.sh",
+      "path": "App/TMB/scripts/app_server_systemd.sh",
       "line": 11,
       "column": 1
     },
@@ -10905,7 +10905,7 @@
       "type": "callsite",
       "role": "call-needs-context",
       "value": "curl -fsS --max-time 1 \"$base\" >/dev/null 2>&1",
-      "path": "App/TMA/scripts/app_server_systemd.sh",
+      "path": "App/TMB/scripts/app_server_systemd.sh",
       "line": 12,
       "column": 1
     },
@@ -10916,7 +10916,7 @@
       "type": "callsite",
       "role": "call-needs-context",
       "value": "node -e 'fetch(process.argv[1],{signal:AbortSignal.timeout(1000)}).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))' \"$base\" >/dev/null 2>&1",
-      "path": "App/TMA/scripts/app_server_systemd.sh",
+      "path": "App/TMB/scripts/app_server_systemd.sh",
       "line": 15,
       "column": 1
     },
@@ -10928,7 +10928,7 @@
       "role": "internal",
       "value": "tmb://theme/current-channel-logo@1x|tmb://theme/IDR_PRODUCT_LOGO_32@1x|",
       "method": "",
-      "path": "App/TMA/scripts/brand_about_tmb.sh",
+      "path": "App/TMB/scripts/brand_about_tmb.sh",
       "line": 28,
       "column": 11
     },
@@ -10940,7 +10940,7 @@
       "role": "internal",
       "value": "tmb://theme/IDR_PRODUCT_LOGO_32@1x|",
       "method": "",
-      "path": "App/TMA/scripts/brand_about_tmb.sh",
+      "path": "App/TMB/scripts/brand_about_tmb.sh",
       "line": 28,
       "column": 47
     },
@@ -10952,7 +10952,7 @@
       "role": "internal",
       "value": "tmb://theme/current-channel-logo@2x|tmb://theme/IDR_PRODUCT_LOGO_32@2x|",
       "method": "",
-      "path": "App/TMA/scripts/brand_about_tmb.sh",
+      "path": "App/TMB/scripts/brand_about_tmb.sh",
       "line": 28,
       "column": 86
     },
@@ -10964,7 +10964,7 @@
       "role": "internal",
       "value": "tmb://theme/IDR_PRODUCT_LOGO_32@2x|",
       "method": "",
-      "path": "App/TMA/scripts/brand_about_tmb.sh",
+      "path": "App/TMB/scripts/brand_about_tmb.sh",
       "line": 28,
       "column": 122
     },
@@ -10975,7 +10975,7 @@
       "type": "callsite",
       "role": "comment",
       "value": "# false in this gclient -- so gn gen fails before anything is built. Branding",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 13,
       "column": 1
     },
@@ -10987,7 +10987,7 @@
       "role": "comment",
       "value": "chrome://version",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 27,
       "column": 47
     },
@@ -10999,7 +10999,7 @@
       "role": "comment",
       "value": "chrome://version",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 78,
       "column": 41
     },
@@ -11011,7 +11011,7 @@
       "role": "comment",
       "value": "chrome://version",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 108,
       "column": 23
     },
@@ -11022,7 +11022,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "clients2.google.com/cr/report",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 182,
       "column": 15
     },
@@ -11034,7 +11034,7 @@
       "role": "candidate",
       "value": "https://clients2",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 186,
       "column": 17
     },
@@ -11045,7 +11045,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "clients2.google.com/service/update2/crx",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 190,
       "column": 15
     },
@@ -11057,7 +11057,7 @@
       "role": "candidate",
       "value": "https://clients2",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 194,
       "column": 17
     },
@@ -11069,7 +11069,7 @@
       "role": "comment",
       "value": "chrome://settings/search",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 218,
       "column": 32
     },
@@ -11081,7 +11081,7 @@
       "role": "comment",
       "value": "chrome://settings/",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 234,
       "column": 59
     },
@@ -11093,7 +11093,7 @@
       "role": "internal",
       "value": "chrome://settings/search",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 274,
       "column": 54
     },
@@ -11105,7 +11105,7 @@
       "role": "candidate",
       "value": "https://safebrowsing.googleapis.com/v4",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 371,
       "column": 32
     },
@@ -11117,7 +11117,7 @@
       "role": "candidate",
       "value": "https://safebrowsing.googleapis.com/v5",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 372,
       "column": 32
     },
@@ -11129,7 +11129,7 @@
       "role": "candidate",
       "value": "https://safebrowsing.google.com/safebrowsing",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 379,
       "column": 6
     },
@@ -11141,7 +11141,7 @@
       "role": "candidate",
       "value": "http://www.gstatic.com/generate_204",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 386,
       "column": 32
     },
@@ -11153,7 +11153,7 @@
       "role": "candidate",
       "value": "http://connectivitycheck.gstatic.com/generate_204",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 388,
       "column": 6
     },
@@ -11165,7 +11165,7 @@
       "role": "candidate",
       "value": "https://safebrowsing.googleapis.com/v5/hashLists:batchGet",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 397,
       "column": 8
     },
@@ -11177,7 +11177,7 @@
       "role": "candidate",
       "value": "https://safebrowsing.google.com/safebrowsing/clientreport/realtime",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 408,
       "column": 8
     },
@@ -11189,7 +11189,7 @@
       "role": "candidate",
       "value": "https://safebrowsing.google.com/enterprise/url/report",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 416,
       "column": 19
     },
@@ -11201,7 +11201,7 @@
       "role": "candidate",
       "value": "https://enterprise-safebrowsing.googleapis.com/",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 421,
       "column": 23
     },
@@ -11213,7 +11213,7 @@
       "role": "candidate",
       "value": "https://clientservices.googleapis.com/chrome-variations/seed",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 430,
       "column": 6
     },
@@ -11225,7 +11225,7 @@
       "role": "candidate",
       "value": "http://clientservices.googleapis.com/chrome-variations/seed",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 436,
       "column": 6
     },
@@ -11237,7 +11237,7 @@
       "role": "candidate",
       "value": "https://update.googleapis.com/service/update2/json",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 444,
       "column": 6
     },
@@ -11249,7 +11249,7 @@
       "role": "candidate",
       "value": "http://update.googleapis.com/service/update2/json",
       "method": "",
-      "path": "App/TMA/scripts/brand_tmb.sh",
+      "path": "App/TMB/scripts/brand_tmb.sh",
       "line": 450,
       "column": 6
     },
@@ -11260,7 +11260,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "pubmatic.com",
-      "path": "App/TMA/scripts/check_shields_tmb.cjs",
+      "path": "App/TMB/scripts/check_shields_tmb.cjs",
       "line": 21,
       "column": 13
     },
@@ -11271,7 +11271,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "000webhost.com",
-      "path": "App/TMA/scripts/check_shields_tmb.cjs",
+      "path": "App/TMB/scripts/check_shields_tmb.cjs",
       "line": 22,
       "column": 11
     },
@@ -11282,7 +11282,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "pixel.byspotify.com",
-      "path": "App/TMA/scripts/check_shields_tmb.cjs",
+      "path": "App/TMB/scripts/check_shields_tmb.cjs",
       "line": 24,
       "column": 14
     },
@@ -11293,7 +11293,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "000webhost.com",
-      "path": "App/TMA/scripts/check_shields_tmb.cjs",
+      "path": "App/TMB/scripts/check_shields_tmb.cjs",
       "line": 25,
       "column": 14
     },
@@ -11304,7 +11304,7 @@
       "type": "callsite",
       "role": "call-needs-context",
       "value": "'const api=await fetch(\"/youtubei/v1/player\").then(r=>r.json());' +",
-      "path": "App/TMA/scripts/check_shields_tmb.cjs",
+      "path": "App/TMB/scripts/check_shields_tmb.cjs",
       "line": 48,
       "column": 1
     },
@@ -11315,7 +11315,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "youtube.com",
-      "path": "App/TMA/scripts/check_shields_tmb.cjs",
+      "path": "App/TMB/scripts/check_shields_tmb.cjs",
       "line": 79,
       "column": 20
     },
@@ -11326,7 +11326,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "youtube.com",
-      "path": "App/TMA/scripts/check_shields_tmb.cjs",
+      "path": "App/TMB/scripts/check_shields_tmb.cjs",
       "line": 91,
       "column": 49
     },
@@ -11337,7 +11337,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "youtube.com",
-      "path": "App/TMA/scripts/content_shields_tmb.sh",
+      "path": "App/TMB/scripts/content_shields_tmb.sh",
       "line": 176,
       "column": 54
     },
@@ -11348,7 +11348,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "youtube-nocookie.com",
-      "path": "App/TMA/scripts/content_shields_tmb.sh",
+      "path": "App/TMB/scripts/content_shields_tmb.sh",
       "line": 177,
       "column": 54
     },
@@ -11359,7 +11359,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "youtubekids.com",
-      "path": "App/TMA/scripts/content_shields_tmb.sh",
+      "path": "App/TMB/scripts/content_shields_tmb.sh",
       "line": 178,
       "column": 54
     },
@@ -11371,7 +11371,7 @@
       "role": "comment",
       "value": "tmb://flags",
       "method": "",
-      "path": "App/TMA/scripts/finalize_minimal_tmb.sh",
+      "path": "App/TMB/scripts/finalize_minimal_tmb.sh",
       "line": 525,
       "column": 68
     },
@@ -11383,7 +11383,7 @@
       "role": "namespace",
       "value": "http://www.w3.org/2000/svg",
       "method": "",
-      "path": "App/TMA/scripts/inline_app_branding.cjs",
+      "path": "App/TMB/scripts/inline_app_branding.cjs",
       "line": 9,
       "column": 18
     },
@@ -11394,7 +11394,7 @@
       "type": "callsite",
       "role": "comment",
       "value": "#   scripts/setup_chromium.sh   git, gclient, gn     (last two from depot_tools)",
-      "path": "App/TMA/scripts/install_deps.sh",
+      "path": "App/TMB/scripts/install_deps.sh",
       "line": 16,
       "column": 1
     },
@@ -11405,7 +11405,7 @@
       "type": "callsite",
       "role": "comment",
       "value": "# gclient and gn ship with depot_tools, which setup_chromium.sh installs",
-      "path": "App/TMA/scripts/install_deps.sh",
+      "path": "App/TMB/scripts/install_deps.sh",
       "line": 21,
       "column": 1
     },
@@ -11416,7 +11416,7 @@
       "type": "callsite",
       "role": "comment",
       "value": "#                   clang that `gclient runhooks` downloads into",
-      "path": "App/TMA/scripts/install_deps.sh",
+      "path": "App/TMB/scripts/install_deps.sh",
       "line": 33,
       "column": 1
     },
@@ -11427,7 +11427,7 @@
       "type": "callsite",
       "role": "comment",
       "value": "#   rpm, curl            Mandatory packages of the `@core` group (\"Smallest",
-      "path": "App/TMA/scripts/install_deps.sh",
+      "path": "App/TMB/scripts/install_deps.sh",
       "line": 86,
       "column": 1
     },
@@ -11438,7 +11438,7 @@
       "type": "callsite",
       "role": "call-needs-context",
       "value": "git          # fetch, gclient, pinning to the CHROMIUM_VERSION tag",
-      "path": "App/TMA/scripts/install_deps.sh",
+      "path": "App/TMB/scripts/install_deps.sh",
       "line": 100,
       "column": 1
     },
@@ -11449,7 +11449,7 @@
       "type": "callsite",
       "role": "comment",
       "value": "# through `gclient sync` plus the tag-pinning step, both of which call it.",
-      "path": "App/TMA/scripts/install_deps.sh",
+      "path": "App/TMB/scripts/install_deps.sh",
       "line": 127,
       "column": 1
     },
@@ -11461,7 +11461,7 @@
       "role": "internal",
       "value": "tmb://settings/",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb_extra.sh",
+      "path": "App/TMB/scripts/minimal_tmb_extra.sh",
       "line": 292,
       "column": 40
     },
@@ -11473,7 +11473,7 @@
       "role": "internal",
       "value": "tmb://settings/",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb_extra.sh",
+      "path": "App/TMB/scripts/minimal_tmb_extra.sh",
       "line": 294,
       "column": 38
     },
@@ -11485,7 +11485,7 @@
       "role": "internal",
       "value": "tmb://resources/js/cr.js",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb_extra.sh",
+      "path": "App/TMB/scripts/minimal_tmb_extra.sh",
       "line": 295,
       "column": 36
     },
@@ -11497,7 +11497,7 @@
       "role": "internal",
       "value": "tmb://theme/current-channel-logo|tmb://theme/tmb-product-logo|g",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 259,
       "column": 11
     },
@@ -11509,7 +11509,7 @@
       "role": "internal",
       "value": "tmb://theme/tmb-product-logo|g",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 259,
       "column": 44
     },
@@ -11521,7 +11521,7 @@
       "role": "internal",
       "value": "chrome://theme/current-channel-logo|tmb://theme/tmb-product-logo|g",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 259,
       "column": 78
     },
@@ -11533,7 +11533,7 @@
       "role": "internal",
       "value": "tmb://theme/tmb-product-logo|g",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 259,
       "column": 114
     },
@@ -11545,7 +11545,7 @@
       "role": "internal",
       "value": "chrome://|tmb://|g",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 284,
       "column": 41
     },
@@ -11557,7 +11557,7 @@
       "role": "internal",
       "value": "tmb://|g",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 284,
       "column": 51
     },
@@ -11569,7 +11569,7 @@
       "role": "internal",
       "value": "tmb://resources/mojo/skia/public/mojom/skcolor.mojom-webui.js",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 293,
       "column": 48
     },
@@ -11581,7 +11581,7 @@
       "role": "internal",
       "value": "tmb://resources/js/cr.js",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 293,
       "column": 115
     },
@@ -11593,7 +11593,7 @@
       "role": "internal",
       "value": "chrome://resources|",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 295,
       "column": 22
     },
@@ -11605,7 +11605,7 @@
       "role": "internal",
       "value": "tmb://settings/",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 312,
       "column": 149
     },
@@ -11617,7 +11617,7 @@
       "role": "internal",
       "value": "chrome://resources/",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 312,
       "column": 211
     },
@@ -11629,7 +11629,7 @@
       "role": "internal",
       "value": "tmb://resources/",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 312,
       "column": 234
     },
@@ -11641,7 +11641,7 @@
       "role": "internal",
       "value": "tmb://settings/",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 315,
       "column": 161
     },
@@ -11653,7 +11653,7 @@
       "role": "internal",
       "value": "chrome://resources/",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 315,
       "column": 200
     },
@@ -11665,7 +11665,7 @@
       "role": "internal",
       "value": "chrome://resources/",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 315,
       "column": 259
     },
@@ -11677,7 +11677,7 @@
       "role": "internal",
       "value": "tmb://resources/",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 315,
       "column": 282
     },
@@ -11689,7 +11689,7 @@
       "role": "internal",
       "value": "tmb://settings/",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 315,
       "column": 335
     },
@@ -11701,7 +11701,7 @@
       "role": "internal",
       "value": "tmb://resources/js/",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 315,
       "column": 448
     },
@@ -11713,7 +11713,7 @@
       "role": "comment",
       "value": "tmb://flags",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 401,
       "column": 27
     },
@@ -11725,7 +11725,7 @@
       "role": "internal",
       "value": "tmb://flags",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 404,
       "column": 122
     },
@@ -11737,7 +11737,7 @@
       "role": "candidate",
       "value": "https://1.1.1.1/dns-query",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 554,
       "column": 53
     },
@@ -11749,7 +11749,7 @@
       "role": "candidate",
       "value": "https://1.1.1.1/dns-query",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 561,
       "column": 58
     },
@@ -11761,7 +11761,7 @@
       "role": "comment",
       "value": "tmb://flags",
       "method": "",
-      "path": "App/TMA/scripts/minimal_tmb.sh",
+      "path": "App/TMB/scripts/minimal_tmb.sh",
       "line": 719,
       "column": 61
     },
@@ -11773,7 +11773,7 @@
       "role": "internal",
       "value": "tmb://resources/lit/v3_0/lit.rollup.js",
       "method": "",
-      "path": "App/TMA/scripts/orange_tmb.sh",
+      "path": "App/TMB/scripts/orange_tmb.sh",
       "line": 67,
       "column": 29
     },
@@ -11785,7 +11785,7 @@
       "role": "internal",
       "value": "tmb://settings/",
       "method": "",
-      "path": "App/TMA/scripts/patch-tmb-source.cjs",
+      "path": "App/TMB/scripts/patch-tmb-source.cjs",
       "line": 106,
       "column": 163
     },
@@ -11797,7 +11797,7 @@
       "role": "internal",
       "value": "tmb://flags/",
       "method": "",
-      "path": "App/TMA/scripts/patch-tmb-source.cjs",
+      "path": "App/TMB/scripts/patch-tmb-source.cjs",
       "line": 106,
       "column": 183
     },
@@ -11809,7 +11809,7 @@
       "role": "internal",
       "value": "tmb://gpu/",
       "method": "",
-      "path": "App/TMA/scripts/patch-tmb-source.cjs",
+      "path": "App/TMB/scripts/patch-tmb-source.cjs",
       "line": 106,
       "column": 200
     },
@@ -11821,7 +11821,7 @@
       "role": "internal",
       "value": "tmb://downloads/",
       "method": "",
-      "path": "App/TMA/scripts/patch-tmb-source.cjs",
+      "path": "App/TMB/scripts/patch-tmb-source.cjs",
       "line": 106,
       "column": 226
     },
@@ -11833,7 +11833,7 @@
       "role": "internal",
       "value": "tmb://history/",
       "method": "",
-      "path": "App/TMA/scripts/patch-tmb-source.cjs",
+      "path": "App/TMB/scripts/patch-tmb-source.cjs",
       "line": 106,
       "column": 247
     },
@@ -11845,7 +11845,7 @@
       "role": "internal",
       "value": "tmb://newtab/",
       "method": "",
-      "path": "App/TMA/scripts/patch-tmb-source.cjs",
+      "path": "App/TMB/scripts/patch-tmb-source.cjs",
       "line": 106,
       "column": 266
     },
@@ -11857,7 +11857,7 @@
       "role": "internal",
       "value": "tmb://downloads/",
       "method": "",
-      "path": "App/TMA/scripts/patch-tmb-source.cjs",
+      "path": "App/TMB/scripts/patch-tmb-source.cjs",
       "line": 138,
       "column": 103
     },
@@ -11869,7 +11869,7 @@
       "role": "comment",
       "value": "https://host:443",
       "method": "",
-      "path": "App/TMA/scripts/port_policy_tmb.sh",
+      "path": "App/TMB/scripts/port_policy_tmb.sh",
       "line": 4,
       "column": 5
     },
@@ -11881,7 +11881,7 @@
       "role": "internal",
       "value": "tmb://resources/js/assert.js",
       "method": "",
-      "path": "App/TMA/scripts/port_policy_tmb.sh",
+      "path": "App/TMB/scripts/port_policy_tmb.sh",
       "line": 364,
       "column": 23
     },
@@ -11893,7 +11893,7 @@
       "role": "internal",
       "value": "tmb://resources/js/assert.js",
       "method": "",
-      "path": "App/TMA/scripts/port_policy_tmb.sh",
+      "path": "App/TMB/scripts/port_policy_tmb.sh",
       "line": 367,
       "column": 23
     },
@@ -11905,7 +11905,7 @@
       "role": "internal",
       "value": "tmb://resources/js/cr.js",
       "method": "",
-      "path": "App/TMA/scripts/port_policy_tmb.sh",
+      "path": "App/TMB/scripts/port_policy_tmb.sh",
       "line": 368,
       "column": 32
     },
@@ -11917,7 +11917,7 @@
       "role": "internal",
       "value": "tmb://resources/js/cr.js",
       "method": "",
-      "path": "App/TMA/scripts/port_policy_tmb.sh",
+      "path": "App/TMB/scripts/port_policy_tmb.sh",
       "line": 370,
       "column": 53
     },
@@ -11929,7 +11929,7 @@
       "role": "internal",
       "value": "tmb://theme/IDR_PRODUCT_LOGO_32|tmb://theme/tmb-product-logo|g",
       "method": "",
-      "path": "App/TMA/scripts/prune_ui_tmb.sh",
+      "path": "App/TMB/scripts/prune_ui_tmb.sh",
       "line": 191,
       "column": 11
     },
@@ -11941,7 +11941,7 @@
       "role": "internal",
       "value": "tmb://theme/tmb-product-logo|g",
       "method": "",
-      "path": "App/TMA/scripts/prune_ui_tmb.sh",
+      "path": "App/TMB/scripts/prune_ui_tmb.sh",
       "line": 191,
       "column": 43
     },
@@ -11953,7 +11953,7 @@
       "role": "internal",
       "value": "chrome://theme/current-channel-logo|tmb://theme/tmb-product-logo|g",
       "method": "",
-      "path": "App/TMA/scripts/prune_ui_tmb.sh",
+      "path": "App/TMB/scripts/prune_ui_tmb.sh",
       "line": 195,
       "column": 15
     },
@@ -11965,7 +11965,7 @@
       "role": "internal",
       "value": "tmb://theme/tmb-product-logo|g",
       "method": "",
-      "path": "App/TMA/scripts/prune_ui_tmb.sh",
+      "path": "App/TMB/scripts/prune_ui_tmb.sh",
       "line": 195,
       "column": 51
     },
@@ -11977,7 +11977,7 @@
       "role": "internal",
       "value": "tmb://theme/current-channel-logo|tmb://theme/tmb-product-logo|g",
       "method": "",
-      "path": "App/TMA/scripts/prune_ui_tmb.sh",
+      "path": "App/TMB/scripts/prune_ui_tmb.sh",
       "line": 195,
       "column": 85
     },
@@ -11989,7 +11989,7 @@
       "role": "internal",
       "value": "tmb://theme/tmb-product-logo|g",
       "method": "",
-      "path": "App/TMA/scripts/prune_ui_tmb.sh",
+      "path": "App/TMB/scripts/prune_ui_tmb.sh",
       "line": 195,
       "column": 118
     },
@@ -12000,7 +12000,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "chrome.google.com/webstore",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 71,
       "column": 11
     },
@@ -12011,7 +12011,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "support.google.com",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 90,
       "column": 11
     },
@@ -12022,7 +12022,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "chrome.google.com/webstore",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 97,
       "column": 11
     },
@@ -12033,7 +12033,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "support.google.com/chrome_webstore",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 134,
       "column": 11
     },
@@ -12044,7 +12044,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "support.google.com/chrome_webstore",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 156,
       "column": 11
     },
@@ -12055,7 +12055,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "support.google.com/chrome/?p=bookmarks",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 181,
       "column": 11
     },
@@ -12067,7 +12067,7 @@
       "role": "candidate",
       "value": "https://safebrowsing.google.com/",
       "method": "",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 242,
       "column": 7
     },
@@ -12079,7 +12079,7 @@
       "role": "candidate",
       "value": "https://safebrowsing.google.com/safebrowsing/report_error/",
       "method": "",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 245,
       "column": 7
     },
@@ -12091,7 +12091,7 @@
       "role": "candidate",
       "value": "https://support.google.com/chrome/?p=passkeys",
       "method": "",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 248,
       "column": 7
     },
@@ -12102,7 +12102,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "chromewebstore.google.com",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 342,
       "column": 11
     },
@@ -12113,7 +12113,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "support.google.com",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 433,
       "column": 11
     },
@@ -12124,7 +12124,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "support.google.com",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 449,
       "column": 11
     },
@@ -12135,7 +12135,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "support.google.com",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 522,
       "column": 11
     },
@@ -12146,7 +12146,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "support.google.com",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 529,
       "column": 11
     },
@@ -12157,7 +12157,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "support.google.com",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 536,
       "column": 11
     },
@@ -12168,7 +12168,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "support.google.com",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 545,
       "column": 11
     },
@@ -12179,7 +12179,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "support.google.com",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 559,
       "column": 11
     },
@@ -12190,7 +12190,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "support.google.com/chrome/?p=passkeys",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 584,
       "column": 11
     },
@@ -12202,7 +12202,7 @@
       "role": "candidate",
       "value": "https://www.google.com/chrome/devices/chromecast/",
       "method": "",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 609,
       "column": 8
     },
@@ -12214,7 +12214,7 @@
       "role": "candidate",
       "value": "https://support.google.com/chromecast/",
       "method": "",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 610,
       "column": 8
     },
@@ -12225,7 +12225,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "www.google.com/chrome",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 656,
       "column": 11
     },
@@ -12236,7 +12236,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "support.google.com/chrome/?p=price_tracking_desktop",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 678,
       "column": 11
     },
@@ -12247,7 +12247,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "support.google.com",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 697,
       "column": 11
     },
@@ -12258,7 +12258,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "chromewebstore.google.com",
-      "path": "App/TMA/scripts/remove_google_ui_links_tmb.cjs",
+      "path": "App/TMB/scripts/remove_google_ui_links_tmb.cjs",
       "line": 779,
       "column": 11
     },
@@ -12270,7 +12270,7 @@
       "role": "candidate",
       "value": "https://support.google.com/chrome?p=rl_error",
       "method": "",
-      "path": "App/TMA/scripts/remove_redirect_loop_google_link_tmb.cjs",
+      "path": "App/TMB/scripts/remove_redirect_loop_google_link_tmb.cjs",
       "line": 54,
       "column": 4
     },
@@ -12282,7 +12282,7 @@
       "role": "patch-reference",
       "value": "chrome://version",
       "method": "",
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "line": 7,
       "column": 5
     },
@@ -12294,7 +12294,7 @@
       "role": "patch-reference",
       "value": "tmb://version",
       "method": "",
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "line": 7,
       "column": 27
     },
@@ -12306,7 +12306,7 @@
       "role": "patch-reference",
       "value": "chrome://settings",
       "method": "",
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "line": 8,
       "column": 5
     },
@@ -12318,7 +12318,7 @@
       "role": "patch-reference",
       "value": "tmb://settings",
       "method": "",
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "line": 8,
       "column": 27
     },
@@ -12330,7 +12330,7 @@
       "role": "patch-reference",
       "value": "chrome://resources",
       "method": "",
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "line": 9,
       "column": 5
     },
@@ -12342,7 +12342,7 @@
       "role": "patch-reference",
       "value": "tmb://resources",
       "method": "",
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "line": 9,
       "column": 27
     },
@@ -12354,7 +12354,7 @@
       "role": "patch-reference",
       "value": "chrome://resources/",
       "method": "",
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "line": 177,
       "column": 319
     },
@@ -12366,7 +12366,7 @@
       "role": "patch-reference",
       "value": "tmb://resources/",
       "method": "",
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "line": 178,
       "column": 118
     },
@@ -12378,7 +12378,7 @@
       "role": "patch-reference",
       "value": "chrome://resources/",
       "method": "",
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "line": 193,
       "column": 319
     },
@@ -12390,7 +12390,7 @@
       "role": "patch-reference",
       "value": "tmb://resources/",
       "method": "",
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "line": 194,
       "column": 118
     },
@@ -12402,7 +12402,7 @@
       "role": "patch-reference",
       "value": "chrome://|tmb://|g",
       "method": "",
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "line": 258,
       "column": 11
     },
@@ -12414,7 +12414,7 @@
       "role": "patch-reference",
       "value": "tmb://|g",
       "method": "",
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "line": 258,
       "column": 21
     },
@@ -12426,7 +12426,7 @@
       "role": "patch-reference",
       "value": "chrome://|u",
       "method": "",
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "line": 259,
       "column": 13
     },
@@ -12438,7 +12438,7 @@
       "role": "patch-reference",
       "value": "tmb://|g",
       "method": "",
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "line": 259,
       "column": 25
     },
@@ -12450,7 +12450,7 @@
       "role": "patch-reference",
       "value": "chrome://webui-test/",
       "method": "",
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "line": 273,
       "column": 61
     },
@@ -12462,7 +12462,7 @@
       "role": "patch-reference",
       "value": "chrome://|tmb://|g",
       "method": "",
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "line": 287,
       "column": 47
     },
@@ -12474,7 +12474,7 @@
       "role": "patch-reference",
       "value": "tmb://|g",
       "method": "",
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "line": 287,
       "column": 57
     },
@@ -12486,7 +12486,7 @@
       "role": "patch-reference",
       "value": "tmb://version",
       "method": "",
-      "path": "App/TMA/scripts/rename_scheme_tmb.sh",
+      "path": "App/TMB/scripts/rename_scheme_tmb.sh",
       "line": 297,
       "column": 21
     },
@@ -12497,7 +12497,7 @@
       "type": "callsite",
       "role": "comment",
       "value": "# at GN time. Fail here instead, before gclient sync downloads a tree that gn",
-      "path": "App/TMA/scripts/setup_chromium.sh",
+      "path": "App/TMB/scripts/setup_chromium.sh",
       "line": 30,
       "column": 1
     },
@@ -12508,7 +12508,7 @@
       "type": "callsite",
       "role": "comment",
       "value": "# that a bad config fails in under a second instead of after a gclient sync;",
-      "path": "App/TMA/scripts/setup_chromium.sh",
+      "path": "App/TMB/scripts/setup_chromium.sh",
       "line": 48,
       "column": 1
     },
@@ -12520,7 +12520,7 @@
       "role": "candidate",
       "value": "https://chromium.googlesource.com/chromium/tools/depot_tools.git",
       "method": "",
-      "path": "App/TMA/scripts/setup_chromium.sh",
+      "path": "App/TMB/scripts/setup_chromium.sh",
       "line": 138,
       "column": 13
     },
@@ -12531,7 +12531,7 @@
       "type": "callsite",
       "role": "call-needs-context",
       "value": "git clone https://chromium.googlesource.com/chromium/tools/depot_tools.git \\",
-      "path": "App/TMA/scripts/setup_chromium.sh",
+      "path": "App/TMB/scripts/setup_chromium.sh",
       "line": 138,
       "column": 1
     },
@@ -12542,7 +12542,7 @@
       "type": "callsite",
       "role": "call-needs-context",
       "value": "if [[ ! -e \"$CHROMIUM_SRC/.gclient\" && ! -e \"$(dirname \"$CHROMIUM_SRC\")/.gclient\" ]]; then",
-      "path": "App/TMA/scripts/setup_chromium.sh",
+      "path": "App/TMB/scripts/setup_chromium.sh",
       "line": 150,
       "column": 1
     },
@@ -12553,7 +12553,7 @@
       "type": "callsite",
       "role": "comment",
       "value": "# gclient sync is idempotent and resumes from where it stopped, so retrying a",
-      "path": "App/TMA/scripts/setup_chromium.sh",
+      "path": "App/TMB/scripts/setup_chromium.sh",
       "line": 182,
       "column": 1
     },
@@ -12564,7 +12564,7 @@
       "type": "callsite",
       "role": "call-needs-context",
       "value": "log \"gclient sync --no-history --jobs=4\"",
-      "path": "App/TMA/scripts/setup_chromium.sh",
+      "path": "App/TMB/scripts/setup_chromium.sh",
       "line": 186,
       "column": 1
     },
@@ -12575,7 +12575,7 @@
       "type": "callsite",
       "role": "call-needs-context",
       "value": "(cd \"$(dirname \"$CHROMIUM_SRC\")\" && tma_retry 3 60 'gclient sync' gclient sync --no-history --jobs=4) || sync_status=$?",
-      "path": "App/TMA/scripts/setup_chromium.sh",
+      "path": "App/TMB/scripts/setup_chromium.sh",
       "line": 188,
       "column": 1
     },
@@ -12586,7 +12586,7 @@
       "type": "callsite",
       "role": "comment",
       "value": "*) die \"gclient sync failed after 3 attempts\" ;;",
-      "path": "App/TMA/scripts/setup_chromium.sh",
+      "path": "App/TMB/scripts/setup_chromium.sh",
       "line": 192,
       "column": 1
     },
@@ -12597,7 +12597,7 @@
       "type": "callsite",
       "role": "comment",
       "value": "#   internal/icons and two other directories that exist in this gclient but are",
-      "path": "App/TMA/scripts/setup_tmb.sh",
+      "path": "App/TMB/scripts/setup_tmb.sh",
       "line": 17,
       "column": 1
     },
@@ -12609,7 +12609,7 @@
       "role": "candidate",
       "value": "https://chromium.googlesource.com/chromium/tools/depot_tools.git",
       "method": "",
-      "path": "App/TMA/scripts/setup_tmb.sh",
+      "path": "App/TMB/scripts/setup_tmb.sh",
       "line": 76,
       "column": 13
     },
@@ -12620,7 +12620,7 @@
       "type": "callsite",
       "role": "call-needs-context",
       "value": "git clone https://chromium.googlesource.com/chromium/tools/depot_tools.git \\",
-      "path": "App/TMA/scripts/setup_tmb.sh",
+      "path": "App/TMB/scripts/setup_tmb.sh",
       "line": 76,
       "column": 1
     },
@@ -12631,7 +12631,7 @@
       "type": "callsite",
       "role": "comment",
       "value": "# .gclient and friends live one level above src/ and name the solution; a",
-      "path": "App/TMA/scripts/setup_tmb.sh",
+      "path": "App/TMB/scripts/setup_tmb.sh",
       "line": 98,
       "column": 1
     },
@@ -12642,7 +12642,7 @@
       "type": "callsite",
       "role": "call-needs-context",
       "value": "for f in .gclient .gclient_entries .gclient_previous_sync_commits \\",
-      "path": "App/TMA/scripts/setup_tmb.sh",
+      "path": "App/TMB/scripts/setup_tmb.sh",
       "line": 100,
       "column": 1
     },
@@ -12653,7 +12653,7 @@
       "type": "callsite",
       "role": "comment",
       "value": "# gclient sync, and TMB patch steps below then prepare this new source tree.",
-      "path": "App/TMA/scripts/setup_tmb.sh",
+      "path": "App/TMB/scripts/setup_tmb.sh",
       "line": 125,
       "column": 1
     },
@@ -12664,7 +12664,7 @@
       "type": "callsite",
       "role": "call-needs-context",
       "value": "log \"gclient sync --no-history --jobs=4\"",
-      "path": "App/TMA/scripts/setup_tmb.sh",
+      "path": "App/TMB/scripts/setup_tmb.sh",
       "line": 157,
       "column": 1
     },
@@ -12675,7 +12675,7 @@
       "type": "callsite",
       "role": "call-needs-context",
       "value": "(cd \"$TMB_PARENT\" && tma_retry 3 60 'gclient sync' gclient sync --no-history --jobs=4) || sync_status=$?",
-      "path": "App/TMA/scripts/setup_tmb.sh",
+      "path": "App/TMB/scripts/setup_tmb.sh",
       "line": 159,
       "column": 1
     },
@@ -12686,7 +12686,7 @@
       "type": "callsite",
       "role": "comment",
       "value": "*) die \"gclient sync failed after 3 attempts\" ;;",
-      "path": "App/TMA/scripts/setup_tmb.sh",
+      "path": "App/TMB/scripts/setup_tmb.sh",
       "line": 163,
       "column": 1
     },
@@ -12697,7 +12697,7 @@
       "type": "callsite",
       "role": "comment",
       "value": "# and gclient sync. Keep every source edit in these idempotent command scripts:",
-      "path": "App/TMA/scripts/setup_tmb.sh",
+      "path": "App/TMB/scripts/setup_tmb.sh",
       "line": 168,
       "column": 1
     },
@@ -12708,7 +12708,7 @@
       "type": "callsite",
       "role": "comment",
       "value": "# and are reapplied after a fresh clone, pin, or gclient sync.",
-      "path": "App/TMA/scripts/setup_tmb.sh",
+      "path": "App/TMB/scripts/setup_tmb.sh",
       "line": 182,
       "column": 1
     },
@@ -12719,7 +12719,7 @@
       "type": "callsite",
       "role": "call-needs-context",
       "value": "for command in curl ar tar xz; do command -v \"$command\" >/dev/null || { printf 'Widevine setup requires %s.\\n' \"$command\" >&2; exit 1; }; done",
-      "path": "App/TMA/scripts/setup_widevine_tmb.sh",
+      "path": "App/TMB/scripts/setup_widevine_tmb.sh",
       "line": 36,
       "column": 1
     },
@@ -12730,7 +12730,7 @@
       "type": "callsite",
       "role": "call-needs-context",
       "value": "curl --fail --location --proto '=https' --tlsv1.2 --retry 3 \\",
-      "path": "App/TMA/scripts/setup_widevine_tmb.sh",
+      "path": "App/TMB/scripts/setup_widevine_tmb.sh",
       "line": 39,
       "column": 1
     },
@@ -12742,7 +12742,7 @@
       "role": "candidate",
       "value": "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb",
       "method": "",
-      "path": "App/TMA/scripts/setup_widevine_tmb.sh",
+      "path": "App/TMB/scripts/setup_widevine_tmb.sh",
       "line": 41,
       "column": 5
     },
@@ -12754,7 +12754,7 @@
       "role": "patch-reference",
       "value": "https://download-protection.disabled.invalid/",
       "method": "",
-      "path": "App/TMA/scripts/silence_download_protection_tmb.sh",
+      "path": "App/TMB/scripts/silence_download_protection_tmb.sh",
       "line": 27,
       "column": 104
     },
@@ -12765,7 +12765,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "model-quality.disabled.invalid",
-      "path": "App/TMA/scripts/silence_model_quality_logs_tmb.sh",
+      "path": "App/TMB/scripts/silence_model_quality_logs_tmb.sh",
       "line": 11,
       "column": 13
     },
@@ -12777,7 +12777,7 @@
       "role": "patch-reference",
       "value": "https://model-quality.disabled.invalid/",
       "method": "",
-      "path": "App/TMA/scripts/silence_model_quality_logs_tmb.sh",
+      "path": "App/TMB/scripts/silence_model_quality_logs_tmb.sh",
       "line": 18,
       "column": 160
     },
@@ -12788,7 +12788,7 @@
       "type": "host-reference",
       "role": "host-needs-context",
       "value": "safe-search.disabled.invalid",
-      "path": "App/TMA/scripts/silence_safe_search_stub_tmb.sh",
+      "path": "App/TMB/scripts/silence_safe_search_stub_tmb.sh",
       "line": 11,
       "column": 13
     },
@@ -12800,7 +12800,7 @@
       "role": "patch-reference",
       "value": "https://safesearch.googleapis.com/v1:classify",
       "method": "",
-      "path": "App/TMA/scripts/silence_safe_search_stub_tmb.sh",
+      "path": "App/TMB/scripts/silence_safe_search_stub_tmb.sh",
       "line": 14,
       "column": 11
     },
@@ -12812,7 +12812,7 @@
       "role": "patch-reference",
       "value": "https://safesearch.googleapis.com/v1:classify|https://safe-search.disabled.invalid/v1:classify|",
       "method": "",
-      "path": "App/TMA/scripts/silence_safe_search_stub_tmb.sh",
+      "path": "App/TMB/scripts/silence_safe_search_stub_tmb.sh",
       "line": 18,
       "column": 11
     },
@@ -12824,7 +12824,7 @@
       "role": "patch-reference",
       "value": "https://safe-search.disabled.invalid/v1:classify|",
       "method": "",
-      "path": "App/TMA/scripts/silence_safe_search_stub_tmb.sh",
+      "path": "App/TMB/scripts/silence_safe_search_stub_tmb.sh",
       "line": 18,
       "column": 57
     },
@@ -12836,7 +12836,7 @@
       "role": "patch-reference",
       "value": "https://content-autofill.googleapis.com/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 95,
       "column": 58
     },
@@ -12848,7 +12848,7 @@
       "role": "patch-reference",
       "value": "https://safebrowsing.google.com/safebrowsing/clientreport/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 113,
       "column": 56
     },
@@ -12860,7 +12860,7 @@
       "role": "patch-reference",
       "value": "https://sctauditing-pa.googleapis.com/v1/knownscts/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 113,
       "column": 201
     },
@@ -12872,7 +12872,7 @@
       "role": "patch-reference",
       "value": "https://www.google.com/search/warmup.html",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 119,
       "column": 68
     },
@@ -12884,7 +12884,7 @@
       "role": "patch-reference",
       "value": "https://sb-ssl.google.com/safebrowsing/clientreport/phishing",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 125,
       "column": 8
     },
@@ -12896,7 +12896,7 @@
       "role": "patch-reference",
       "value": "https://sb-ssl.google.com/safebrowsing/clientreport/download",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 131,
       "column": 8
     },
@@ -12908,7 +12908,7 @@
       "role": "patch-reference",
       "value": "https://download-protection.disabled.invalid/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 132,
       "column": 8
     },
@@ -12920,7 +12920,7 @@
       "role": "patch-reference",
       "value": "https://download-protection.disabled.invalid/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 133,
       "column": 8
     },
@@ -12932,7 +12932,7 @@
       "role": "patch-reference",
       "value": "https://sb-ssl.google.com/safebrowsing/clientreport/login",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 137,
       "column": 8
     },
@@ -12944,7 +12944,7 @@
       "role": "patch-reference",
       "value": "https://sb-ssl.google.com/safebrowsing/clientreport/incident",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 143,
       "column": 8
     },
@@ -12956,7 +12956,7 @@
       "role": "patch-reference",
       "value": "https://safebrowsing.google.com/safebrowsing/clientreport/crx-telemetry",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 149,
       "column": 8
     },
@@ -12968,7 +12968,7 @@
       "role": "patch-reference",
       "value": "https://safebrowsing.google.com/safebrowsing/uploads/scan",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 155,
       "column": 8
     },
@@ -12980,7 +12980,7 @@
       "role": "patch-reference",
       "value": "https://safebrowsing.google.com/safebrowsing/uploads/consumer",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 161,
       "column": 8
     },
@@ -12992,7 +12992,7 @@
       "role": "patch-reference",
       "value": "https://ohttp-relay-safebrowsing-chrome.google.fastly-edge.com/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 167,
       "column": 8
     },
@@ -13004,7 +13004,7 @@
       "role": "patch-reference",
       "value": "https://www.gstatic.com/ohttp_gateway/hpke_public_keys/v1/sbc_prod",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 173,
       "column": 8
     },
@@ -13016,7 +13016,7 @@
       "role": "patch-reference",
       "value": "https://optimizationguide-pa.googleapis.com/v1:GetHints",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 179,
       "column": 8
     },
@@ -13028,7 +13028,7 @@
       "role": "patch-reference",
       "value": "https://optimizationguide-pa.googleapis.com/v1:GetModels",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 185,
       "column": 8
     },
@@ -13040,7 +13040,7 @@
       "role": "patch-reference",
       "value": "https://clients2.google.com/cr/report",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 191,
       "column": 8
     },
@@ -13052,7 +13052,7 @@
       "role": "patch-reference",
       "value": "https://clients2.google.com/cr/staging_report",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 197,
       "column": 8
     },
@@ -13064,7 +13064,7 @@
       "role": "patch-reference",
       "value": "https://android.clients.google.com/checkin",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 203,
       "column": 8
     },
@@ -13076,7 +13076,7 @@
       "role": "patch-reference",
       "value": "https://android.clients.google.com/c2dm/register3",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 209,
       "column": 8
     },
@@ -13088,7 +13088,7 @@
       "role": "patch-reference",
       "value": "https://passwordsleakcheck-pa.googleapis.com/v1/leaks:lookupSingle",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 215,
       "column": 8
     },
@@ -13100,7 +13100,7 @@
       "role": "patch-reference",
       "value": "https://versionhistory.googleapis.com/v1/chrome/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 227,
       "column": 49
     },
@@ -13112,7 +13112,7 @@
       "role": "patch-reference",
       "value": "https://chromewebstore.googleapis.com/v2/items/-/storeMetadata:batchGet",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 233,
       "column": 8
     },
@@ -13124,7 +13124,7 @@
       "role": "patch-reference",
       "value": "https://chromereporting-pa.googleapis.com/v1/events",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 239,
       "column": 8
     },
@@ -13136,7 +13136,7 @@
       "role": "patch-reference",
       "value": "https://chromereporting-pa.googleapis.com/v1/record",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 245,
       "column": 8
     },
@@ -13148,7 +13148,7 @@
       "role": "patch-reference",
       "value": "https://webpermissionpredictions.googleapis.com/v1:generatePredictions",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 251,
       "column": 8
     },
@@ -13160,7 +13160,7 @@
       "role": "patch-reference",
       "value": "https://www.google.com/chrome/hats/index_m129.html",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 257,
       "column": 8
     },
@@ -13172,7 +13172,7 @@
       "role": "patch-reference",
       "value": "http://dns-tunnel-check.googlezip.net/connect",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 263,
       "column": 8
     },
@@ -13184,7 +13184,7 @@
       "role": "patch-reference",
       "value": "http://tls-tunnel-check.googlezip.net/connect",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 269,
       "column": 8
     },
@@ -13196,7 +13196,7 @@
       "role": "patch-reference",
       "value": "https://tunnel.googlezip.net/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 275,
       "column": 8
     },
@@ -13208,7 +13208,7 @@
       "role": "patch-reference",
       "value": "https://dns.google/resolve?type=txt&do=1&name=",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 281,
       "column": 8
     },
@@ -13220,7 +13220,7 @@
       "role": "patch-reference",
       "value": "https://safesearch.googleapis.com/v1:classify",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 287,
       "column": 8
     },
@@ -13232,7 +13232,7 @@
       "role": "patch-reference",
       "value": "https://ckintersect-pa.googleapis.com/v1/intersect/pixels",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 293,
       "column": 8
     },
@@ -13244,7 +13244,7 @@
       "role": "patch-reference",
       "value": "https://ckintersect-pa.googleapis.com/v1/intersect/langs",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 299,
       "column": 8
     },
@@ -13256,7 +13256,7 @@
       "role": "patch-reference",
       "value": "https://clients3.google.com",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 305,
       "column": 8
     },
@@ -13268,7 +13268,7 @@
       "role": "patch-reference",
       "value": "https://www.gstatic.com/chrome-wallpaper-search/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 311,
       "column": 8
     },
@@ -13280,7 +13280,7 @@
       "role": "patch-reference",
       "value": "https://www.gstatic.com/chrome/profile_avatars/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 317,
       "column": 8
     },
@@ -13292,7 +13292,7 @@
       "role": "patch-reference",
       "value": "https://www.google.com/chrome/whats-new/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 323,
       "column": 8
     },
@@ -13304,7 +13304,7 @@
       "role": "patch-reference",
       "value": "https://chromemodelquality-pa.googleapis.com/v1:LogAiData",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 329,
       "column": 8
     },
@@ -13316,7 +13316,7 @@
       "role": "patch-reference",
       "value": "https://model-quality.disabled.invalid/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 330,
       "column": 8
     },
@@ -13328,7 +13328,7 @@
       "role": "patch-reference",
       "value": "https://model-quality.disabled.invalid/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 331,
       "column": 8
     },
@@ -13340,7 +13340,7 @@
       "role": "patch-reference",
       "value": "https://aida.googleapis.com",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 335,
       "column": 8
     },
@@ -13352,7 +13352,7 @@
       "role": "patch-reference",
       "value": "https://aida.googleapis.com/v1/aida:doConversation",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 341,
       "column": 72
     },
@@ -13364,7 +13364,7 @@
       "role": "patch-reference",
       "value": "https://aida.googleapis.com/v1/aida:completeCode",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 341,
       "column": 191
     },
@@ -13376,7 +13376,7 @@
       "role": "patch-reference",
       "value": "https://aida.googleapis.com/v1:registerClientEvent",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 341,
       "column": 315
     },
@@ -13388,7 +13388,7 @@
       "role": "patch-reference",
       "value": "https://safebrowsing.google.com/safebrowsing/uploads/scan",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 347,
       "column": 9
     },
@@ -13400,7 +13400,7 @@
       "role": "patch-reference",
       "value": "https://scan.webprotect-us.goog/uploads",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 347,
       "column": 78
     },
@@ -13412,7 +13412,7 @@
       "role": "patch-reference",
       "value": "https://scan.webprotect-eu.goog/uploads",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 347,
       "column": 129
     },
@@ -13424,7 +13424,7 @@
       "role": "patch-reference",
       "value": "https://safebrowsing.google.com/safebrowsing/uploads/scan",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 353,
       "column": 15
     },
@@ -13436,7 +13436,7 @@
       "role": "patch-reference",
       "value": "https://transparencyreport.google.com/safe-browsing/search?url=%s",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 359,
       "column": 142
     },
@@ -13448,7 +13448,7 @@
       "role": "patch-reference",
       "value": "https://safebrowsing.google.com/safebrowsing/report_error/?url=%s",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 373,
       "column": 52
     },
@@ -13460,7 +13460,7 @@
       "role": "patch-reference",
       "value": "https://safebrowsing.google.com/safebrowsing/uploads/chrome",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 387,
       "column": 8
     },
@@ -13472,7 +13472,7 @@
       "role": "patch-reference",
       "value": "https://sb-ssl.google.com/safebrowsing/clientreport/chrome-reset",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 393,
       "column": 8
     },
@@ -13484,7 +13484,7 @@
       "role": "patch-reference",
       "value": "https://history.google.com/history/api/lookup?client=aesb",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 399,
       "column": 8
     },
@@ -13496,7 +13496,7 @@
       "role": "patch-reference",
       "value": "https://history.google.com/history/api/lookup?client=chrome",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 405,
       "column": 8
     },
@@ -13508,7 +13508,7 @@
       "role": "patch-reference",
       "value": "https://history.google.com/history/api/delete?client=chrome",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 411,
       "column": 8
     },
@@ -13520,7 +13520,7 @@
       "role": "patch-reference",
       "value": "https://footprints-pa.googleapis.com/v1/read_chrome_history",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 417,
       "column": 8
     },
@@ -13532,7 +13532,7 @@
       "role": "patch-reference",
       "value": "https://footprints-pa.googleapis.com/v1/delete_chrome_history",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 423,
       "column": 8
     },
@@ -13544,7 +13544,7 @@
       "role": "patch-reference",
       "value": "https://clients4.google.com/chrome-sync",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 429,
       "column": 8
     },
@@ -13556,7 +13556,7 @@
       "role": "patch-reference",
       "value": "https://clients4.google.com/chrome-sync/dev",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 435,
       "column": 8
     },
@@ -13568,7 +13568,7 @@
       "role": "patch-reference",
       "value": "https://appsitemsuggest-pa.googleapis.com/v1/items",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 441,
       "column": 8
     },
@@ -13580,7 +13580,7 @@
       "role": "patch-reference",
       "value": "https://redirector.gvt1.com/edgedl/chrome/dict/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 447,
       "column": 8
     },
@@ -13592,7 +13592,7 @@
       "role": "patch-reference",
       "value": "http://clients2.google.com/time/1/current",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 453,
       "column": 43
     },
@@ -13604,7 +13604,7 @@
       "role": "patch-reference",
       "value": "https://www.gstatic.com/chrome/intelligence/assist/ranker/models/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 459,
       "column": 87
     },
@@ -13616,7 +13616,7 @@
       "role": "patch-reference",
       "value": "https://www.gstatic.com/chrome/intelligence/assist/ranker/models/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 465,
       "column": 85
     },
@@ -13628,7 +13628,7 @@
       "role": "patch-reference",
       "value": "https://www.gstatic.com/chrome/intelligence/assist/ranker/models/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 465,
       "column": 282
     },
@@ -13640,7 +13640,7 @@
       "role": "patch-reference",
       "value": "https://translate-pa.googleapis.com/v1/translateHtml",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 471,
       "column": 53
     },
@@ -13652,7 +13652,7 @@
       "role": "patch-reference",
       "value": "https://translate-pa.eu.rep.googleapis.com/v1/translateHtml",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 471,
       "column": 159
     },
@@ -13664,7 +13664,7 @@
       "role": "patch-reference",
       "value": "https://translate-pa.us.rep.googleapis.com/v1/translateHtml",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 471,
       "column": 272
     },
@@ -13676,7 +13676,7 @@
       "role": "patch-reference",
       "value": "https://translate-pa.googleapis.com/v1/supportedLanguages",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 477,
       "column": 8
     },
@@ -13688,7 +13688,7 @@
       "role": "patch-reference",
       "value": "https://clients2.google.com/cr/report",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 483,
       "column": 45
     },
@@ -13700,7 +13700,7 @@
       "role": "patch-reference",
       "value": "https://clients2.google.com/cr/report",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 489,
       "column": 45
     },
@@ -13712,7 +13712,7 @@
       "role": "patch-reference",
       "value": "https://footprints-pa.googleapis.com/v1/get_facs",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 495,
       "column": 44
     },
@@ -13724,7 +13724,7 @@
       "role": "patch-reference",
       "value": "https://footprints-pa.googleapis.com/v1/update_activity_controls_settings",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 495,
       "column": 138
     },
@@ -13736,7 +13736,7 @@
       "role": "patch-reference",
       "value": "https://footprints-pa.googleapis.com/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 495,
       "column": 274
     },
@@ -13748,7 +13748,7 @@
       "role": "patch-reference",
       "value": "https://history.google.com/history/api/lookup?client=web_app",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 501,
       "column": 58
     },
@@ -13760,7 +13760,7 @@
       "role": "patch-reference",
       "value": "https://footprints-pa.googleapis.com/v1/get_facs",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 501,
       "column": 175
     },
@@ -13772,7 +13772,7 @@
       "role": "patch-reference",
       "value": "https://chromereporting-pa.googleapis.com/v1/events",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 507,
       "column": 73
     },
@@ -13784,7 +13784,7 @@
       "role": "patch-reference",
       "value": "https://content-autofill.googleapis.com",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 513,
       "column": 33
     },
@@ -13796,7 +13796,7 @@
       "role": "patch-reference",
       "value": "https://translate.googleapis.com",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 519,
       "column": 103
     },
@@ -13808,7 +13808,7 @@
       "role": "patch-reference",
       "value": "https://translate.google.com",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 519,
       "column": 148
     },
@@ -13820,7 +13820,7 @@
       "role": "patch-reference",
       "value": "https://translate.googleapis.com",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 525,
       "column": 33
     },
@@ -13832,7 +13832,7 @@
       "role": "patch-reference",
       "value": "https://translate.google.com",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 525,
       "column": 78
     },
@@ -13844,7 +13844,7 @@
       "role": "patch-reference",
       "value": "https://translate.googleapis.com/",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 576,
       "column": 39
     },
@@ -13856,7 +13856,7 @@
       "role": "patch-reference",
       "value": "https://translate.googleapis.com/translate_a/element.js",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 582,
       "column": 56
     },
@@ -13868,7 +13868,7 @@
       "role": "patch-reference",
       "value": "https://www.google.com/speech-api/full-duplex/v1",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 690,
       "column": 47
     },
@@ -13880,7 +13880,7 @@
       "role": "patch-reference",
       "value": "https://www.googleapis.com/geolocation/v1/geolocate",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 696,
       "column": 52
     },
@@ -13892,7 +13892,7 @@
       "role": "patch-reference",
       "value": "https://www.gstatic.com/chrome/autofill/password_generation_specs/%d/%s",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 702,
       "column": 128
     },
@@ -13904,7 +13904,7 @@
       "role": "patch-reference",
       "value": "https://t1.gstatic.com/faviconV2",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 708,
       "column": 51
     },
@@ -13916,7 +13916,7 @@
       "role": "patch-reference",
       "value": "https://www.gstatic.com/images/branding/product/1x/play_apps_32dp.png",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 714,
       "column": 52
     },
@@ -13928,7 +13928,7 @@
       "role": "patch-reference",
       "value": "https://t0.gstatic.com/faviconV2",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 720,
       "column": 42
     },
@@ -13940,7 +13940,7 @@
       "role": "patch-reference",
       "value": "https://translation.googleapis.com/language/translate/v2?key=%s",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 726,
       "column": 46
     },
@@ -13952,7 +13952,7 @@
       "role": "patch-reference",
       "value": "https://www.gstatic.com/diner/chrome/atp_loading.html",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 732,
       "column": 56
     },
@@ -13964,7 +13964,7 @@
       "role": "patch-reference",
       "value": "https://www.gstatic.com/diner/chrome/atp_loading.html",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 738,
       "column": 56
     },
@@ -13976,7 +13976,7 @@
       "role": "patch-reference",
       "value": "https://fonts.googleapis.com/css?family=",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 744,
       "column": 151
     },
@@ -13988,7 +13988,7 @@
       "role": "patch-reference",
       "value": "https://www.google.com/speech-api/v2/synthesize?",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 750,
       "column": 29
     },
@@ -14000,7 +14000,7 @@
       "role": "patch-reference",
       "value": "https://www.google.com/speech-api/v2/synthesize?",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 756,
       "column": 46
     },
@@ -14012,7 +14012,7 @@
       "role": "patch-reference",
       "value": "https://fonts.googleapis.com/css?family=Roboto",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 762,
       "column": 20
     },
@@ -14024,7 +14024,7 @@
       "role": "patch-reference",
       "value": "https://fonts.googleapis.com/css2?family=Lexend&family=Roboto&display=block",
       "method": "",
-      "path": "App/TMA/scripts/silence_tmb.sh",
+      "path": "App/TMB/scripts/silence_tmb.sh",
       "line": 768,
       "column": 21
     },
@@ -14035,7 +14035,7 @@
       "type": "callsite",
       "role": "comment",
       "value": "# the VM's live percentage lines (Ninja/CMake \"[ 51%] Building ...\", git clone,",
-      "path": "App/TMA/scripts/tma_ui.sh",
+      "path": "App/TMB/scripts/tma_ui.sh",
       "line": 184,
       "column": 1
     },
@@ -14046,7 +14046,7 @@
       "type": "callsite",
       "role": "comment",
       "value": "# Carriage-return progress (mksquashfs -progress, git clone, dnf) rewrites",
-      "path": "App/TMA/scripts/tma_ui.sh",
+      "path": "App/TMB/scripts/tma_ui.sh",
       "line": 317,
       "column": 1
     },
@@ -14058,7 +14058,7 @@
       "role": "comment",
       "value": "tmb://inspect",
       "method": "",
-      "path": "App/TMA/scripts/tmb-remove-devtools.cjs",
+      "path": "App/TMB/scripts/tmb-remove-devtools.cjs",
       "line": 10,
       "column": 33
     },
@@ -14070,7 +14070,7 @@
       "role": "comment",
       "value": "https://www.google.com/",
       "method": "",
-      "path": "App/TMA/tma/browser/tma_browser_main_parts.h",
+      "path": "App/TMB/tma/browser/tma_browser_main_parts.h",
       "line": 24,
       "column": 52
     },
@@ -14082,7 +14082,7 @@
       "role": "example-or-placeholder",
       "value": "https://example.com",
       "method": "",
-      "path": "App/TMA/tma/tma_config.gni",
+      "path": "App/TMB/tma/tma_config.gni",
       "line": 38,
       "column": 22
     },
@@ -14094,7 +14094,7 @@
       "role": "comment",
       "value": "https://example.com",
       "method": "",
-      "path": "App/TMA/tma.conf",
+      "path": "App/TMB/tmb.conf",
       "line": 61,
       "column": 19
     },
@@ -14106,7 +14106,7 @@
       "role": "example-or-placeholder",
       "value": "https://example.com",
       "method": "",
-      "path": "App/TMA/tma.conf",
+      "path": "App/TMB/tmb.conf",
       "line": 70,
       "column": 15
     },
@@ -14498,7 +14498,7 @@
       "role": "local",
       "value": "http://127.0.0.1:8650/",
       "method": "",
-      "path": "App/TMC/tma.conf",
+      "path": "App/TMC/tmb.conf",
       "line": 5,
       "column": 15
     },
@@ -15464,7 +15464,7 @@
       "role": "comment",
       "value": "https://example.com",
       "method": "",
-      "path": "App/TMF/tma.conf",
+      "path": "App/TMF/tmb.conf",
       "line": 64,
       "column": 19
     },
@@ -15476,7 +15476,7 @@
       "role": "local",
       "value": "http://127.0.0.1:8651/",
       "method": "",
-      "path": "App/TMF/tma.conf",
+      "path": "App/TMF/tmb.conf",
       "line": 73,
       "column": 15
     },
@@ -17719,7 +17719,7 @@
       "role": "comment",
       "value": "https://example.com",
       "method": "",
-      "path": "App/TML/tma.conf",
+      "path": "App/TML/tmb.conf",
       "line": 64,
       "column": 19
     },
@@ -17731,7 +17731,7 @@
       "role": "local",
       "value": "http://127.0.0.1:8653/",
       "method": "",
-      "path": "App/TML/tma.conf",
+      "path": "App/TML/tmb.conf",
       "line": 73,
       "column": 15
     },
@@ -19407,7 +19407,7 @@
       "role": "comment",
       "value": "https://example.com",
       "method": "",
-      "path": "App/TMS/tma.conf",
+      "path": "App/TMS/tmb.conf",
       "line": 64,
       "column": 19
     },
@@ -19419,7 +19419,7 @@
       "role": "local",
       "value": "http://127.0.0.1:8654/",
       "method": "",
-      "path": "App/TMS/tma.conf",
+      "path": "App/TMS/tmb.conf",
       "line": 73,
       "column": 15
     },
@@ -20544,7 +20544,7 @@
       "role": "comment",
       "value": "https://example.com",
       "method": "",
-      "path": "App/TMT/tma.conf",
+      "path": "App/TMT/tmb.conf",
       "line": 64,
       "column": 19
     },
@@ -20556,7 +20556,7 @@
       "role": "local",
       "value": "http://127.0.0.1:8655/",
       "method": "",
-      "path": "App/TMT/tma.conf",
+      "path": "App/TMT/tmb.conf",
       "line": 73,
       "column": 15
     },
@@ -21220,7 +21220,7 @@
       "role": "local",
       "value": "http://127.0.0.1:8656/",
       "method": "",
-      "path": "App/TMV/tma.conf",
+      "path": "App/TMV/tmb.conf",
       "line": 4,
       "column": 15
     },

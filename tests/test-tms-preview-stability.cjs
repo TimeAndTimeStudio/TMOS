@@ -10,7 +10,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const tma = fs.readFileSync(
-    path.join(ROOT, 'App/TMA/tma/browser/tma_kms_preview.cc'), 'utf8');
+    path.join(ROOT, 'App/TMB/tma/browser/tma_kms_preview.cc'), 'utf8');
 const web = fs.readFileSync(path.join(ROOT, 'App/TMS/web/js/app.js'), 'utf8');
 
 test('the native preview holds the last frame instead of clearing on stale', () => {

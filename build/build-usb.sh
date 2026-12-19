@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 TMOS_REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-source "$TMOS_REPO_ROOT/App/TMA/scripts/tma_ui.sh"
+source "$TMOS_REPO_ROOT/App/TMB/scripts/tma_ui.sh"
 source "$TMOS_REPO_ROOT/build/build-lock.sh"
 : "${TMOS_CLI_SUDO_POLICY:=required}"
 export TMOS_CLI_SUDO_POLICY

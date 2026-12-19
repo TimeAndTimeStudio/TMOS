@@ -4,7 +4,7 @@ set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 source "$ROOT/config/release.conf"
-source "$ROOT/App/TMA/scripts/tma_ui.sh"
+source "$ROOT/App/TMB/scripts/tma_ui.sh"
 source "$ROOT/build/build-lock.sh"
 source "$ROOT/build/select-build-versions.sh"
 # The host controller only needs administrator rights when installing the

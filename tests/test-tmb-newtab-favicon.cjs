@@ -8,7 +8,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const patcher = path.join(ROOT, 'App/TMA/scripts/tmb_newtab_favicon.cjs');
+const patcher = path.join(ROOT, 'App/TMB/scripts/tmb_newtab_favicon.cjs');
 
 test('TMB routes regular and third-party New tab host to the shared favicon resource idempotently', () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'tmb-ntp-icon-'));

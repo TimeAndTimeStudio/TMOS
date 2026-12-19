@@ -411,7 +411,7 @@ graphical.target reached after 21.942s in userspace
     → เครื่องที่มีหลาย plane (primary + cursor/overlay) อาจใช้ fd ผิด
     ควร reset `first_fd = 0` ทุก iteration
   - ตรวจ `rotation`/reflection, `modifier` import, `copy_plane_to_texture` fallback
-- `App/TMS/src/media/preview-frame-socket.c` + `App/TMA/.../tma_kms_preview.cc`
+- `App/TMS/src/media/preview-frame-socket.c` + `App/TMB/.../tma_kms_preview.cc`
   - ส่ง/นำเข้า DMA-BUF ด้วย `width/height/pitch/offset/modifier`
   - ถ้า preview import ใช้ stride/modifier ผิด → ภาพ preview เพี้ยน
     แต่ export อาจถูก
@@ -458,7 +458,7 @@ graphical.target reached after 21.942s in userspace
 ### 12.2 จุดในโค้ดที่เกี่ยวข้อง
 
 #### TMA preview (ฝั่งแสดงผล)
-- `App/TMA/tma/browser/tma_kms_preview.cc`
+- `App/TMB/tma/browser/tma_kms_preview.cc`
   - `TmaKmsPreview` ใช้ `ui::LayerWithExternalTexture`
   - `frame_timer_` ทุก 16 ms เรียก `PresentLatestFrame`
   - มี `PreviewFrameMustClear(last_frame_ns_, now)` และ `PreviewFrameIsFresh`

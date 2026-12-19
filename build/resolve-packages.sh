@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 TMOS_REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-source "$TMOS_REPO_ROOT/App/TMA/scripts/tma_ui.sh"
+source "$TMOS_REPO_ROOT/App/TMB/scripts/tma_ui.sh"
 source "$TMOS_REPO_ROOT/build/build-lock.sh"
 tmos_acquire_image_build_lock
 tma_ui_bootstrap 'TMOS BUILD RESOLVE PACKAGES' "$TMOS_REPO_ROOT" "$TMOS_REPO_ROOT/build.log" "$0" "$@"

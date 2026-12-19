@@ -80,7 +80,7 @@ and no hardware test yet.
 Reversal per user direction: **stop using `libtd-widget` for app UIs and go
 back to TMA**, the Chromium shell the apps used before.  The app UI is the
 existing web UI (`App/<APP>/web`) opened in a TMA window via
-`App/<APP>/tma.conf` (`http://127.0.0.1:<port>/`).  There is no TUI/ANSI, no
+`App/<APP>/tmb.conf` (`http://127.0.0.1:<port>/`).  There is no TUI/ANSI, no
 `td-<app> --ui`, and no libtd-widget app window.  `libtd-widget` returns to
 being the shell/compositor library only (M3/M4).
 
@@ -96,8 +96,8 @@ Removed in this slice:
 What stays:
 - native C backends (`td-<app>`) serving the same `/api` routes; the UI work
   left is backend parity, not a UI port
-- TMA.  It is not dead code: `App/TMA/scripts/tma_ui.sh` is sourced by the
-  build tooling (initramfs/RPM/verify/QEMU/CLI) and `App/TMA/tma/` is the
+- TMA.  It is not dead code: `App/TMB/scripts/tma_ui.sh` is sourced by the
+  build tooling (initramfs/RPM/verify/QEMU/CLI) and `App/TMB/tma/` is the
   Chromium preview/overlay source used by TMS tests and TMB builds — removing
   it would break the build.
 - plan docs now say: UI = web UI in TMA, backend = native C, ports unchanged.
@@ -10626,7 +10626,7 @@ Do not build Chromium or the full TMOS image automatically, and do not replace t
 
 ## Verified progress
 
-- Chromium codec switches remain disabled for TMS in `App/TMA/scripts/setup_chromium.sh`: `media_use_ffmpeg = false`, `media_use_openh264 = false`, `proprietary_codecs = false`, and `use_vaapi = false`.
+- Chromium codec switches remain disabled for TMS in `App/TMB/scripts/setup_chromium.sh`: `media_use_ffmpeg = false`, `media_use_openh264 = false`, `proprietary_codecs = false`, and `use_vaapi = false`.
 - TMS source uses the TMOS FFmpeg runtime and contains a native DRM/KMS media engine, an EGL/GLES compositor, a TMA DMA-BUF preview bridge, and a FrameSink capture/overlay bridge.
 - The broker RPM was installed and restarted on the development machine during this work. User-provided host output confirms the broker listed active DP-1 and HDMI-A-1 displays and successfully captured HDMI-A-1 (`00000001000001da`) at 1920×1080/60 Hz. The sample contained one XR30 primary plane and one DMA-BUF FD.
 - A temporary Vulkan probe on the host imported and bound the captured AMD DCC DMA-BUF on RADV. It used the driver's chosen layout; it does not prove that the explicit framebuffer layout, image conversion, or presentation is correct.
@@ -10831,7 +10831,7 @@ Latest continuation notes:
 - `appstream://org.kde.dolphin.desktop` and every non-file, non-mail URI are intercepted in both Chromium external-protocol entrypoints before default-handler lookup or platform dispatch. User gestures show `Opening external apps is not supported in TMB.`; repeated script requests are limited by Chromium's existing anti-flood state. `mailto:` keeps its compose-and-send-yourself notice.
 - The Linux status tray factory now returns no icon, so it does not register a tray item with the desktop session. Existing TMB patches still disable notifications, MPRIS, global shortcuts, location/NetworkManager lookup, keyring providers, dynamic launchers, screenshot portal and printing. File open/save and show-in-folder paths were left intact.
 - The patch script rejects unknown edits under existing policy markers and migrates the previous silent URI block. Regression tests cover appstream and other custom schemes, both entrypoints, mailto, unchanged file portal code, status tray, migration, idempotence and preflight failure.
-- `bash App/TMA/scripts/build_tmb.sh --jobs 8 /home/timeandtime/chromium-tmb/src /home/timeandtime/chromium-tmb/src/out/TMB chrome` completed successfully (158 s). The TMB archive was rebuilt at `/home/timeandtime/Documents/EDIT/TMOS-data/output/apps/TMB/browser/tmb-1.0.0.tar.gz`.
+- `bash App/TMB/scripts/build_tmb.sh --jobs 8 /home/timeandtime/chromium-tmb/src /home/timeandtime/chromium-tmb/src/out/TMB chrome` completed successfully (158 s). The TMB archive was rebuilt at `/home/timeandtime/Documents/EDIT/TMOS-data/output/apps/TMB/browser/tmb-1.0.0.tar.gz`.
 - SHA-256 matches for the build output, staged runtime binary, and `tmb-bin` extracted from the archive: `bad4ff2f00bba6148d5673deb571555153e0e055695b2082f6eaaccb301dd5c2`. The packaged binary contains the unsupported-app notice string.
 - `node --check` passed for the patch and regression test; the desktop-isolation and mailto suites passed 2/2. The real-window URI test could not complete in this command environment: the temporary TMB process exited before DevTools became available with `zygote` `Broken pipe (32)`. No successful GUI/D-Bus interaction test is claimed; it should be rerun from a normal desktop terminal if runtime click verification is required.
 
@@ -10993,8 +10993,8 @@ The findings below describe the state before the Mesa and FFmpeg rebuild recorde
 
 - Removed the Chromium redirect-loop “Try deleting your cookies” help link from the error page and stripped the corresponding localized anchors.
 - Removed browser-owned outbound controls for the Accessibility Web Store link, About-page Google help/privacy actions, extension Web Store/review links and MV2 help links, the Bookmarks Help Center command, remote Google Payments/Wallet edit links, and the passkey upgrade bubble help link. Kept the remaining feature text and local card/edit functions.
-- Added `App/TMA/scripts/remove_google_ui_links_tmb.cjs` and wired it into both TMB build and setup flows. It validates expected source anchors, handles localized strings, and is repeatable. Existing TMB desktop-isolation, mailto, site-controls and redirect-loop fixtures passed; the patch passed a second run without adding changes.
-- Built the TMB Chromium shell and packaged it through `package_tmb.sh` and `App/TMA/pack.sh browser`. The final archive is `/home/timeandtime/Documents/EDIT/TMOS-data/output/apps/TMB/browser/tmb-1.0.0.tar.gz` (225 MiB). Archive integrity passed. The built, staged and packaged `tmb-bin` SHA-256 values match: `07cd8192a2e7fbb30ca3924050644c559d304c06981591841556b989dbf70fb5`.
+- Added `App/TMB/scripts/remove_google_ui_links_tmb.cjs` and wired it into both TMB build and setup flows. It validates expected source anchors, handles localized strings, and is repeatable. Existing TMB desktop-isolation, mailto, site-controls and redirect-loop fixtures passed; the patch passed a second run without adding changes.
+- Built the TMB Chromium shell and packaged it through `package_tmb.sh` and `App/TMB/pack.sh browser`. The final archive is `/home/timeandtime/Documents/EDIT/TMOS-data/output/apps/TMB/browser/tmb-1.0.0.tar.gz` (225 MiB). Archive integrity passed. The built, staged and packaged `tmb-bin` SHA-256 values match: `07cd8192a2e7fbb30ca3924050644c559d304c06981591841556b989dbf70fb5`.
 - Confirmed the cookie suggestion and selected removed Google UI URLs are absent from the built binary/English UI resources. This was a TMB-only incremental build; no TMOS image was assembled. A visual interactive run of every browser page was not performed.
 
 ## TMB and Fedora 45 release image completed (2026-11-12)
@@ -11003,7 +11003,7 @@ The findings below describe the state before the Mesa and FFmpeg rebuild recorde
 - Built Fedora 45 in the QEMU/KVM Cloud guest for run `20261112T022432Z-22045`, using Mesa `26.3.0`, FFmpeg `n8.1.3`, libva `2.24.1`, GmmLib `22.10.2`, Intel media `26.3.5`. The log records TMB staging and `Verified single-partition UEFI USB image`.
 - The first host finalization stopped after image verification because `build.sh` looked for Intel Mesa metadata in `usr/share`; the payload's actual path is `share/tmos/mesa-build-manifest.json`. Corrected the path and added `tests/test-build-version-selection.cjs` coverage. Recovered the already-verified guest image, checked its SHA-256 and partition layout again, and published it with a success manifest. No source package/image rebuild was needed for this metadata-path-only correction.
 - Release image: `/home/timeandtime/Documents/EDIT/TMOS-data/output/TMOS/usb/tmos-1.0.0-x86_64.img`, size 3,047,161,856 bytes, SHA-256 `8a216d71d3e932fc6aa10b0779ad748463529bbe93e8b27f0062925c9b2b97e4`. The output directory has one `.img`; sidecar checksum verifies. `node build/usb-image.cjs check` confirms one FAT32 partition labeled/named TMOS. Success manifest: `/home/timeandtime/Documents/EDIT/TMOS-data/output/TMOS/build-manifest.json`.
-- `node --test tests/test-build-version-selection.cjs tests/test-tmb-redirect-loop-link.cjs`, `bash -n build.sh`, and `node --check App/TMA/scripts/remove_google_ui_links_tmb.cjs` passed. This tests relevant regressions; it does not replace the complete preflight, an interactive TMB GUI test, installation in an installer-test VM, or GPU hardware acceptance.
+- `node --test tests/test-build-version-selection.cjs tests/test-tmb-redirect-loop-link.cjs`, `bash -n build.sh`, and `node --check App/TMB/scripts/remove_google_ui_links_tmb.cjs` passed. This tests relevant regressions; it does not replace the complete preflight, an interactive TMB GUI test, installation in an installer-test VM, or GPU hardware acceptance.
 - The release image itself was not booted/installed in a second VM in this run. No AMD/Intel physical GPU, VA-API, OpenCL-in-image, GNOME 51 full-session, Wi-Fi, or first-boot test is claimed. The QEMU builder VM and duplicate staging image were removed after release checks; guest build logs were retained.
 - The image file was copied to a temporary file, verified, then renamed over the release filename. The checksum and manifest were updated afterward as separate files; this was not a multi-file atomic transaction.
 - Current summary and next steps: [docs/project-status-2026-11-12.md](docs/project-status-2026-11-12.md) and [docs/development-handoff.md](docs/development-handoff.md).
@@ -11911,7 +11911,7 @@ The findings below describe the state before the Mesa and FFmpeg rebuild recorde
 
 ## Correction — TMB DRM is implemented, not missing (2026-12-16)
 
-- `App/TMA/TMB_PENDING.md` records that the TMB (Chromium) build bundles the
+- `App/TMB/TMB_PENDING.md` records that the TMB (Chromium) build bundles the
   Widevine CDM 4.10.3112.0, enables EME/proprietary codecs and the required
   ffmpeg branding; the earlier TD notes that called TMB DRM "unimplemented"
   were wrong.

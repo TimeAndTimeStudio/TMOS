@@ -28,7 +28,7 @@
 
 TMB ถูก build แบบ Wayland เท่านั้น:
 
-- `App/TMA/scripts/build_tmb.sh:158-163` → `ozone_platform = "wayland"`, ไม่มี X11 backend
+- `App/TMB/scripts/build_tmb.sh:158-163` → `ozone_platform = "wayland"`, ไม่มี X11 backend
 
 บน Wayland ไคลเอนต์ **กำหนดตำแหน่งหน้าต่างเองไม่ได้** — `xdg_toplevel` มีแค่ขนาด ไม่มีพิกัดจอ
 ใน Chromium เองก็ยืนยันว่า position ถูก ignore:
@@ -45,8 +45,8 @@ TMB ถูก build แบบ Wayland เท่านั้น:
 
 TMB เปิด session restore อยู่แล้ว:
 
-- `App/TMA/scripts/restore_session_tmb.sh`
-- `App/TMA/scripts/patch-tmb-source.cjs` → `patchRestore()` ตั้ง `SessionStartupPref::LAST`
+- `App/TMB/scripts/restore_session_tmb.sh`
+- `App/TMB/scripts/patch-tmb-source.cjs` → `patchRestore()` ตั้ง `SessionStartupPref::LAST`
 
 Chromium เก็บ window placement ไว้ใน profile pref:
 
@@ -136,7 +136,7 @@ Meta.Window: move_to_monitor / change_workspace / move_resize_frame / maximize
 
 ### ตรวจจับหน้าต่าง TMB
 
-- TMB ตั้ง `StartupWMClass=TMB` (`App/TMA/scripts/install_tmb_desktop.sh`)
+- TMB ตั้ง `StartupWMClass=TMB` (`App/TMB/scripts/install_tmb_desktop.sh`)
 - Chromium ตั้ง Wayland app id เป็น `"TMB"` (`chrome/browser/shell_integration_linux.cc` → `GetProgramClassClass()` คืน `"TMB"`)
 - เงื่อนไข:
   - `window.get_wm_class() === 'TMB'` (หรือ `get_gtk_application_id()` ถ้ามี)
@@ -264,7 +264,7 @@ const output = global.backend.get_monitor_manager()
 ### ไม่แก้ใน v1
 
 - TMB binary / Chromium source
-- `App/TMA/scripts/package_tmb.sh`
+- `App/TMB/scripts/package_tmb.sh`
 - desktop entry
 
 ## 13) แผนดำเนินการ
@@ -587,7 +587,7 @@ find App -type f -name '*.css' -o -name '*.js' -o -name '*.html' | xargs -r stat
 
 ### ระดับ pack
 
-1. `App/TMA/scripts/prepare_app_bundle.cjs` มี `normalizeBundlePermissions()` อยู่แล้ว
+1. `App/TMB/scripts/prepare_app_bundle.cjs` มี `normalizeBundlePermissions()` อยู่แล้ว
    - ต้องยืนยันว่าทุก `pack.sh` เรียกใช้จริงและ appellee ทำงานหลัง copy ครบทุกไฟล์
 2. เพิ่ม guard ท้าย `pack.sh` ของทุกแอป:
 
@@ -632,7 +632,7 @@ find "$apps_root" -type f -perm /111 -exec chmod 755 {} +
 1. **Port ไม่ตรง**
    - `run-tmg.sh` ตรวจ health ที่ 8652
    - `server.js` ถ้า 8652 ว่างไม่จริงจะเลื่อนไป 8653–8671
-   - แต่ `tma.conf` เปิดหน้า `http://localhost:8652/` ตายตัว
+   - แต่ `tmb.conf` เปิดหน้า `http://localhost:8652/` ตายตัว
    - ถ้ามี process อื่นถือ 8652 อยู่ app จะเปิดคนละ server → asset หาย
    - แนวทาง: pin port, fail fast, หรือส่ง port ที่เลือกกลับไปให้ app
 
@@ -815,7 +815,7 @@ exec "$APP"
 
 ## 33) Lifecycle changes
 
-### `App/TMA/scripts/managed_app_lifecycle.sh`
+### `App/TMB/scripts/managed_app_lifecycle.sh`
 
 - `tmos_managed_cleanup` ต้อง **ไม่เรียก `app-process.cjs stop` แบบเหมารวม**
 - เปลี่ยนเป็นหยุดเฉพาะ UI/launcher หรือไม่ทำอะไรถ้า server อยู่ใต้ systemd
@@ -902,7 +902,7 @@ exec "$APP"
 - `runtime/config/gnome/etc/systemd/user/tmos-tmt-server.service`
 - `runtime/config/gnome/etc/systemd/user/tmos-tmv-server.service`
 - `runtime/config/gnome/etc/systemd/user/tmos-tmssh-server.service`
-- `App/TMA/scripts/app_server_systemd.sh` (helper: ensure/start/health)
+- `App/TMB/scripts/app_server_systemd.sh` (helper: ensure/start/health)
 - `tests/test-app-server-systemd.cjs`
 - `tests/test-app-server-lifecycle.cjs`
 
@@ -916,7 +916,7 @@ exec "$APP"
 - `App/TMT/run-tmt.sh`
 - `App/TMV/run-tmv.sh`
 - `App/TMSSH/run-tmssh.sh`
-- `App/TMA/scripts/managed_app_lifecycle.sh`
+- `App/TMB/scripts/managed_app_lifecycle.sh`
 - `App/TMC/src/app-process.cjs`
 - `App/TMC/src/services.js`
 - `App/TMC/src/index.js`
@@ -930,7 +930,7 @@ exec "$APP"
 ### ไม่แก้
 
 - TMB ทั้งหมด
-- `App/TMA/scripts/build_tmb.sh`
+- `App/TMB/scripts/build_tmb.sh`
 - TMB launcher/desktop entry
 
 ## 38) แผนทดสอบและเกณฑ์ผ่าน

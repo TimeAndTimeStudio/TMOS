@@ -62,14 +62,14 @@
 
 ### 3.1 สาเหตุแบบละเอียด
 1. **ยังไม่อัพเดท real-time / ช้า**:
-   - ใน `App/TMA/tma/browser/tma_kms_preview.cc`: `LayerWithExternalTexture::SetTransferableResource` ไม่ได้สั่ง `texture_layer_->SetNeedsSetTransferableResource()` เมื่อ resource ใหม่เข้า (มันเรียก `SetTextureSize` ซึ่ง return ทันทีเมื่อขนาดเท่าเดิม!) การเรียกแค่ `layer_->ScheduleDraw()` อย่างเดียวอาจไม่ทำให้ `cc::TextureLayer` ดึง `TransferableResource` เฟรมใหม่มาแสดงทุกเฟรม (ต้องเรียก `SetNeedsSetTransferableResource()` หรือ `ClearTexture()` / force dirty ใน `LayerWithExternalTexture`)
+   - ใน `App/TMB/tma/browser/tma_kms_preview.cc`: `LayerWithExternalTexture::SetTransferableResource` ไม่ได้สั่ง `texture_layer_->SetNeedsSetTransferableResource()` เมื่อ resource ใหม่เข้า (มันเรียก `SetTextureSize` ซึ่ง return ทันทีเมื่อขนาดเท่าเดิม!) การเรียกแค่ `layer_->ScheduleDraw()` อย่างเดียวอาจไม่ทำให้ `cc::TextureLayer` ดึง `TransferableResource` เฟรมใหม่มาแสดงทุกเฟรม (ต้องเรียก `SetNeedsSetTransferableResource()` หรือ `ClearTexture()` / force dirty ใน `LayerWithExternalTexture`)
    - ตรวจ throttling ของ `presentation_requests_` และ `ack_fd` ใน `tma_kms_preview.cc` + `preview-frame-socket.c` ว่ามีการรอ ack จนเฟรมค้างหรือไม่
 2. **ยังกลับหัว**:
    - ตรวจว่าใน `App/TMS/src/media/kms-gpu-compositor.c` การพลิก `bottom`/`top` ถูก compile เข้า RPM `tmos-tms-kms` แล้วหรือยัง และเทียบทิศ Y ระหว่าง output ที่อัด (FFmpeg) กับ preview (`tma_kms_preview.cc`)
    - ถ้า `tms-kms-media` ส่งภาพถูกหัวแล้วแต่ preview ยังกลับหัว → ตั้ง `kBottomLeft_GrSurfaceOrigin` ใน `tma_kms_preview.cc` (หรือกลับกันให้ตรงกัน 100%)
 3. **ยังมีกล่องสีดำ**:
    - กล่องสีดำมาจาก `tms-capture-mask` ใน `App/TMS/src/media/kms-gpu-compositor.c` (`if (c->mask_w && c->mask_h)`) ที่เรากลับไปเปิดไว้เพราะ fixture test `App/TMS/tests/media/capture-mask-gpu.test.c` เช็คอยู่
-   - **วิธีแก้**: ปิดการวาดกล่องดำทับ preview ใน `App/TMA/tma/browser/tma_view.cc` (ไม่เขียนไฟล์ `$XDG_RUNTIME_DIR/tms-capture-mask` หรือตั้งเป็นปิด) เพื่อให้ `capture-mask-gpu.test.c` ยังผ่าน แต่ตอนรันจริงบนหน้าจอจะ **ไม่มีกล่องสีดำ** โผล่ใน preview!
+   - **วิธีแก้**: ปิดการวาดกล่องดำทับ preview ใน `App/TMB/tma/browser/tma_view.cc` (ไม่เขียนไฟล์ `$XDG_RUNTIME_DIR/tms-capture-mask` หรือตั้งเป็นปิด) เพื่อให้ `capture-mask-gpu.test.c` ยังผ่าน แต่ตอนรันจริงบนหน้าจอจะ **ไม่มีกล่องสีดำ** โผล่ใน preview!
 
 ### 3.2 เกณฑ์ผ่าน
 - Preview ใน TMS อัพเดทลื่นแบบ **real-time 60fps** ไม่ค้าง/ไม่ดีเลย์

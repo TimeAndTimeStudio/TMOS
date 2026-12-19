@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
-source "$ROOT/App/TMA/scripts/tma_ui.sh"
+source "$ROOT/App/TMB/scripts/tma_ui.sh"
 IMAGE=${QEMU_BOOT_IMAGE:-$TMOS_TMOS_OUTPUT_ROOT/usb/tmos-qemu-boot-test.img}
 LOG=${QEMU_BOOT_LOG:-$TMOS_LOG_ROOT/TMOS/qemu/boot-smoke.log}
 image_built=0

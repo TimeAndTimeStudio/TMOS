@@ -4,7 +4,7 @@ Decision (2026-12-15, latest): the app UI is the **existing web UI opened in
 TMA**, not a TUI and not a libtd-widget window.  `libtd-widget` is used only by
 the shell/compositor (M3/M4); app UIs do not link or paint with it.
 
-- App window: TMA (`App/<APP>/tma.conf`, `run-<app>.sh`) pointed at
+- App window: TMA (`App/<APP>/tmb.conf`, `run-<app>.sh`) pointed at
   `http://127.0.0.1:<port>/` (TMC 8650, TMF 8651, TMG 8652, TML 8653,
   TMS 8654, TMT 8655, TMV 8656).
 - UI source of truth: `App/<APP>/web` (HTML/CSS/JS) — colours, layout and

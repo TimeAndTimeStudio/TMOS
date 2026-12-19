@@ -20,8 +20,8 @@ This is a browser-owned UI change. It does not filter websites, bookmarks, downl
 
 ## Implementation
 
-- `App/TMA/scripts/remove_google_ui_links_tmb.cjs` applies the source changes, validates expected upstream anchors, and is idempotent.
-- Both `App/TMA/scripts/build_tmb.sh` and `App/TMA/scripts/setup_tmb.sh` run the patch so fresh and incremental TMB checkouts receive it.
+- `App/TMB/scripts/remove_google_ui_links_tmb.cjs` applies the source changes, validates expected upstream anchors, and is idempotent.
+- Both `App/TMB/scripts/build_tmb.sh` and `App/TMB/scripts/setup_tmb.sh` run the patch so fresh and incremental TMB checkouts receive it.
 - Localized strings are handled where the same control appears in translated resources. If upstream source anchors change, the patch stops instead of silently producing a partial edit.
 
 ## Build and verification
@@ -40,6 +40,6 @@ The checks confirm the selected strings/URLs are absent from the built binary/re
 
 ## Recheck after Chromium updates
 
-The patch script expects a Chromium source directory argument and has no standalone `--check` mode. Re-run it through `App/TMA/scripts/setup_tmb.sh` or `App/TMA/scripts/build_tmb.sh`, then run the regression tests. Review any anchor mismatch before changing the patch. Rebuild and package from the same Chromium build output, and verify the archive member hash before distributing it.
+The patch script expects a Chromium source directory argument and has no standalone `--check` mode. Re-run it through `App/TMB/scripts/setup_tmb.sh` or `App/TMB/scripts/build_tmb.sh`, then run the regression tests. Review any anchor mismatch before changing the patch. Rebuild and package from the same Chromium build output, and verify the archive member hash before distributing it.
 
 See [work.md](../work.md), section “TMB Google-owned browser UI links and Fedora 45 image (2026-11-12),” for the complete run record.

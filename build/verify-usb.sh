@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 TMOS_REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-source "$TMOS_REPO_ROOT/App/TMA/scripts/tma_ui.sh"
+source "$TMOS_REPO_ROOT/App/TMB/scripts/tma_ui.sh"
 tma_ui_bootstrap 'TMOS BUILD VERIFY USB' "$TMOS_REPO_ROOT" "$TMOS_REPO_ROOT/build.log" "$0" "$@"
 tma_ui_begin 'TMOS BUILD VERIFY USB'
 tma_plan_singleton "action-${BASHPID}-verify-usb" 'TMOS BUILD VERIFY USB'

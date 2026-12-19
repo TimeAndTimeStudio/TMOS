@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-source "$ROOT/App/TMA/scripts/tma_ui.sh"
+source "$ROOT/App/TMB/scripts/tma_ui.sh"
 : "${TMOS_CLI_SUDO_POLICY:=none}"
 export TMOS_CLI_SUDO_POLICY
 tma_ui_bootstrap 'TMOS BUILD BUILD LIBVA DRM' "$ROOT" "$TMOS_LOG_ROOT/TMOS/libva-build/output.log" "$0" "$@"

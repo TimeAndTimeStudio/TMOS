@@ -87,7 +87,7 @@ Log รอบล่าสุดอยู่ `/tmp/tms-lock-overlay-{js,native,pa
 | Screen/Android/encode loop | `App/TMS/src/media/tms-kms-media.c` |
 | GPU import/copy | `App/TMS/src/media/kms-gpu-compositor.c`, `kms-vulkan-copy.c` |
 | Preview IPC | `App/TMS/src/media/preview-frame-socket.c` |
-| Chromium preview/overlay | `App/TMA/tma/browser/tma_kms_preview.cc`, `tma_frame_sink_capture.cc`, `tma_kms_overlay_bridge.cc`, `tma_platform_delegate.cc` |
+| Chromium preview/overlay | `App/TMB/tma/browser/tma_kms_preview.cc`, `tma_frame_sink_capture.cc`, `tma_kms_overlay_bridge.cc`, `tma_platform_delegate.cc` |
 | Native overlay configuration / editor | `App/TMS/src/overlay/renderer.js`, `src/server/routes.js`, `web/js/web-overlay.js` |
 | Build/runtime guards | `App/TMS/scripts/build-kms-media.sh`, `check-native-bridge.sh`, `check-ffmpeg-runtime.sh` |
 

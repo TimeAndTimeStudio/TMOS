@@ -294,7 +294,7 @@ App/TD/
 
 ## 8. เกณฑ์ผ่าน
 
-ไม่มี GNOME/GDM/dconf/nodejs/GTK/X11/pipewire/steam เหลือ · บูต→greeter→login→shell (บัญชีเดียว — D12), lock/unlock, logout→greeter · รัน AMD+Intel+QEMU พร้อมกัน (บันทึก GPU/driver/render node จริง) · TMB + แอป TM* เปิดและหน้าตาเหมือนเดิม · **TMB เล่น DRM content (Widevine/EME) + H.264/AAC ได้ — TMB build มี CDM/Widevine อยู่แล้ว (App/TMA/TMB_PENDING.md) เหลือทดสอบการเล่นจริงบน TD** · TMS DRM/KMS broker ยังทำงาน · en/th สลับได้ + คีย์บอร์ด en/th · shortcut ครบ · hotplug · 60 Hz · **หน้าตา TD ตรงสเปกข้อ 4.6** (เหลี่ยม radius 0, โทนดำ accent `#ff8a1e`, top bar ซ่อน, Super/Super+A, Overview blur 60, lock/greeter ตาม GDM)
+ไม่มี GNOME/GDM/dconf/nodejs/GTK/X11/pipewire/steam เหลือ · บูต→greeter→login→shell (บัญชีเดียว — D12), lock/unlock, logout→greeter · รัน AMD+Intel+QEMU พร้อมกัน (บันทึก GPU/driver/render node จริง) · TMB + แอป TM* เปิดและหน้าตาเหมือนเดิม · **TMB เล่น DRM content (Widevine/EME) + H.264/AAC ได้ — TMB build มี CDM/Widevine อยู่แล้ว (App/TMB/TMB_PENDING.md) เหลือทดสอบการเล่นจริงบน TD** · TMS DRM/KMS broker ยังทำงาน · en/th สลับได้ + คีย์บอร์ด en/th · shortcut ครบ · hotplug · 60 Hz · **หน้าตา TD ตรงสเปกข้อ 4.6** (เหลี่ยม radius 0, โทนดำ accent `#ff8a1e`, top bar ซ่อน, Super/Super+A, Overview blur 60, lock/greeter ตาม GDM)
 
 ---
 

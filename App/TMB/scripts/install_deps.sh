@@ -60,7 +60,7 @@ for argument in "$@"; do
   if [[ $argument == --dry-run ]]; then TMOS_CLI_SUDO_POLICY=none; break; fi
 done
 export TMOS_CLI_SUDO_POLICY
-tma_ui_bootstrap 'TMA TOOL install_deps' "$REPO_ROOT" "$REPO_ROOT/App/TMA/install_deps.log" "$0" "$@"
+tma_ui_bootstrap 'TMA TOOL install_deps' "$REPO_ROOT" "$REPO_ROOT/App/TMB/install_deps.log" "$0" "$@"
 tma_ui_begin 'TMA TOOL install_deps'
 tma_plan_singleton "action-${BASHPID}-install_deps" 'TMA TOOL install_deps'
 

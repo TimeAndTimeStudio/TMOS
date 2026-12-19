@@ -5,8 +5,8 @@ TMOS_SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 TMOS_REPO_ROOT="$TMOS_SCRIPT_DIR"
 while [[ $TMOS_REPO_ROOT != / && ( ! -f $TMOS_REPO_ROOT/config/release.conf || ! -f $TMOS_REPO_ROOT/build/tmos-cli.sh ) ]]; do TMOS_REPO_ROOT="$(dirname -- "$TMOS_REPO_ROOT")"; done
 [[ -f $TMOS_REPO_ROOT/config/release.conf && -f $TMOS_REPO_ROOT/build/tmos-cli.sh ]] || { printf 'error: cannot locate TMOS repository root\n' >&2; exit 1; }
-source "$TMOS_REPO_ROOT/App/TMA/scripts/tma_ui.sh"
-tma_ui_bootstrap 'TMB WIDEVINE SETUP' "$TMOS_REPO_ROOT" "$TMOS_REPO_ROOT/App/TMA/tmb-widevine.log" "$0" "$@"
+source "$TMOS_REPO_ROOT/App/TMB/scripts/tma_ui.sh"
+tma_ui_bootstrap 'TMB WIDEVINE SETUP' "$TMOS_REPO_ROOT" "$TMOS_REPO_ROOT/App/TMB/tmb-widevine.log" "$0" "$@"
 tma_ui_begin 'TMB WIDEVINE SETUP'
 tma_plan_singleton "action-${BASHPID}-tmb-widevine-setup" 'TMB WIDEVINE SETUP'
 src="$1"

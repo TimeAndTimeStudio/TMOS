@@ -42,7 +42,7 @@ case "${1:-}" in
   *) usage >&2; exit 2 ;;
 esac
 
-source "$ROOT/App/TMA/scripts/tma_ui.sh"
+source "$ROOT/App/TMB/scripts/tma_ui.sh"
 export TMOS_CLI_SUDO_POLICY=required
 tma_ui_bootstrap 'TMOS MANAGED APP BUILDS' "$ROOT" "$TMOS_LOG_ROOT/TMOS/build-all-apps/build-all-apps.log" "$0" "$@"
 tma_ui_begin 'TMOS MANAGED APP BUILDS'

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-source "$ROOT/App/TMA/scripts/tma_ui.sh"
+source "$ROOT/App/TMB/scripts/tma_ui.sh"
 tma_ui_bootstrap 'TMOS BUILD BUILD GIT CORE RPM' "$ROOT" "$TMOS_LOG_ROOT/TMOS/build-git-core-rpm.log" "$0" "$@"
 tma_ui_begin 'TMOS BUILD BUILD GIT CORE RPM'
 tma_plan_singleton "action-${BASHPID}-build-git-core-rpm" 'TMOS BUILD BUILD GIT CORE RPM'

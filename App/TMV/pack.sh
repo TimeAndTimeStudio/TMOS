@@ -2,7 +2,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$ROOT/../.." && pwd)"
-source "$REPO_ROOT/App/TMA/scripts/tma_ui.sh"
+source "$REPO_ROOT/App/TMB/scripts/tma_ui.sh"
 APP_OUTPUT_DIR="$(tmos_app_output_dir "$ROOT")"
 tma_ui_bootstrap 'TMV PACK' "$REPO_ROOT" "$ROOT/pack.log" "$0" "$@"
 tma_ui_begin 'TMV PACK'
@@ -27,9 +27,9 @@ rm -f -- "$OUT/browser.svg" "$OUT/tmb.svg" "$OUT/tmv.svg" "$OUT/content_shell.lo
 cp -a "$ROOT/public" "$OUT/public"
 cp "$ROOT/server.js" "$OUT/server.js"
 cp "$ROOT/APP_VERSION" "$ROOT/TMV.desktop" "$ROOT/run-tmv.sh" "$OUT/"
-cp "$REPO_ROOT/App/TMA/scripts/select-vaapi-device.sh" "$OUT/"
+cp "$REPO_ROOT/App/TMB/scripts/select-vaapi-device.sh" "$OUT/"
 cp "$ROOT/public/favicon.svg" "$OUT/favicon.svg"
-cp "$REPO_ROOT/App/TMC/src/app-process.cjs" "$REPO_ROOT/App/TMA/scripts/managed_app_lifecycle.sh" "$OUT/"
+cp "$REPO_ROOT/App/TMC/src/app-process.cjs" "$REPO_ROOT/App/TMB/scripts/managed_app_lifecycle.sh" "$OUT/"
 chmod +x "$OUT/tmv" "$OUT/run-tmv.sh"
 node "$ROOT/../TMA/scripts/prepare_app_bundle.cjs" "$OUT" tmv "$VER"
 command -v desktop-file-validate >/dev/null && desktop-file-validate "$OUT/TMV.desktop" || true

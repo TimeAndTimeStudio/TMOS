@@ -34,14 +34,14 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 source "$SCRIPT_DIR/tma_conf.sh"
 source "$SCRIPT_DIR/tma_ui.sh"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd)"
-tma_ui_bootstrap 'TMA TOOL package_tma' "$REPO_ROOT" "$REPO_ROOT/App/TMA/package_tma.log" "$0" "$@"
+tma_ui_bootstrap 'TMA TOOL package_tma' "$REPO_ROOT" "$REPO_ROOT/App/TMB/package_tma.log" "$0" "$@"
 tma_ui_begin 'TMA TOOL package_tma'
 tma_plan_singleton "action-${BASHPID}-package_tma" 'TMA TOOL package_tma'
 
 CHROMIUM_SRC="${CHROMIUM_SRC:-$HOME/chromium/src}"
 TMA_OUT="${TMA_OUT:-$CHROMIUM_SRC/out/Default}"
 
-# The build produced these names from tma.conf; see //tma/BUILD.gn. Reading the
+# The build produced these names from tmb.conf; see //tma/BUILD.gn. Reading the
 # file again here rather than hardcoding "tma" is what keeps a rename from
 # leaving a package full of files under the old name.
 APP="$(tma_conf_name)"

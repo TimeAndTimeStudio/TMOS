@@ -26,7 +26,7 @@
 | 3 | Plymouth จอดำ | `runtime/config/initrd-overlay/usr/libexec/tt-install-target` | QEMU screendump ก่อน/หลัง |
 | 4 | first-boot WARN (SELinux) | `runtime/config/first-boot-test/usr/libexec/tmos-first-boot-test` | `tests/test-first-boot-diagnostics.cjs` |
 | 8 | Bluetooth Intel-only + ตัวเลือกตอนติดตั้ง | `installer/src/main.c`, `tt-install-target`, `build/prune-firmware.sh` | `tests/test-prune-firmware.sh` |
-| 9 | TMC: กด Super+C แล้วหน้าต่างไปอยู่ข้างหลัง | `App/TMC/run-tmc.sh`, `App/TMA/scripts/managed_app_lifecycle.sh`, TMA C++ | ทดสอบซ้ำ 3 ครั้งบน Wayland + unit ของ socket |
+| 9 | TMC: กด Super+C แล้วหน้าต่างไปอยู่ข้างหลัง | `App/TMC/run-tmc.sh`, `App/TMB/scripts/managed_app_lifecycle.sh`, TMA C++ | ทดสอบซ้ำ 3 ครั้งบน Wayland + unit ของ socket |
 | 10 | TMF: เปิด symlink ไม่ได้ + permission ขึ้น 500 | `App/TMF/src/files/list.js`, `App/TMF/src/core/errors.js` | `App/TMF/tests/files/list.test.js`, `App/TMF/tests/server/server.test.js` |
 | 11 | Server profile: TMSystem (บังคับ) + TMGit (เลือก) + autostart | `Server App/*`, `installer/src/main.c`, `tt-install-target` | `Server App/*/test`, QEMU server profile |
 
@@ -347,7 +347,7 @@ LOG=/var/test/log/tmos-first-boot-20261117T233359Z.log
    `build/prune-firmware.sh` (bluetooth policy) และ `verify-usb.sh`
 2. แก้ TMF (ข้อ 10): `App/TMF/src/files/list.js`, `App/TMF/src/core/errors.js`
 3. แก้ TMC (ข้อ 9): `App/TMC/run-tmc.sh`,
-   `App/TMA/scripts/managed_app_lifecycle.sh`, TMA C++
+   `App/TMB/scripts/managed_app_lifecycle.sh`, TMA C++
 4. Server profile (ข้อ 11): pack `Server App/TMSystem` + `Server App/TMGit`,
    เพิ่มคำถาม TMGit ใน `installer/src/main.c`, ติดตั้ง/seed startup ใน
    `tt-install-target`, unit `tmsystem.service`
@@ -505,10 +505,10 @@ MediaTek, Marvell
 หรือไม่มีอะไรเกิดขึ้น
 
 ### สาเหตุ (ยืนยันจากโค้ด)
-1. `App/TMA/scripts/managed_app_lifecycle.sh` — `tmos_managed_begin()` ถือ
+1. `App/TMB/scripts/managed_app_lifecycle.sh` — `tmos_managed_begin()` ถือ
    `$XDG_RUNTIME_DIR/TMC.launch.lock`; ถ้ามี instance เดิมอยู่ จะ `exit 0`
    ทันที ("A second launch is a successful no-op")
-2. `App/TMA/scripts/enable_single_instance.cjs` ตัด activation transport ออก
+2. `App/TMB/scripts/enable_single_instance.cjs` ตัด activation transport ออก
    โดยเจตนา ความเห็นในไฟล์ระบุว่า
    "A duplicate launch exits successfully without contacting or focusing it."
 3. TMC shell (`tmc`) เป็น Chromium Views (TMA shell) ไม่มี GApplication/
@@ -516,17 +516,17 @@ MediaTek, Marvell
 
 ### แผนแก้ (เฉพาะ TMC ก่อน)
 1. เพิ่ม activation socket ใน TMA shell
-   - ไฟล์ใหม่ `App/TMA/tma/app/tma_single_instance.{h,cc}`
+   - ไฟล์ใหม่ `App/TMB/tma/app/tma_single_instance.{h,cc}`
      (หรือกู้บางส่วนจากของเดิม) — หลังได้ lock สำเร็จ ให้ `listen()` บน
      `$XDG_RUNTIME_DIR/<TMA_APP_ID>.activate.sock` (0600)
    - รับข้อความ `raise\n` → เรียก callback ที่ลงทะเบียนไว้
-2. `App/TMA/tma/browser/tma_browser_main_parts.cc` (จุดสร้าง window):
+2. `App/TMB/tma/browser/tma_browser_main_parts.cc` (จุดสร้าง window):
    ลงทะเบียน callback → `widget->Restore()` ถ้า minimized แล้ว `widget->Activate()`
    (และ `widget->Show()` ถ้าจำเป็น) — ต้องเรียกบน UI thread
-3. `App/TMA/tma/app/tma_main.cc`: รับ argument `--activate`
+3. `App/TMB/tma/app/tma_main.cc`: รับ argument `--activate`
    - ก่อน logic lock: connect ไปที่ socket, ส่ง `raise\n`, exit 0
    - ถ้า connect ไม่ได้ → ตกลงไปเส้นทางเดิม (สร้าง instance ใหม่)
-4. `App/TMA/scripts/managed_app_lifecycle.sh`: เพิ่มโหมด
+4. `App/TMB/scripts/managed_app_lifecycle.sh`: เพิ่มโหมด
    `tmos_managed_begin --on-running=activate` → ถ้าพบ instance เดิมให้
    **ไม่** `exit 0` แต่คืนสถานะพิเศษให้สคริปต์เรียก `$APP --activate`
    (ค่าเริ่มต้นคงพฤติกรรมเดิม lock-only เพื่อไม่กระทบ TML/TMV/TMS/TMG)

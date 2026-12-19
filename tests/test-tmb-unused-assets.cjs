@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
-const assets = path.join(ROOT, 'App/TMA/assets/tmb');
+const assets = path.join(ROOT, 'App/TMB/assets/tmb');
 
 test('unused TMB settings documents and generated icon sizes are absent', () => {
   for (const file of ['settings.html', 'settings.ts']) {
@@ -26,7 +26,7 @@ test('unused TMB settings documents and generated icon sizes are absent', () => 
 });
 
 test('remaining TMB source icons are referenced by packaging or icon generation', () => {
-  const scriptsDir = path.join(ROOT, 'App/TMA/scripts');
+  const scriptsDir = path.join(ROOT, 'App/TMB/scripts');
   const scripts = fs.readdirSync(scriptsDir)
     .filter(name => /\.(?:sh|cjs)$/.test(name))
     .map(name => fs.readFileSync(path.join(scriptsDir, name), 'utf8'))

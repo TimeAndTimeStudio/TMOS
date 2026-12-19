@@ -40,8 +40,8 @@
 | การเพิ่มรายการ | ต้องพิมพ์ URL เต็ม + port | กรอก host/IP + dropdown scheme + port |
 
 **หลักฐานโค้ดปัจจุบัน**
-- `App/TMA/scripts/local_security_tmb.sh:47` บังคับ `https_only_mode_enabled=true`
-- `App/TMA/scripts/port_policy_tmb.sh`:
+- `App/TMB/scripts/local_security_tmb.sh:47` บังคับ `https_only_mode_enabled=true`
+- `App/TMB/scripts/port_policy_tmb.sh`:
   - `if (!network_url || url.EffectiveIntPort() == 443 || IsAllowedException(url)) return;`
   - `IsAllowedException`: เทียบ host + EffectiveIntPort + scheme-class (https/wss vs http/ws)
   - ฟอร์ม Settings: `#tmbPortUrl` + `#tmbPortNumber` (ไม่มี dropdown scheme)
@@ -104,8 +104,8 @@ allowed = (scheme == https AND port == 443)
 
 | ไฟล์ | การเปลี่ยนแปลง |
 |---|---|
-| `App/TMA/scripts/local_security_tmb.sh` | ปิด HTTPS-Only / HTTPS-First ที่บังคับไว้ |
-| `App/TMA/scripts/port_policy_tmb.sh` | เขียนใหม่ `TmbNonstandardPortThrottle` → default-deny ตามข้อ 3.1; ปรับ `IsAllowedException` ให้เทียบ scheme ตรงตัว; ปรับ Settings handler + TS UI เป็น dropdown |
+| `App/TMB/scripts/local_security_tmb.sh` | ปิด HTTPS-Only / HTTPS-First ที่บังคับไว้ |
+| `App/TMB/scripts/port_policy_tmb.sh` | เขียนใหม่ `TmbNonstandardPortThrottle` → default-deny ตามข้อ 3.1; ปรับ `IsAllowedException` ให้เทียบ scheme ตรงตัว; ปรับ Settings handler + TS UI เป็น dropdown |
 | `tests/test-*.cjs` (ใหม่/เดิม) | assert marker ในสคริปต์ + ฟอร์มมี dropdown + ไม่มี `https_only_mode_enabled", base::Value(true)` |
 | `TMOS-TMB-NETWORK-POLICY-PLAN.md` | อัปเดตผลหลังทำ |
 
@@ -145,7 +145,7 @@ allowed = (scheme == https AND port == 443)
 
 1. patch สคริปต์ (ข้อ 4)
 2. rebuild TMB ผ่าน pipeline เดิม:
-   `App/TMA/scripts/build_tmb.sh` → `setup_tmb.sh` → `package_tmb.sh`
+   `App/TMB/scripts/build_tmb.sh` → `setup_tmb.sh` → `package_tmb.sh`
    (ใช้ Chromium source tree เดิม; เวลาขึ้นกับว่าจะ build เฉพาะ target ที่เปลี่ยนหรือทั้ง tree)
 3. ตรวจ `TMOS-data/work/apps/TMB/browser` ว่าเป็น binary ใหม่
 4. build image 1 รอบ (stage-tmos-apps จะ pack TMB เข้า media ตาม `config/app-versions.json`)
@@ -185,7 +185,7 @@ allowed = (scheme == https AND port == 443)
 - **ห้าม** แก้ `/opt/tmos/apps/tmb` บนเครื่อง host
 - **ห้าม** แก้โปรไฟล์ TMB ของ host เช่น `~/.config/time-mini-browser/**`
   (รวม allowlist ที่มีอยู่ 13 รายการ)
-- แก้เฉพาะ **source/patch ใน repo** (`App/TMA/scripts/...`) และ build artifact
+- แก้เฉพาะ **source/patch ใน repo** (`App/TMB/scripts/...`) และ build artifact
   ที่จะถูก pack ลง image (`TMOS-data/work/apps/TMB/browser` → media)
 - การทดสอบทำกับ **image ที่ติดตั้งใหม่** (หรือ VM/เครื่องจริงที่ติดตั้งจาก image) เท่านั้น
 - allowlist เริ่มต้น = **ว่าง** (ผู้ใช้เพิ่มเองในระบบที่ติดตั้ง)

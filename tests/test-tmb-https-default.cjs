@@ -11,9 +11,9 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const patcher = fs.readFileSync(
-  path.join(ROOT, 'App/TMA/scripts/patch-tmb-source.cjs'), 'utf8');
+  path.join(ROOT, 'App/TMB/scripts/patch-tmb-source.cjs'), 'utf8');
 const script = fs.readFileSync(
-  path.join(ROOT, 'App/TMA/scripts/https_typed_navigation_tmb.sh'), 'utf8');
+  path.join(ROOT, 'App/TMB/scripts/https_typed_navigation_tmb.sh'), 'utf8');
 
 test('TMB enables typed navigation upgrade to HTTPS', () => {
   assert.match(patcher, /kDefaultTypedNavigationsToHttps/);

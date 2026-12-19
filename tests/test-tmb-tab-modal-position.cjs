@@ -11,7 +11,7 @@ const ROOT = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
 test('tab-modal dialogs are positioned inside the page', () => {
-  const script = read('App/TMA/scripts/tab_modal_position_tmb.sh');
+  const script = read('App/TMB/scripts/tab_modal_position_tmb.sh');
   assert.match(script, /TMB keeps tab-modal dialogs inside the page/);
   assert.match(script, /ConvertRectToWidget/);
   assert.match(script, /const int centered =/);
@@ -20,9 +20,9 @@ test('tab-modal dialogs are positioned inside the page', () => {
 });
 
 test('the tab-modal position patch runs from setup and incremental builds', () => {
-  assert.match(read('App/TMA/scripts/finalize_minimal_tmb.sh'),
+  assert.match(read('App/TMB/scripts/finalize_minimal_tmb.sh'),
     /tab_modal_position_tmb[.]sh" "\$src"/);
-  assert.match(read('App/TMA/scripts/build_tmb.sh'),
+  assert.match(read('App/TMB/scripts/build_tmb.sh'),
     /tab_modal_position_tmb[.]sh" "\$CHROMIUM_SRC"/);
-  assert.ok(fs.existsSync(path.join(ROOT, 'App/TMA/scripts/tab_modal_position_tmb.sh')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'App/TMB/scripts/tab_modal_position_tmb.sh')));
 });

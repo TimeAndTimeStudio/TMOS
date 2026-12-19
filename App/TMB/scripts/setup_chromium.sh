@@ -42,8 +42,8 @@ CHROMIUM_SRC="${1:-${CHROMIUM_SRC:-$HOME/chromium/src}}"
 DEPOT_TOOLS="${DEPOT_TOOLS:-$HOME/depot_tools}"
 TMA_OUT="${TMA_OUT:-$CHROMIUM_SRC/out/Default}"
 
-# --- application identity from tma.conf --------------------------------------
-# tma.conf is the one place app_name / app_id / startup / window floor are
+# --- application identity from tmb.conf --------------------------------------
+# tmb.conf is the one place app_name / app_id / startup / window floor are
 # written down. It is read and checked before any download, copy or patch, so
 # that a bad config fails in under a second instead of after a gclient sync;
 # the values become GN arguments further down, next to gn gen. //tma/BUILD.gn
@@ -53,7 +53,7 @@ TMA_OUT="${TMA_OUT:-$CHROMIUM_SRC/out/Default}"
 source "$SCRIPT_DIR/tma_conf.sh"
 source "$SCRIPT_DIR/tma_ui.sh"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd)"
-tma_ui_bootstrap 'TMA TOOL setup_chromium' "$REPO_ROOT" "$REPO_ROOT/App/TMA/setup_chromium.log" "$0" "$@"
+tma_ui_bootstrap 'TMA TOOL setup_chromium' "$REPO_ROOT" "$REPO_ROOT/App/TMB/setup_chromium.log" "$0" "$@"
 tma_ui_begin 'TMA TOOL setup_chromium'
 tma_plan_singleton "action-${BASHPID}-setup_chromium" 'TMA TOOL setup_chromium'
 
@@ -72,21 +72,21 @@ _tma_min_height="$(tma_conf_get min_height)" || _tma_min_height=""
 if [[ -z "$_tma_app_name" ]]; then
   _tma_app_name="tma"
 elif ! tma_conf_valid_app_name "$_tma_app_name"; then
-  die "tma.conf: app_name '$_tma_app_name' must be lowercase: start with a letter or digit, then only lowercase letters, digits, '.', '_' and '-'"
+  die "tmb.conf: app_name '$_tma_app_name' must be lowercase: start with a letter or digit, then only lowercase letters, digits, '.', '_' and '-'"
 fi
 
 [[ -n "$_tma_app_id" ]] || _tma_app_id="$_tma_app_name"
 if ! tma_conf_valid_name "$_tma_app_id"; then
-  die "tma.conf: app_id '$_tma_app_id' must start with a letter or digit and use only letters, digits, '.', '_' and '-'"
+  die "tmb.conf: app_id '$_tma_app_id' must start with a letter or digit and use only letters, digits, '.', '_' and '-'"
 fi
 
 # version names the shell itself. It is the one key with no sensible default:
 # falling back to a number would make --version claim to be something it is
 # not, so an empty value dies here instead.
 if [[ -z "$_tma_version" ]]; then
-  die "tma.conf: version is required -- it is what --version reports"
+  die "tmb.conf: version is required -- it is what --version reports"
 elif ! [[ "$_tma_version" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ ]]; then
-  die "tma.conf: version '$_tma_version' must start with a letter or digit and use only letters, digits, '.', '_', '+' and '-'"
+  die "tmb.conf: version '$_tma_version' must start with a letter or digit and use only letters, digits, '.', '_', '+' and '-'"
 fi
 
 # min_width / min_height become the compile-time floor TmaView::GetMinimumSize()
@@ -97,12 +97,12 @@ fi
 if [[ -z "$_tma_min_width" ]]; then
   _tma_min_width="320"
 elif ! [[ "$_tma_min_width" =~ ^[1-9][0-9]*$ ]]; then
-  die "tma.conf: min_width '$_tma_min_width' must be a positive integer"
+  die "tmb.conf: min_width '$_tma_min_width' must be a positive integer"
 fi
 if [[ -z "$_tma_min_height" ]]; then
   _tma_min_height="200"
 elif ! [[ "$_tma_min_height" =~ ^[1-9][0-9]*$ ]]; then
-  die "tma.conf: min_height '$_tma_min_height' must be a positive integer"
+  die "tmb.conf: min_height '$_tma_min_height' must be a positive integer"
 fi
 
 # startup is the one key whose format this script owns, so it is checked here:
@@ -113,11 +113,11 @@ fi
 # on -Wunreachable-code): setup hands the URL over on its own.
 _tma_startup_url=""
 case "$_tma_startup" in
-  "")      die "tma.conf: startup is required -- set 'url:<url>'" ;;
+  "")      die "tmb.conf: startup is required -- set 'url:<url>'" ;;
   url:?*)  _tma_startup_url="${_tma_startup#url:}" ;;
-  url:)    die "tma.conf: startup 'url:' has no URL after it" ;;
-  file)    die "tma.conf: startup 'file' is gone -- TMA has no packaged page; set 'url:<url>'" ;;
-  *)       die "tma.conf: startup must be 'url:<url>' -- got '$_tma_startup'" ;;
+  url:)    die "tmb.conf: startup 'url:' has no URL after it" ;;
+  file)    die "tmb.conf: startup 'file' is gone -- TMA has no packaged page; set 'url:<url>'" ;;
+  *)       die "tmb.conf: startup must be 'url:<url>' -- got '$_tma_startup'" ;;
 esac
 
 # The prefix is only half of a URL. TmaBrowserMainParts asks GURL whether the
@@ -125,7 +125,7 @@ esac
 # startup" page instead of the site. Catching it here turns a runtime surprise
 # into a message that names the key.
 if ! [[ "$_tma_startup_url" =~ ^[A-Za-z][A-Za-z0-9+.-]*: ]]; then
-  die "tma.conf: startup URL '$_tma_startup_url' has no scheme -- write url:<scheme>://..."
+  die "tmb.conf: startup URL '$_tma_startup_url' has no scheme -- write url:<scheme>://..."
 fi
 
 field "identity" "version=$_tma_version app_name=$_tma_app_name app_id=$_tma_app_id"

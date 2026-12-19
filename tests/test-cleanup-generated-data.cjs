@@ -24,8 +24,8 @@ test('cleanup dry-run preserves files, refuses active builds, and moves outputs 
   fs.mkdirSync(data, { recursive: true });
   fs.copyFileSync(path.join(ROOT, 'build/cleanup-generated-data.sh'), path.join(source, 'build/cleanup-generated-data.sh'));
   put(path.join(source, 'build.sh'));
-  put(path.join(source, 'App/TMA/tma/source.c'));
-  put(path.join(source, 'App/TMA/session-ses_eea6.md'));
+  put(path.join(source, 'App/TMB/tma/source.c'));
+  put(path.join(source, 'App/TMB/session-ses_eea6.md'));
   put(path.join(source, 'App/TMC/tma/.git/HEAD'), 'ref: refs/heads/main\n');
   put(path.join(source, 'App/TMC/tma/scripts/tma_ui.sh'));
   put(path.join(source, 'App/TMC/dist/app.tar.gz'));
@@ -46,7 +46,7 @@ test('cleanup dry-run preserves files, refuses active builds, and moves outputs 
   put(path.join(source, 'out/rpm-tools/usr/bin/rpmbuild'));
   put(path.join(source, 'out/tools/rpm-fixture.rpm'));
   put(path.join(source, 'out/references/appindicator/extension.js'));
-  put(path.join(source, 'App/TMA/build/browser/chrome'));
+  put(path.join(source, 'App/TMB/build/browser/chrome'));
   put(path.join(source, 'build/__pycache__/fixture.pyc'));
   fs.chmodSync(path.join(source, 'out/read-only/installroot'), 0o555);
 
@@ -81,7 +81,7 @@ test('cleanup dry-run preserves files, refuses active builds, and moves outputs 
   assert.ok(!fs.existsSync(path.join(source, 'App/TMB/dist')));
   assert.ok(!fs.existsSync(path.join(source, 'App/TMC/tma')));
   assert.ok(!fs.existsSync(path.join(source, 'build/__pycache__')));
-  assert.ok(fs.existsSync(path.join(source, 'App/TMA/tma/source.c')));
+  assert.ok(fs.existsSync(path.join(source, 'App/TMB/tma/source.c')));
   assert.ok(fs.existsSync(path.join(data, 'work/apps/TMS/scrcpy/scrcpy')));
   assert.equal(fs.readFileSync(path.join(data, 'work/apps/TMS/scrcpy/scrcpy'), 'utf8'), 'fixture\n');
   assert.ok(fs.existsSync(path.join(data, 'work/TMOS/qemu-runtime/usr/share/edk2/ovmf/OVMF_CODE.fd')));

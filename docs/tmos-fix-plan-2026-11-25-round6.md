@@ -74,7 +74,7 @@
    -rw-r--r--. 1 timeandtime timeandtime 67495497 Nov 24 09:51 tms-1.0.0.tar.gz
    ```
    สาเหตุคือตอนที่เรา build `ninja -C .../out/Default tma` และรัน `package_tma.sh`, มันไม่ได้อัปเดต tarball `TMOS-data/output/apps/TMS/tms-1.0.0.tar.gz` (ซึ่งต้องแพ็กผ่าน pipeline ของ `App/TMS` หรือคัดลอก binary ใหม่เข้าไปสร้าง `tms-1.0.0.tar.gz` ใหม่)
-3. เมื่อรัน `./build.sh` เพื่อสร้าง USB image, สคริปต์ระบุว่า *"other app archives are reused"* จึงนำ `tms-1.0.0.tar.gz` ตัวเก่า (`Nov 24 09:51`) ใส่ลงอิมเมจไปทั้งหมด โค้ดที่เราแก้ใน `App/TMA/tma/browser/tma_kms_preview.cc` (`kBottomLeft_GrSurfaceOrigin` + `layer_->bounds().size()`) จึง **ยังไม่เคยถูกนำไปรันบนเครื่องจริงเลย**
+3. เมื่อรัน `./build.sh` เพื่อสร้าง USB image, สคริปต์ระบุว่า *"other app archives are reused"* จึงนำ `tms-1.0.0.tar.gz` ตัวเก่า (`Nov 24 09:51`) ใส่ลงอิมเมจไปทั้งหมด โค้ดที่เราแก้ใน `App/TMB/tma/browser/tma_kms_preview.cc` (`kBottomLeft_GrSurfaceOrigin` + `layer_->bounds().size()`) จึง **ยังไม่เคยถูกนำไปรันบนเครื่องจริงเลย**
 
 ### 3.3 แนวทางแก้
 1. แพ็ก `tms` binary ตัวใหม่ที่ build แล้วจาก `/home/timeandtime/chromium/src/out/Default/tms` เข้า `TMOS-data/output/apps/TMS/tms-1.0.0/` และสร้าง `tms-1.0.0.tar.gz` ใหม่ (ผ่านสคริปต์ build/package ของ `App/TMS` เพื่อให้ checksum/โครงสร้างถูกต้อง)
@@ -131,7 +131,7 @@
 
 ## เฟส 5 — Build และทดสอบบนเครื่องจริง N100
 
-1. อัปเดต `tms-1.0.0.tar.gz` ด้วย binary ใหม่จาก `App/TMA`
+1. อัปเดต `tms-1.0.0.tar.gz` ด้วย binary ใหม่จาก `App/TMB`
 2. รัน `bash build/preflight-tests.sh` ให้ผ่าน 100%
 3. รัน `./build.sh` สร้าง USB image ใหม่และตรวจยืนยัน:
    - `/opt/tmos/apps/tms/tms` เป็น binary ใหม่

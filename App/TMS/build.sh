@@ -4,11 +4,11 @@
 #
 # ./build.sh — one command:
 #
-#   remove tma/ (always), copy ../TMA locally, install our tma.conf, then run
+#   remove tma/ (always), copy ../TMA locally, install our tmb.conf, then run
 #   TMA's build + pack like TML/TMF. Screen and audio capture run in the TMS
 #   server, not in Chromium.
 #
-# Identity lives only in ./tma.conf.
+# Identity lives only in ./tmb.conf.
 #
 # Requires: git, node, and TMA's build dependencies. A Wayland session is
 # needed to run the app, not to build it.
@@ -17,7 +17,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$ROOT/../.." && pwd)"
-source "$REPO_ROOT/App/TMA/scripts/tma_ui.sh"
+source "$REPO_ROOT/App/TMB/scripts/tma_ui.sh"
 APP_OUTPUT_DIR="$(tmos_app_output_dir "$ROOT")"
 export TMOS_CLI_SUDO_POLICY=required
 tma_ui_bootstrap 'TMS BUILD' "$REPO_ROOT" "$ROOT/build.log" "$0" "$@"
@@ -70,10 +70,10 @@ tar -C "$TMA_SOURCE" --exclude='./build' --exclude='./dist' --exclude='./browser
 git -C "$TMA_DIR" remote set-url origin "$TMA_REPO"
 [[ -d "$TMA_DIR/.git" ]] || die "$TMA_DIR is not a git checkout"
 
-# --- identity: our tma.conf replaces the local copy's --------------------------
-[[ -f "$ROOT/tma.conf" ]] || die "missing $ROOT/tma.conf"
-log "Installing the TMS tma.conf (app_name/app_id)"
-cp "$ROOT/tma.conf" "$TMA_DIR/tma.conf"
+# --- identity: our tmb.conf replaces the local copy's --------------------------
+[[ -f "$ROOT/tmb.conf" ]] || die "missing $ROOT/tmb.conf"
+log "Installing the TMS tmb.conf (app_name/app_id)"
+cp "$ROOT/tmb.conf" "$TMA_DIR/tmb.conf"
 
 # Keep one native app process per user. A repeated launch exits without
 # activating or focusing the existing window.

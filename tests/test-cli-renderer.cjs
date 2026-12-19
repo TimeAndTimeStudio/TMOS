@@ -204,7 +204,7 @@ async function cancelNestedWorkflowViaTty({ delayMs, repeat }) {
   const workflow = path.join(TEMP, `${scenario}-workflow.sh`);
   fs.writeFileSync(workflow, [
     '#!/usr/bin/env bash', 'set -Eeuo pipefail',
-    `ROOT=${shellQuote(ROOT)}`, 'source "$ROOT/App/TMA/scripts/tma_ui.sh"',
+    `ROOT=${shellQuote(ROOT)}`, 'source "$ROOT/App/TMB/scripts/tma_ui.sh"',
     'tma_ui_bootstrap "WORKER BUILD" "$ROOT" "$ROOT/unused.log" "$0" "$@"',
     'tma_ui_begin "Worker build"',
     'tma_plan_singleton "action-${BASHPID}-sync" "Worker sync"',
@@ -214,7 +214,7 @@ async function cancelNestedWorkflowViaTty({ delayMs, repeat }) {
   const script = path.join(TEMP, `${scenario}-parent.sh`);
   fs.writeFileSync(script, [
     '#!/usr/bin/env bash', 'set -Eeuo pipefail',
-    `ROOT=${shellQuote(ROOT)}`, 'source "$ROOT/App/TMA/scripts/tma_ui.sh"',
+    `ROOT=${shellQuote(ROOT)}`, 'source "$ROOT/App/TMB/scripts/tma_ui.sh"',
     'tma_ui_bootstrap "PARENT BUILD" "$ROOT" "$ROOT/unused.log" "$0" "$@"',
     'tma_ui_begin "Parent build"',
     'tma_plan_register active "Long running step"', 'tma_plan_lock',

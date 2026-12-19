@@ -4,8 +4,8 @@ set -euo pipefail
 # The same script also ships without the repository (live media/app bundles).
 # Use the shared UI only when its complete runtime is available.
 TMOS_UI_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-if [[ -f "$TMOS_UI_ROOT/build/with-cli-box.sh" && -f "$TMOS_UI_ROOT/App/TMA/scripts/tma_ui.sh" ]]; then
-    source "$TMOS_UI_ROOT/App/TMA/scripts/tma_ui.sh"
+if [[ -f "$TMOS_UI_ROOT/build/with-cli-box.sh" && -f "$TMOS_UI_ROOT/App/TMB/scripts/tma_ui.sh" ]]; then
+    source "$TMOS_UI_ROOT/App/TMB/scripts/tma_ui.sh"
     tma_ui_bootstrap 'TMOS FIRMWARE CLEANUP' "$TMOS_UI_ROOT" "$TMOS_LOG_ROOT/TMOS/helpers/prune-firmware.log" "$0" "$@"
     tma_ui_begin 'TMOS FIRMWARE CLEANUP'
     tma_plan_singleton "action-${BASHPID}-prune-firmware" 'TMOS FIRMWARE CLEANUP'

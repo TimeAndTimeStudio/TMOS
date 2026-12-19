@@ -24,11 +24,11 @@ import("//tma/tma_config.gni")
 assert(is_linux, "TMA only supports Linux.")
 assert(toolkit_views, "TMA requires the views toolkit (USE_AURA on Linux).")
 assert(ozone_platform_wayland, "TMA requires the Ozone Wayland platform.")
-assert(tma_app_name != "", "app_name in tma.conf is empty.")
-assert(tma_version != "", "version in tma.conf is empty.")
-assert(tma_startup_url != "", "startup in tma.conf must be 'url:<url>'.")
+assert(tma_app_name != "", "app_name in tmb.conf is empty.")
+assert(tma_version != "", "version in tmb.conf is empty.")
+assert(tma_startup_url != "", "startup in tmb.conf must be 'url:<url>'.")
 assert(tma_min_width > 0 && tma_min_height > 0,
-       "min_width / min_height in tma.conf must be positive integers.")
+       "min_width / min_height in tmb.conf must be positive integers.")
 assert(tma_chromium_version != "",
        "CHROMIUM_VERSION is empty; --version has nothing to report.")
 
@@ -42,7 +42,7 @@ config("tma_warnings") {
   defines = []
 }
 
-# Application identity read from //tma.conf, inlined as preprocessor defines
+# Application identity read from //tmb.conf, inlined as preprocessor defines
 # (see //tma/tma_config.gni for why it is build-time). The binary has no other
 # way to learn its own name, so these have to be constants.
 config("tma_identity") {

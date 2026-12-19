@@ -99,7 +99,7 @@ org.gnome.settings-daemon.plugins.media-keys
 |---|---|
 | ตำแหน่ง | ย้ายจากขอบล่างของ toolbar ไปอยู่กลางพื้นที่แสดงเว็บ (margin 24px) |
 | ไฟล์ที่แก้ | `chrome/browser/ui/views/frame/tab_modal_dialog_host.cc` |
-| สคริปต์ | `App/TMA/scripts/tab_modal_position_tmb.sh` |
+| สคริปต์ | `App/TMB/scripts/tab_modal_position_tmb.sh` |
 | Test | `tests/test-tmb-tab-modal-position.cjs` ผ่าน 2/2 |
 | Build | อยู่ใน image 23:09 แล้ว |
 
@@ -191,7 +191,7 @@ org.gnome.settings-daemon.plugins.media-keys
 
 ## 5) Dead code ที่ลบแล้ว
 
-- `App/TMA/noto-font-inventory.txt`
+- `App/TMB/noto-font-inventory.txt`
 - `runtime/config/gnome/usr/libexec/__pycache__/`
 - `zz_tmos-noto.gschema.override` (แทนที่ด้วย Kanit)
 - `99-tmos-noto.conf` (แทนที่ด้วย Kanit)

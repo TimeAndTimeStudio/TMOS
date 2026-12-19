@@ -18,7 +18,7 @@
 | TMV | Time Mini Video | 8656 | [apps/tmv.md](apps/tmv.md) |
 | TMSSH | Time Mini SSH | 8657 | [apps/tmssh.md](apps/tmssh.md) |
 
-พอร์ตยืนยันจากแต่ละหน้า `<title>`/`tma.conf`; พอร์ตผูกที่ `tma.conf` + `run-<app>.sh`/server — เปลี่ยนต้องพร้อมกัน. ชื่อจริงของแอป (Time Mini …) = `<title>` ใน `web|public/index.html`
+พอร์ตยืนยันจากแต่ละหน้า `<title>`/`tmb.conf`; พอร์ตผูกที่ `tmb.conf` + `run-<app>.sh`/server — เปลี่ยนต้องพร้อมกัน. ชื่อจริงของแอป (Time Mini …) = `<title>` ใน `web|public/index.html`
 
 ## วงรอบแก้แอป (เหมือนกันทุกตัว)
 

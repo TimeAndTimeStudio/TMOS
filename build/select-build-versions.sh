@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 TMOS_VERSION_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-source "$TMOS_VERSION_ROOT/App/TMA/scripts/tma_ui.sh"
+source "$TMOS_VERSION_ROOT/App/TMB/scripts/tma_ui.sh"
 source "$TMOS_VERSION_ROOT/build/host-target-policy.sh"
 source "$TMOS_VERSION_ROOT/build/mirror-config.sh"
 

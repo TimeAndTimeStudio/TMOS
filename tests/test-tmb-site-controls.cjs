@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const patcher = require('../App/TMA/scripts/patch-tmb-source.cjs');
+const patcher = require('../App/TMB/scripts/patch-tmb-source.cjs');
 const fixtures = {
   'third_party/blink/renderer/modules/mediastream/media_devices.cc': `
 bool TransientActivationRequirementSatisfied(LocalDOMWindow* window) { return true; }

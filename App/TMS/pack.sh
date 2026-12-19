@@ -5,7 +5,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$ROOT/../.." && pwd)"
-source "$REPO_ROOT/App/TMA/scripts/tma_ui.sh"
+source "$REPO_ROOT/App/TMB/scripts/tma_ui.sh"
 APP_OUTPUT_DIR="$(tmos_app_output_dir "$ROOT")"
 tma_ui_bootstrap 'TMS PACK' "$REPO_ROOT" "$ROOT/pack.log" "$0" "$@"
 tma_ui_begin 'TMS PACK'
@@ -80,7 +80,7 @@ cp "$ROOT/scripts/check-ffmpeg-runtime.sh" "$OUT/check-ffmpeg-runtime.sh"
 cp "$ROOT/scripts/check-native-bridge.sh" "$OUT/check-native-bridge.sh"
 cp "$ROOT/TMS.desktop" "$OUT/TMS.desktop"
 cp "$ROOT/web/favicon.svg" "$OUT/favicon.svg"
-cp "$REPO_ROOT/App/TMC/src/app-process.cjs" "$REPO_ROOT/App/TMA/scripts/managed_app_lifecycle.sh" "$OUT/"
+cp "$REPO_ROOT/App/TMC/src/app-process.cjs" "$REPO_ROOT/App/TMB/scripts/managed_app_lifecycle.sh" "$OUT/"
 
 chmod +x "$OUT/run-tms.sh" "$OUT/check-ffmpeg-runtime.sh" "$OUT/check-native-bridge.sh" "$OUT/tms"
 

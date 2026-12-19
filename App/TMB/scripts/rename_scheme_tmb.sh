@@ -59,7 +59,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=tma_ui.sh
 source "$SCRIPT_DIR/tma_ui.sh"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd)"
-tma_ui_bootstrap 'TMA TOOL rename_scheme_tmb' "$REPO_ROOT" "$REPO_ROOT/App/TMA/rename_scheme_tmb.log" "$0" "$@"
+tma_ui_bootstrap 'TMA TOOL rename_scheme_tmb' "$REPO_ROOT" "$REPO_ROOT/App/TMB/rename_scheme_tmb.log" "$0" "$@"
 tma_ui_begin 'TMA TOOL rename_scheme_tmb'
 tma_plan_singleton "action-${BASHPID}-rename_scheme_tmb" 'TMA TOOL rename_scheme_tmb'
 

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const patch = path.resolve(__dirname, '../App/TMA/scripts/mailto_notice_tmb.cjs');
+const patch = path.resolve(__dirname, '../App/TMB/scripts/mailto_notice_tmb.cjs');
 test('mailto is intercepted before external dispatch in both entrypoints; patch is idempotent', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tmb-mailto-'));
   try {

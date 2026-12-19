@@ -8,7 +8,7 @@ Desktop Portal, xdg และ D-Bus เป็นช่องทางกลา�
 
 | ส่วน | พฤติกรรมใน TMB รอบนี้ | จุดอ้างอิงใน Chromium |
 | --- | --- | --- |
-| ลิงก์ `mailto:` | ดักใน `LaunchUrl` และ `LaunchUrlWithoutSecurityCheck` แล้วแสดงข้อความให้เปิดแอปอีเมล เขียนและส่งเอง จบก่อนเรียกตัวเปิดภายนอก | `chrome/browser/external_protocol/external_protocol_handler.cc`; แพตช์ของโครงการ `App/TMA/scripts/mailto_notice_tmb.cjs` |
+| ลิงก์ `mailto:` | ดักใน `LaunchUrl` และ `LaunchUrlWithoutSecurityCheck` แล้วแสดงข้อความให้เปิดแอปอีเมล เขียนและส่งเอง จบก่อนเรียกตัวเปิดภายนอก | `chrome/browser/external_protocol/external_protocol_handler.cc`; แพตช์ของโครงการ `App/TMB/scripts/mailto_notice_tmb.cjs` |
 | Protocol ภายนอกอื่น เช่น `tel:`, `magnet:` หรือ custom app scheme | ยังใช้ external protocol policy/dialog เดิม หากอนุญาตจะส่ง URL ให้ Desktop Portal `OpenURI` หรือ fallback `xdg-open` แอปปลายทางขึ้นกับ handler ที่ติดตั้งและตั้งค่า | `chrome/browser/external_protocol/external_protocol_handler.cc`, `chrome/browser/platform_util_linux.cc` |
 | ตรวจ/ตั้ง browser หรือ scheme handler เริ่มต้น | ใช้ `xdg-settings` ซึ่งติดต่อระบบ desktop association ไม่ใช่การส่งอีเมล | `chrome/browser/shell_integration_linux.cc` |
 
@@ -36,7 +36,7 @@ Desktop Portal, xdg และ D-Bus เป็นช่องทางกลา�
 
 ## การปิดเพิ่มเติมตามคำขอผู้ใช้
 
-แพตช์ `App/TMA/scripts/disable_desktop_handoffs_tmb.cjs` ปิดเส้นทางต่อไปนี้เฉพาะ checkout ของ TMB และเรียกทั้ง setup/build:
+แพตช์ `App/TMB/scripts/disable_desktop_handoffs_tmb.cjs` ปิดเส้นทางต่อไปนี้เฉพาะ checkout ของ TMB และเรียกทั้ง setup/build:
 
 - External protocols ที่ไม่ใช่ไฟล์: ไม่ส่ง URL ให้ Portal/xdg; `mailto:` คงข้อความแจ้งใน TMB
 - อ่านธีมเดสก์ท็อป: ใช้ dark theme ของ TMB โดยไม่ขอค่าผ่าน Settings Portal
@@ -76,7 +76,7 @@ Regression ตรวจการแพตช์ซ้ำและ fail ก่อ
 
 รอบนี้เปลี่ยนเฉพาะพฤติกรรมลิงก์อีเมล ส่วนรายการอื่นเป็นรายงานตรวจ ยังไม่ได้ปิด external protocols หรือบริการ desktop อื่น ไม่แก้ file chooser, เปิดไฟล์/โฟลเดอร์, downloads หรือ file-transfer integration ตามขอบเขตที่ผู้ใช้ระบุ
 
-Build เรียกแพตช์อีเมลทุกครั้งผ่าน `App/TMA/scripts/build_tmb.sh` และ setup เรียกผ่าน `setup_tmb.sh` เพื่อให้ incremental build ของ checkout เดิมได้การแก้ด้วย
+Build เรียกแพตช์อีเมลทุกครั้งผ่าน `App/TMB/scripts/build_tmb.sh` และ setup เรียกผ่าน `setup_tmb.sh` เพื่อให้ incremental build ของ checkout เดิมได้การแก้ด้วย
 
 ## ผล build รอบลิงก์อีเมล (ก่อนปิดส่วนเพิ่มเติม)
 

@@ -193,7 +193,7 @@ test('zero-progress build steps emit real per-phase counters', () => {
   const initramfs = read('build/build-initramfs.sh');
   assert.match(initramfs, /TMOS_CLI_PROGRESS_TOTAL="\$dracut_modules"/);
   assert.match(initramfs, /tma_tool_progress initrd-dracut 'Generate installer initramfs' dracut items/);
-  const ui = read('App/TMA/scripts/tma_ui.sh');
+  const ui = read('App/TMB/scripts/tma_ui.sh');
   assert.match(ui, /^    dracut\)$/m);
   assert.match(ui, /squashfs-info\|dracut\|auto\)/);
   const cli = read('build/tmos-cli.c');

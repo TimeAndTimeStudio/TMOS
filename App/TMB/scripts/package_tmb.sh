@@ -14,7 +14,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 source "$SCRIPT_DIR/tma_ui.sh"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd)"
-tma_ui_bootstrap 'TMA TOOL package_tmb' "$REPO_ROOT" "$REPO_ROOT/App/TMA/package_tmb.log" "$0" "$@"
+tma_ui_bootstrap 'TMA TOOL package_tmb' "$REPO_ROOT" "$REPO_ROOT/App/TMB/package_tmb.log" "$0" "$@"
 tma_ui_begin 'TMA TOOL package_tmb'
 tma_plan_singleton "action-${BASHPID}-package_tmb" 'TMA TOOL package_tmb'
 copy_atomic() {

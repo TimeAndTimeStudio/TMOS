@@ -63,7 +63,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TMA_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 source "$SCRIPT_DIR/tma_ui.sh"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd)"
-tma_ui_bootstrap 'TMA TOOL icons_tmb' "$REPO_ROOT" "$REPO_ROOT/App/TMA/icons_tmb.log" "$0" "$@"
+tma_ui_bootstrap 'TMA TOOL icons_tmb' "$REPO_ROOT" "$REPO_ROOT/App/TMB/icons_tmb.log" "$0" "$@"
 tma_ui_begin 'TMA TOOL icons_tmb'
 tma_plan_singleton "action-${BASHPID}-icons_tmb" 'TMA TOOL icons_tmb'
 

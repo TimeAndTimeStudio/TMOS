@@ -28,7 +28,7 @@
 - ไฟล์ที่อัด/สตรีมออกมา **ปกติ** (เฉพาะ preview ผิด)
 
 #### 5.2 จุดในโค้ด
-- `App/TMA/tma/browser/tma_kms_preview.cc`
+- `App/TMB/tma/browser/tma_kms_preview.cc`
   - `TmaKmsPreview::SetFrame(...)`
     → `layer_->SetTransferableResource(resource, release, size)`
     โดย `size` = ขนาดเฟรมเต็ม (เช่น 1920×1080)

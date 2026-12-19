@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-source "$ROOT/App/TMA/scripts/tma_ui.sh"
+source "$ROOT/App/TMB/scripts/tma_ui.sh"
 : "${TMOS_CLI_SUDO_POLICY:=required}"
 export TMOS_CLI_SUDO_POLICY
 tma_ui_bootstrap 'TMOS INTEL MESA BUILD' "$ROOT" "$TMOS_LOG_ROOT/TMOS/intel-mesa-build/output.log" "$0" "$@"

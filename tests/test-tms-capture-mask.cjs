@@ -13,7 +13,7 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
-const view = read('App/TMA/tma/browser/tma_view.cc');
+const view = read('App/TMB/tma/browser/tma_view.cc');
 const media = read('App/TMS/src/media/tms-kms-media.c');
 const compositor = read('App/TMS/src/media/kms-gpu-compositor.c');
 const header = read('App/TMS/src/media/kms-gpu-compositor.h');

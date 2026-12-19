@@ -37,10 +37,10 @@ else  -> cancel ERR_UNSAFE_PORT ("TMB allows only HTTPS on port 443 ...")
 
 | ไฟล์ | สถานะ |
 |---|---|
-| `App/TMA/scripts/port_policy_tmb.sh` | ✅ เขียนใหม่แล้ว (default-deny, exact origin, handler validation, compact TS UI) — mtime 2026-11-16 16:23 |
-| `App/TMA/assets/tmb/settings_pages.html` | ✅ compact form แล้ว (`#tmbPortScheme` select + `#tmbPortHost` + `#tmbPortNumber`) |
-| `App/TMA/scripts/local_security_tmb.sh` | ✅ ปิด HTTPS-Only/HTTPS-First (`false`) + sed flip tree เดิมแล้ว |
-| `App/TMA/scripts/remove_devtools_tmb.sh` + `tmb-remove-devtools.cjs` | ✅ สร้างแล้ว + เรียกจาก `finalize_minimal_tmb.sh` และ `build_tmb.sh` |
+| `App/TMB/scripts/port_policy_tmb.sh` | ✅ เขียนใหม่แล้ว (default-deny, exact origin, handler validation, compact TS UI) — mtime 2026-11-16 16:23 |
+| `App/TMB/assets/tmb/settings_pages.html` | ✅ compact form แล้ว (`#tmbPortScheme` select + `#tmbPortHost` + `#tmbPortNumber`) |
+| `App/TMB/scripts/local_security_tmb.sh` | ✅ ปิด HTTPS-Only/HTTPS-First (`false`) + sed flip tree เดิมแล้ว |
+| `App/TMB/scripts/remove_devtools_tmb.sh` + `tmb-remove-devtools.cjs` | ✅ สร้างแล้ว + เรียกจาก `finalize_minimal_tmb.sh` และ `build_tmb.sh` |
 | `tests/test-tmb-network-policy.cjs` | ✅ เพิ่มแล้ว (7 tests) + อัปเดต `test-tmb-locked-settings-page.cjs` |
 
 ### DevTools removal (เป้าหมาย)
@@ -71,12 +71,12 @@ else  -> cancel ERR_UNSAFE_PORT ("TMB allows only HTTPS on port 443 ...")
 
 ## 4) ขั้นตอน (สถานะ)
 
-1. ✅ แก้ `App/TMA/assets/tmb/settings_pages.html` → ฟอร์ม compact (scheme select + host + port)
-2. ✅ แก้ `App/TMA/scripts/local_security_tmb.sh` → ปิด HTTPS-Only/HTTPS-First + sed flip ของเดิม
+1. ✅ แก้ `App/TMB/assets/tmb/settings_pages.html` → ฟอร์ม compact (scheme select + host + port)
+2. ✅ แก้ `App/TMB/scripts/local_security_tmb.sh` → ปิด HTTPS-Only/HTTPS-First + sed flip ของเดิม
 3. ✅ สร้าง `remove_devtools_tmb.sh` + wire เข้า `finalize_minimal_tmb.sh` และ `build_tmb.sh`
 4. ✅ เพิ่ม/แก้ tests → 120 tests, 119 pass + 1 flake เดิม (`repeated Ctrl+C` ผ่านเมื่อรันเดี่ยว)
 5. ✅ patch `~/chromium-tmb/src` แล้ว (throttle/handler/form/routes/prefs/devtools) + ตรวจ marker ครบ
-6. ✅ build TMB: `build_tmb.sh --jobs 8` (194s, exit 0) → `package_tmb.sh` → `App/TMA/pack.sh browser`
+6. ✅ build TMB: `build_tmb.sh --jobs 8` (194s, exit 0) → `package_tmb.sh` → `App/TMB/pack.sh browser`
    archive: `TMOS-data/output/apps/TMB/browser/tmb-1.0.0.tar.gz` (235,681,329 B, 2026-11-16 16:35)
 7. ✅ build image รอบ 26 สำเร็จ — `tmos-1.0.0-x86_64.img` 3.0 GiB (18:37)
    sha256 `2b8f953a260c36e892c5fac73e320740f129da74c3cce54ed5da9e5a574baac8`

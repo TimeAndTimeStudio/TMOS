@@ -38,7 +38,7 @@
 - the same checks repeated **after** the deletion → still healthy;
 - no file in the repository references `TMT/` any more.
 
-What was deliberately **not** copied: `.git` (history belongs to the upstream TML repository), `tests/`, `build.sh`, `pack.sh`, `update.sh`, `install-deps.sh`, `run-tmt.sh`, `TMT.desktop`, `tma.conf`, `validate-web-bundle.cjs` — none are needed at runtime (`config.json` is read from the data directory, not from the project root).
+What was deliberately **not** copied: `.git` (history belongs to the upstream TML repository), `tests/`, `build.sh`, `pack.sh`, `update.sh`, `install-deps.sh`, `run-tmt.sh`, `TMT.desktop`, `tmb.conf`, `validate-web-bundle.cjs` — none are needed at runtime (`config.json` is read from the data directory, not from the project root).
 
 ---
 

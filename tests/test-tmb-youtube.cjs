@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const source = fs.readFileSync(require('node:path').join(__dirname, '../App/TMA/assets/tmb/youtube_shields.js'), 'utf8');
+const source = fs.readFileSync(require('node:path').join(__dirname, '../App/TMB/assets/tmb/youtube_shields.js'), 'utf8');
 function fixture() {
  const context = vm.createContext({ URL, location: {href:'https://www.youtube.com/watch?v=test'},
   document: { documentElement:{}, getElementById:()=>null, addEventListener(){} },

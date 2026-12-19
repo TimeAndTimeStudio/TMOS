@@ -11,10 +11,10 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
-const policy = read('App/TMA/scripts/port_policy_tmb.sh');
-const template = read('App/TMA/assets/tmb/settings_pages.html');
-const security = read('App/TMA/scripts/local_security_tmb.sh');
-const devtools = read('App/TMA/scripts/tmb-remove-devtools.cjs');
+const policy = read('App/TMB/scripts/port_policy_tmb.sh');
+const template = read('App/TMB/assets/tmb/settings_pages.html');
+const security = read('App/TMB/scripts/local_security_tmb.sh');
+const devtools = read('App/TMB/scripts/tmb-remove-devtools.cjs');
 
 test('TMB allows only https on port 443 by default', () => {
   assert.match(policy, /url[.]SchemeIs\("https"\) && url[.]EffectiveIntPort\(\) == 443/);
@@ -72,9 +72,9 @@ test('DevTools removal covers accelerators, commands and the context menu', () =
 });
 
 test('the DevTools removal runs from setup and incremental builds', () => {
-  assert.match(read('App/TMA/scripts/finalize_minimal_tmb.sh'),
+  assert.match(read('App/TMB/scripts/finalize_minimal_tmb.sh'),
     /remove_devtools_tmb[.]sh" "\$src"/);
-  assert.match(read('App/TMA/scripts/build_tmb.sh'),
+  assert.match(read('App/TMB/scripts/build_tmb.sh'),
     /remove_devtools_tmb[.]sh" "\$CHROMIUM_SRC"/);
-  assert.ok(fs.existsSync(path.join(ROOT, 'App/TMA/scripts/remove_devtools_tmb.sh')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'App/TMB/scripts/remove_devtools_tmb.sh')));
 });

@@ -280,7 +280,7 @@ RX 6600 (Navi 23) ใช้ชุด `dimgrey_cavefish_*` + ไฟล์ปร�
 ข้อกำหนด: เมื่อผู้ใช้พิมพ์ URL ที่ไม่มี scheme ในช่อง address/search ของ TMB
 ต้องตีความเป็น `https://` ตั้งแต่ต้น (ไม่ใช่เริ่ม `http://` แล้วค่อย Upgrade)
 
-แก้ที่ `App/TMA/scripts/patch-tmb-source.cjs` ฟังก์ชัน `patchHttps`:
+แก้ที่ `App/TMB/scripts/patch-tmb-source.cjs` ฟังก์ชัน `patchHttps`:
 
 1. `components/omnibox/common/omnibox_features.cc`
    - เปิด `kDefaultTypedNavigationsToHttps` เป็น `FEATURE_ENABLED_BY_DEFAULT`
@@ -295,7 +295,7 @@ RX 6600 (Navi 23) ใช้ชุด `dimgrey_cavefish_*` + ไฟล์ปร�
 ผล: พิม `example.com` → `https://example.com/` (ไม่ใช่ `http://`)
 และถ้าเว็บไม่รองรับ HTTPS จะ fallback ตามพฤติกรรมเดิม
 
-> ต้อง build/package TMB ใหม่ (`App/TMA/scripts/build_tmb.sh` + `package_tmb.sh`)
+> ต้อง build/package TMB ใหม่ (`App/TMB/scripts/build_tmb.sh` + `package_tmb.sh`)
 > เพื่อให้ binary ที่ติดตั้งมี patch นี้ — ตัว patch ถูก apply ลง Chromium checkout แล้ว
 
 
@@ -314,7 +314,7 @@ RX 6600 (Navi 23) ใช้ชุด `dimgrey_cavefish_*` + ไฟล์ปร�
 | ตัด app server ออกจาก greeter | ทำแล้ว | `runtime/config/gnome/etc/systemd/user/tmos-*-server.service` |
 | แก้ path `ExecStopPost` | ทำแล้ว | หน่วยเดียวกัน |
 | TMS `WAYLAND_DISPLAY` | ทำแล้ว | `tmos-tms-server.service` |
-| TMB default https:// | patch แล้ว + test | `App/TMA/scripts/patch-tmb-source.cjs`, `tests/test-tmb-https-default.cjs` |
+| TMB default https:// | patch แล้ว + test | `App/TMB/scripts/patch-tmb-source.cjs`, `tests/test-tmb-https-default.cjs` |
 | preflight | ผ่าน (`exit=0`, 143 tests) | — |
 | build image ใหม่ | กำลังรัน (PID 297163) | `/tmp/opencode/build-final10.log` |
 | ติดตั้ง/ตรวจ target | รอ build เสร็จ | — |

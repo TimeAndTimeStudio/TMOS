@@ -89,10 +89,10 @@ Fedora แยกข้อมูล locale ของ glibc ออกเป็น�
 | `runtime/config/initrd-overlay/usr/libexec/tt-install-target` (~825) | `LANG=en_US.UTF-8` + `LANGUAGE=en` (หรือ `C.UTF-8` + `LANGUAGE=en` ถ้าเลือก B) |
 | `runtime/config/gnome/.../zz_tmos-*.gschema.override` | เพิ่ม `org.gnome.system.locale region='en_US.UTF-8'` (ถ้าเลือก A) |
 | `runtime/config/install/hide-gnome-system-rows.js` | เพิ่ม `language_row` ในรายการซ่อน (optional; ต้องไม่ throw ถ้ารุ่นนั้นไม่มี row) |
-| `App/TMA/scripts/dialogs_languages_tmb.sh` | `intl.selected_languages = "en-US"`, `intl.accept_languages = "en-US,en"` |
-| `App/TMA/scripts/inspect_tmb_package.cjs` (~48) | แก้ assertion เป็น `en-US` / `en-US,en` |
-| `App/TMA/scripts/package_tmb.sh` (launcher) | เพิ่ม `--lang=en-US` ก่อน `"$@"` |
-| `App/TMA/scripts/package_tmb.sh` (locales) | เก็บเฉพาะ `en-US.pak` / `en-GB.pak` (ลบที่เหลือ) |
+| `App/TMB/scripts/dialogs_languages_tmb.sh` | `intl.selected_languages = "en-US"`, `intl.accept_languages = "en-US,en"` |
+| `App/TMB/scripts/inspect_tmb_package.cjs` (~48) | แก้ assertion เป็น `en-US` / `en-US,en` |
+| `App/TMB/scripts/package_tmb.sh` (launcher) | เพิ่ม `--lang=en-US` ก่อน `"$@"` |
+| `App/TMB/scripts/package_tmb.sh` (locales) | เก็บเฉพาะ `en-US.pak` / `en-GB.pak` (ลบที่เหลือ) |
 | `/usr/share/i18n/SUPPORTED` | **ไม่มีไฟล์นี้ใน image** (ตรวจ RPM glibc ใน payload แล้ว) — บล็อก `sed th_TH` ที่เป็น no-op ถูกลบออกแล้ว; อังกฤษบังคับด้วย `LANG`/`LANGUAGE` |
 
 ### 2.2 ระบบฟอนต์ GNOME
@@ -130,12 +130,12 @@ Fedora แยกข้อมูล locale ของ glibc ออกเป็น�
 
 | ไฟล์ | การแก้ |
 |---|---|
-| `App/TMA/scripts/performance_fonts_tmb.sh` | standard/sans/serif/cursive/fantasy/math = `Kanit`; **fixed = `JetBrains Mono`**; Thai ทุก kind = `Kanit` |
-| `App/TMA/scripts/package_tmb.sh` | copy `Kanit-*.ttf` ทุก weight + `JetBrainsMono-*.ttf` |
-| `App/TMA/assets/tmb/flags_theme.css` | `font-family: 'Kanit', sans-serif`; `code/pre` = `'JetBrains Mono', monospace` |
-| `App/TMA/assets/tmb/flags_experiment_theme.css` | `font-family: 'Kanit', sans-serif` |
-| `App/TMA/assets/tmb/new_tab.html` | `font-family: Kanit, sans-serif` |
-| `App/TMA/scripts/package_tmb.sh` | `--lang=en-US` + prune locales (§2.1) |
+| `App/TMB/scripts/performance_fonts_tmb.sh` | standard/sans/serif/cursive/fantasy/math = `Kanit`; **fixed = `JetBrains Mono`**; Thai ทุก kind = `Kanit` |
+| `App/TMB/scripts/package_tmb.sh` | copy `Kanit-*.ttf` ทุก weight + `JetBrainsMono-*.ttf` |
+| `App/TMB/assets/tmb/flags_theme.css` | `font-family: 'Kanit', sans-serif`; `code/pre` = `'JetBrains Mono', monospace` |
+| `App/TMB/assets/tmb/flags_experiment_theme.css` | `font-family: 'Kanit', sans-serif` |
+| `App/TMB/assets/tmb/new_tab.html` | `font-family: Kanit, sans-serif` |
+| `App/TMB/scripts/package_tmb.sh` | `--lang=en-US` + prune locales (§2.1) |
 
 ### 2.5 แอปอื่น
 
@@ -171,7 +171,7 @@ Fedora แยกข้อมูล locale ของ glibc ออกเป็น�
 | ไฟล์ | การแก้ |
 |---|---|
 | `build/cli_core.c` | **คง UTF-8 borders ได้** เพราะ JetBrains Mono มี box drawing; เก็บ ASCII fallback (`utf8=false`) ไว้เป็น safety |
-| `App/TMA/scripts/tma_ui.sh` | ใช้ box drawing ได้ (มาจาก mono) |
+| `App/TMB/scripts/tma_ui.sh` | ใช้ box drawing ได้ (มาจาก mono) |
 | `tests/test-cli-renderer.cjs` | ตรวจว่า border ที่คาดหวังยังตรง; เพิ่มกรณี terminal ใช้ mono |
 
 > ถ้า JetBrains Mono ไม่มี glyph ใดครบ → เปิด ASCII fallback อัตโนมัติ
@@ -255,7 +255,7 @@ locale                                       # LANG=en_US.UTF-8 (A) หรือ
 
 ### Tests ที่ต้องอัปเดต/เพิ่ม
 
-- `App/TMA/scripts/inspect_tmb_package.cjs` (ภาษา + font fixed)
+- `App/TMB/scripts/inspect_tmb_package.cjs` (ภาษา + font fixed)
 - `tests/test-cli-renderer.cjs` (border/ASCII fallback)
 - เพิ่ม `tests/test-tmos-font-policy.cjs`:
   - gschema: font = Kanit, mono = JetBrains Mono

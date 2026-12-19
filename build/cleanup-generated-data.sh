@@ -95,10 +95,10 @@ move_path "$ROOT/out/tools" "$DATA/tools/build-tools"
 move_path "$ROOT/out/references/appindicator" "$DATA/cache/references/appindicator"
 move_path "$ROOT/docs/url-inventory.json" "$DATA/output/reports/tmos-url-inventory-$STAMP.json"
 move_path "$ROOT/docs/url-inventory.html" "$DATA/output/reports/tmos-url-inventory-$STAMP.html"
-move_path "$ROOT/App/TMA/session-ses_eea6.md" "$DATA/legacy/project-notes/session-ses_eea6-$STAMP.md"
+move_path "$ROOT/App/TMB/session-ses_eea6.md" "$DATA/legacy/project-notes/session-ses_eea6-$STAMP.md"
 move_path "$ROOT/App/TMS/tools/scrcpy" "$DATA/work/apps/TMS/scrcpy"
 
-for log_name in "$ROOT/App/TMA"/*.log; do
+for log_name in "$ROOT/App/TMB"/*.log; do
   [[ -f $log_name ]] || continue
   move_path "$log_name" "$DATA/log/TMA/legacy-$STAMP/$(basename -- "$log_name")"
 done
@@ -126,7 +126,7 @@ for app_dir in "$ROOT"/App/*; do
     move_path "$app_dir/dist" "$DATA/output/apps/$app_id"
   fi
 done
-remove_path "$ROOT/App/TMA/build/browser"
+remove_path "$ROOT/App/TMB/build/browser"
 remove_path "$ROOT/build/__pycache__"
 remove_path "$ROOT/tests/__pycache__"
 remove_path "$ROOT/tests/qemu/__pycache__"
@@ -136,7 +136,7 @@ fi
 remove_path "$ROOT/out"
 
 if [[ $MODE == --apply ]]; then
-  rmdir --ignore-fail-on-non-empty "$ROOT/App/TMA/build" "$ROOT/ffbuild" 2>/dev/null || true
+  rmdir --ignore-fail-on-non-empty "$ROOT/App/TMB/build" "$ROOT/ffbuild" 2>/dev/null || true
   printf 'Cleanup complete. Preserved logs, reports, VM backups, reusable tools, shared-copy git data, and TMS scrcpy outside TMOS.\n'
 else
   printf 'Dry run only. Re-run with --apply to perform the listed moves and removals.\n'

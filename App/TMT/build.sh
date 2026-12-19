@@ -8,12 +8,12 @@
 #                         bin/pty_helper, shipped in every bundle so target
 #                         machines do not need a compiler), remove tma/
 #                         (always), clone it fresh from GitHub, drop our
-#                         tma.conf over the clone's (app_name=tmt, app_id=TMT —
+#                         tmb.conf over the clone's (app_name=tmt, app_id=TMT —
 #                         the one file upstream reads for binary name, resource
 #                         directory and Wayland app_id), then run tma's own
 #                         build + pack and print every output path.
 #
-# Identity lives only in ./tma.conf.
+# Identity lives only in ./tmb.conf.
 #
 # This script only manages tma/ and bin/ — nothing else in this repository is
 # touched.
@@ -26,7 +26,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$ROOT/../.." && pwd)"
-source "$REPO_ROOT/App/TMA/scripts/tma_ui.sh"
+source "$REPO_ROOT/App/TMB/scripts/tma_ui.sh"
 APP_OUTPUT_DIR="$(tmos_app_output_dir "$ROOT")"
 export TMOS_CLI_SUDO_POLICY=required
 tma_ui_bootstrap 'TMT BUILD' "$REPO_ROOT" "$ROOT/build.log" "$0" "$@"
@@ -79,10 +79,10 @@ log "Copying TMA from $TMA_SOURCE"
 mkdir -p "$TMA_DIR"
 tar -C "$TMA_SOURCE" --exclude='./build' --exclude='./dist' --exclude='./browser' --exclude='./browser.svg' -cf - . | tar -C "$TMA_DIR" -xf -
 
-# --- identity: our tma.conf replaces the clone's -------------------------------
-[[ -f "$ROOT/tma.conf" ]] || die "missing $ROOT/tma.conf"
-log "Installing the TMT tma.conf (app_name/app_id)"
-cp "$ROOT/tma.conf" "$TMA_DIR/tma.conf"
+# --- identity: our tmb.conf replaces the clone's -------------------------------
+[[ -f "$ROOT/tmb.conf" ]] || die "missing $ROOT/tmb.conf"
+log "Installing the TMT tmb.conf (app_name/app_id)"
+cp "$ROOT/tmb.conf" "$TMA_DIR/tmb.conf"
 
 # --- build + pack -------------------------------------------------------------
 log "Building (tma/build.sh)"

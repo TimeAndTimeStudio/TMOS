@@ -26,11 +26,11 @@ extensions และอีกหลายสิบไฟล์ — ต้อง 
 
 | รายการ | หลักฐาน |
 |---|---|
-| `devtools_bundle = false` | `App/TMA/scripts/build_tmb.sh` |
+| `devtools_bundle = false` | `App/TMB/scripts/build_tmb.sh` |
 | F12 / Ctrl+Shift+I/J/C/U ไม่ลงทะเบียน | `accelerator_table.cc` |
 | `IDC_DEV_TOOLS*` เป็น no-op | `browser_command_controller.cc` |
 | right-click ไม่มี Inspect | `render_view_context_menu.cc` |
-| เมนู More tools ถูกลบ | `App/TMA/scripts/*` (ชุด finalize) |
+| เมนู More tools ถูกลบ | `App/TMB/scripts/*` (ชุด finalize) |
 
 ยังเหลือพาธที่เรียก DevTools ได้จริงในโค้ด (ดู §2)
 
@@ -48,7 +48,7 @@ extensions และอีกหลายสิบไฟล์ — ต้อง 
 | 6 | `chrome/browser/ui/webui/chrome_web_ui_configs.cc` + `chrome_web_ui_controller_factory.cc` | ยังลงทะเบียน `InspectUIConfig` (`tmb://inspect`) + อยู่ใน network allowlist | ลบ `AddWebUIConfig(InspectUIConfig)` + include + `kChromeUIInspectHost` clause | ต่ำ |
 | 7 | `chrome/browser/browser_process_impl.cc` | `CreateDevToolsProtocolHandler()` เริ่ม remote debugging ตาม switch | early return ทันทีหลัง DCHECK | ต่ำ |
 | 8 | `chrome/browser/devtools/remote_debugging_server.cc` | ยังรับ `--remote-debugging-port/pipe` | defense-in-depth: `GetInstance()` คืน `kNotRequested` | ต่ำ (แต่ถ้า #7 ทำแล้วไม่จำเป็น) |
-| 9 | `App/TMA/scripts/package_tmb.sh` | คัดลอก `resources/inspector_overlay` (116K) เข้า bundle | `rm -rf "$DIST/resources/inspector_overlay"` หลัง copy | ต่ำ |
+| 9 | `App/TMB/scripts/package_tmb.sh` | คัดลอก `resources/inspector_overlay` (116K) เข้า bundle | `rm -rf "$DIST/resources/inspector_overlay"` หลัง copy | ต่ำ |
 | 10 | `chrome/browser/extensions/api/developer_private/developer_private_functions.cc`, `extensions/devtools_util.cc` | ยังมี API เปิด DevTools (extensions) | stub เป็น error/no-op | กลาง — ต้องเช็ค signature; TMB ไม่มี UI ติดตั้ง extension อยู่แล้ว |
 
 ---
@@ -84,7 +84,7 @@ extensions และอีกหลายสิบไฟล์ — ต้อง 
 ## 4) ขั้นตอนลงมือ (เมื่อได้รับคำสั่ง)
 
 1. **สำรองไฟล์ที่จะแตะ** ไป `/tmp/opencode/devtools-backup-<timestamp>/`
-2. ขยาย `App/TMA/scripts/tmb-remove-devtools.cjs`
+2. ขยาย `App/TMB/scripts/tmb-remove-devtools.cjs`
    - เพิ่ม transform ทุกข้อใน §2 พร้อม marker กันรันซ้ำ
    - ใช้ helper `removeAddChildByActionId()` สำหรับ `browser_actions.cc`
 3. รันกับ `~/chromium-tmb/src` แล้ว grep ตรวจว่าไม่เหลือ:
@@ -94,9 +94,9 @@ extensions และอีกหลายสิบไฟล์ — ต้อง 
 4. เพิ่ม tests:
    - `tests/test-tmb-network-policy.cjs` → ตรวจ transform ใหม่
    - เพิ่ม assert ว่า `package_tmb.sh` ลบ `inspector_overlay`
-5. `bash App/TMA/scripts/build_tmb.sh --jobs 8` (incremental)
-6. `bash App/TMA/scripts/package_tmb.sh`
-7. `cd App/TMA && ./pack.sh browser`
+5. `bash App/TMB/scripts/build_tmb.sh --jobs 8` (incremental)
+6. `bash App/TMB/scripts/package_tmb.sh`
+7. `cd App/TMB && ./pack.sh browser`
 8. เพิ่ม `verify-usb.sh`:
    - ไม่มี `resources/inspector_overlay`
    - extension/scripts ไม่มี DevTools entry

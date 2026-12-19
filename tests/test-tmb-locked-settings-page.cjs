@@ -7,10 +7,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
-const template = fs.readFileSync(path.join(ROOT, 'App/TMA/assets/tmb/settings_pages.html'), 'utf8');
-const routes = fs.readFileSync(path.join(ROOT, 'App/TMA/scripts/port_policy_tmb.sh'), 'utf8');
-const prefs = fs.readFileSync(path.join(ROOT, 'App/TMA/scripts/minimal_tmb.sh'), 'utf8');
-const security = fs.readFileSync(path.join(ROOT, 'App/TMA/scripts/local_security_tmb.sh'), 'utf8');
+const template = fs.readFileSync(path.join(ROOT, 'App/TMB/assets/tmb/settings_pages.html'), 'utf8');
+const routes = fs.readFileSync(path.join(ROOT, 'App/TMB/scripts/port_policy_tmb.sh'), 'utf8');
+const prefs = fs.readFileSync(path.join(ROOT, 'App/TMB/scripts/minimal_tmb.sh'), 'utf8');
+const security = fs.readFileSync(path.join(ROOT, 'App/TMB/scripts/local_security_tmb.sh'), 'utf8');
 
 test('TMB settings exposes an internal read-only page for enforced values', () => {
   assert.match(template, /id="tmbLockedSettings"/);

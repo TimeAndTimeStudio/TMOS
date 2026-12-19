@@ -24,7 +24,7 @@ function transformTree(directory, app, relative = '') {
         fs.rmSync(file);
       } else if (rel.endsWith('APP_VERSION') || rel.endsWith('TMOS-APP-VERSION')) {
         fs.writeFileSync(file, VERSION + '\n');
-      } else if (rel.endsWith('tma.conf')) {
+      } else if (rel.endsWith('tmb.conf')) {
         fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/^version\s*=\s*.*$/gm, `version = ${VERSION}`));
       }
     }

@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const {spawnSync} = require('node:child_process');
 
-const patch = path.resolve(__dirname, '../App/TMA/scripts/patch-tmb-source.cjs');
+const patch = path.resolve(__dirname, '../App/TMB/scripts/patch-tmb-source.cjs');
 const chromium = process.env.TMOS_TMB_CHROMIUM_SRC || '/home/timeandtime/chromium-tmb/src';
 const patchInputs = [
   'chrome/browser/ui/chrome_pages.cc',

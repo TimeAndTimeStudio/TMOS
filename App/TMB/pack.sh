@@ -2,7 +2,7 @@
 set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$ROOT/../.." && pwd)"
-source "$REPO_ROOT/App/TMA/scripts/tma_ui.sh"
+source "$REPO_ROOT/App/TMB/scripts/tma_ui.sh"
 APP_OUTPUT_DIR="$TMOS_APP_OUTPUT_ROOT/TMB"
 tma_ui_bootstrap 'TMA PACK' "$REPO_ROOT" "$ROOT/pack.log" "$0" "$@"
 tma_ui_begin 'TMA PACK'

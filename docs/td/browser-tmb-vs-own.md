@@ -33,7 +33,7 @@
 
 | รายการ | หลักฐาน |
 |---|---|
-| Wayland-only | `App/TMA/scripts/build_tmb.sh`: `ozone_platform = "wayland"`, `ozone_auto_platforms=false` (ตัด X11) |
+| Wayland-only | `App/TMB/scripts/build_tmb.sh`: `ozone_platform = "wayland"`, `ozone_auto_platforms=false` (ตัด X11) |
 | เปิด Widevine | `enable_widevine = true`, `bundle_widevine_cdm = true` |
 | Codec ลิขสิทธิ์ | `proprietary_codecs = true`, `ffmpeg_branding = "Chrome"` |
 | Bundle CDM | `setup_widevine_tmb.sh` คัดลอก `libwidevinecdm.so` + `manifest.json` เข้า `WidevineCdm/` |

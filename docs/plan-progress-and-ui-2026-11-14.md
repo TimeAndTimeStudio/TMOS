@@ -18,7 +18,7 @@
 | `11/20 Intel Mesa 0% RUN` ค้างนาน | `build/build-intel-mesa.sh` ไม่เรียก `tma_progress_phase/update/tma_tool_progress` เลย (0 จุด) จึงไม่มี phase ให้ stage คำนวณ % — stage % = 0 จนจบ |
 | `17/20 Assemble USB image` 3% → 7% ช้า | `build/build-usb.sh:22-25` ให้น้ำหนัก `usb-prepare 20 / usb-compress 30 / usb-image 30 / usb-checksum 20`; `usb-prepare` เป็น counter แค่ 20 milestone (`usb_prepare_step`, L41-44) แต่ระหว่าง milestone มีงานหนักต่อเนื่อง (copy payload ~1.5 GB, `createrepo_c` 1,340 แพ็กเกจ, branding/apps) → เลขกระโดดทีละ 1%/5% ห่างกันเป็นนาที |
 | `Installing the base system` มี % ละเอียด แต่ขั้นอื่นค้าง 0% | `tt-install-target` มี phase ให้เฉพาะ dnf (`emit_phase dnf-*`, L242-245) และ GNOME (`L909-920`); ขั้นอื่น emit แค่ `commands` phase ผ่าน `set_step_plan/complete_step_task` (L116-129) ซึ่งเป็น 1 task = 0→100% |
-| TMB กล่องชิดขอบล่าง | `App/TMA/assets/tmb/settings_pages.html:3` — `.tmb-custom-page { margin: 20px auto; padding: 24px; }` และไม่มี scroll container/ระยะล่างเพิ่ม; สีพื้น `#202126` hardcode |
+| TMB กล่องชิดขอบล่าง | `App/TMB/assets/tmb/settings_pages.html:3` — `.tmb-custom-page { margin: 20px auto; padding: 24px; }` และไม่มี scroll container/ระยะล่างเพิ่ม; สีพื้น `#202126` hardcode |
 | TMB `tmb://settings/tmbPages` สีพื้นหลังไม่ถูกต้อง | `#tmbPages` (L23) ใช้คลาส `.tmb-custom-page` ร่วมกับหน้าอื่น จึงได้พื้น hardcode `#202126` และไม่ตรงกับ surface ของหน้า Settings |
 | TML toast margin ไม่เท่า | `App/TML/web/css/style.css:582-590` — `.toast-host { right: 18px; bottom: 42px; }` |
 
@@ -61,7 +61,7 @@
 
 | ตัวนับ | ใช้กับ | แหล่งข้อมูล | ฝั่ง native | ฝั่ง guest |
 |---|---|---|---|---|
-| `bytes` | copy/tar/dd/curl | ขนาดไฟล์ปลายทาง หรือ output ที่รายงาน byte | `build/tmos-cli.c` (`parse_progress_line`, L1619+) | `_tma_guest_parse_line` (`App/TMA/scripts/tma_ui.sh:186-320`) |
+| `bytes` | copy/tar/dd/curl | ขนาดไฟล์ปลายทาง หรือ output ที่รายงาน byte | `build/tmos-cli.c` (`parse_progress_line`, L1619+) | `_tma_guest_parse_line` (`App/TMB/scripts/tma_ui.sh:186-320`) |
 | `items` | ไฟล์/แพ็กเกจ/RPM | นับล่วงหน้าด้วย `find | wc -l` หรือ `ls | wc -l` | มีแล้ว (L1748) | มีแล้ว |
 | `percent` | โปรแกรมที่พิมพ์ % | `[ 42%]` / `42%` | มีแล้ว | มีแล้ว |
 | `ninja` / `meson` | mesa, libva, media stack | `[123/456] Building ...` | มีแล้ว (L1672) | มีแล้ว |
@@ -73,7 +73,7 @@
 | `copy` **(ใหม่)** | `cp -a`/`tar x` ต้นไม้ใหญ่ | `cp -av`/`tar -v` นับบรรทัด | เพิ่ม | เพิ่ม |
 | `count` | milestone แบบมีขอบเขตชัด | ตัวเลข N/M | มีแล้ว | มีแล้ว |
 
-**helper ฝั่ง bash ที่ควรมี** (เพิ่มใน `App/TMA/scripts/tma_ui.sh`)
+**helper ฝั่ง bash ที่ควรมี** (เพิ่มใน `App/TMB/scripts/tma_ui.sh`)
 
 ```bash
 tma_copy_progress <phase> <label> <src> <dst>      # bytes: poll ขนาดปลายทางระหว่าง cp/tar
@@ -109,7 +109,7 @@ tma_phase_timing <phase>                            # บันทึก started
 
 ### A3. งานแก้ต่อไฟล์ (สรุป)
 
-- `App/TMA/scripts/tma_ui.sh`
+- `App/TMB/scripts/tma_ui.sh`
   - เพิ่ม parser `rpmbuild`, `dracut`, `relabel`, `copy`, `bytes`
   - เพิ่ม helper `tma_copy_progress`, `tma_items_progress`
   - บันทึกเวลาเริ่ม/จบของ phase (ใช้ calibrate weight)
@@ -202,7 +202,7 @@ install_tool_progress <phase_id> <label> <parser> <unit> <total> -- cmd...
 
 ## 5. งาน C — TMB settings pages (`allowedPorts` + `tmbPages`)
 
-ไฟล์: `App/TMA/assets/tmb/settings_pages.html`
+ไฟล์: `App/TMB/assets/tmb/settings_pages.html`
 
 ### ปัญหา
 - `.tmb-custom-page` (L3) ใช้ `margin: 20px auto; padding: 24px` และไม่มี scroll container
@@ -230,7 +230,7 @@ install_tool_progress <phase_id> <label> <parser> <unit> <total> -- cmd...
 
 2. ใช้สี token เดียวกับหน้า Settings (`--cr-card-background-color`, `--cr-primary-text-color`, `--cr-secondary-text-color`) แทน hex — **ต้องตรวจชื่อ token จริงจาก stylesheet ของ Chrome Settings ก่อนลงมือ** แล้วค่อย pin ชื่อที่ใช้ได้
 3. เว้นระยะระหว่างฟอร์มกับรายการ (`margin-top: 24px` ที่ `#tmbPortForm`) และระยะล่างของรายการ
-4. คง idempotent patch ใน `App/TMA/scripts/port_policy_tmb.sh` (patch_block เดิม)
+4. คง idempotent patch ใน `App/TMB/scripts/port_policy_tmb.sh` (patch_block เดิม)
 5. ทดสอบ: patch ซ้ำไม่เปลี่ยนไฟล์ + CSS มี token + เปิดด้วยรายการ 30 แถวแล้วมีระยะล่าง ≥ 24px
 
 ### C2. หน้า `tmbPages` — เปลี่ยนสีพื้นหลัง
@@ -249,7 +249,7 @@ install_tool_progress <phase_id> <label> <parser> <unit> <total> -- cmd...
 ```
 
 3. ตรวจ contrast ของลิงก์ (`#ff7818`) และหัวข้อ (`#eeeef0`) บนพื้นใหม่; ถ้าพื้นใหม่สว่างขึ้นให้เปลี่ยนลิงก์เป็น token `--cr-link-color` หรือสีที่ผ่าน contrast ≥ 4.5:1
-4. รักษา idempotency ของ `patch_block` ใน `App/TMA/scripts/port_policy_tmb.sh`
+4. รักษา idempotency ของ `patch_block` ใน `App/TMB/scripts/port_policy_tmb.sh`
 5. ทดสอบ: เปิด `tmb://settings/tmbPages` แล้วพื้นหลังตรงกับหน้า Settings (เทียบสีที่ screenshot/ดีไซน์) และลิงก์อ่านได้ชัด
 
 ---
@@ -343,9 +343,9 @@ install_tool_progress <phase_id> <label> <parser> <unit> <total> -- cmd...
 | A | `build/build-usb.sh` | แตก plan เป็น 10 phase (dep-amd-mesa 3, dep-intel-mesa 3, dep-libva 1, dep-intel-media 2, dep-ffmpeg 3, dep-rpm 6, prepare 2, compress 35, image 30, checksum 15); dependency builds ผ่าน `auto` parser, RPM 9 ตัวนับแบบ counter |
 | A | `build/build-initramfs.sh` | ครอบ dracut ด้วย parser `dracut` (นับ `*** Including module:`) + `--verbose` |
 | A | `build/tmos-cli.c` | เพิ่ม parser `dracut` (native) + ใช้ `TMOS_CLI_PROGRESS_TOTAL` |
-| A | `App/TMA/scripts/tma_ui.sh` | เพิ่ม case `dracut` ใน guest parser, reset counter, close-list (รวม `auto`) |
+| A | `App/TMB/scripts/tma_ui.sh` | เพิ่ม case `dracut` ใน guest parser, reset counter, close-list (รวม `auto`) |
 | B | `runtime/config/initrd-overlay/usr/libexec/tt-install-target` | เพิ่ม `install_progress_run` (parsers dracut/relabel/percent/ninja); ครอบ dracut ของ installed kernel และ SELinux `setfiles -v`; ประกาศ phase `initramfs-dracut 15` + `initramfs-relabel 10` ตั้งแต่ต้น step |
-| C | `App/TMA/assets/tmb/settings_pages.html` | `.tmb-custom-page` margin 20px auto 40px, padding 24px 24px 32px, scroll container, สีจาก token `--cr-card-background-color` ฯลฯ; `#tmbPages` override พื้นหลัง; ระยะล่างของ `#tmbPortExceptions` |
+| C | `App/TMB/assets/tmb/settings_pages.html` | `.tmb-custom-page` margin 20px auto 40px, padding 24px 24px 32px, scroll container, สีจาก token `--cr-card-background-color` ฯลฯ; `#tmbPages` override พื้นหลัง; ระยะล่างของ `#tmbPortExceptions` |
 | D | `App/TML/web/css/style.css` | `.toast-host` right/bottom = 24px เท่ากัน |
 | test | `tests/test-mesa-scripts.cjs`, `tests/test-build-version-selection.cjs`, `tests/test-cli-runner.cjs`, `tests/test-tmb-locked-settings-page.cjs`, `tests/test-ui-css.cjs`, `build/preflight-tests.sh` | อัปเดต/เพิ่ม regression assertions + preflight ครอบ test ใหม่ |
 

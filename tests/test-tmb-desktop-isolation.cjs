@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const scripts = path.resolve(__dirname, '../App/TMA/scripts');
+const scripts = path.resolve(__dirname, '../App/TMB/scripts');
 const checkout = process.env.TMB_SRC || path.join(os.homedir(), 'chromium-tmb/src');
 // Integration fixture uses real pinned Chromium sources; no checkout mutations,
 // app launch, D-Bus requests, or access to browser profile data.

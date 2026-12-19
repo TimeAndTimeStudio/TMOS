@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-source "$ROOT/App/TMA/scripts/tma_ui.sh"
+source "$ROOT/App/TMB/scripts/tma_ui.sh"
 tma_ui_bootstrap 'TMOS BUILD VM MESA RPM' "$ROOT" "$ROOT/build.log" "$0" "$@"
 tma_ui_begin 'TMOS BUILD VM MESA RPM'
 tma_plan_singleton "action-${BASHPID}-vm-mesa-rpm" 'TMOS BUILD VM MESA RPM'

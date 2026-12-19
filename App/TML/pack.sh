@@ -19,7 +19,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$ROOT/../.." && pwd)"
-source "$REPO_ROOT/App/TMA/scripts/tma_ui.sh"
+source "$REPO_ROOT/App/TMB/scripts/tma_ui.sh"
 APP_OUTPUT_DIR="$(tmos_app_output_dir "$ROOT")"
 tma_ui_bootstrap 'TML PACK' "$REPO_ROOT" "$ROOT/pack.log" "$0" "$@"
 tma_ui_begin 'TML PACK'
@@ -54,7 +54,7 @@ cp "$ROOT/APP_VERSION" "$OUT/APP_VERSION"
 cp "$ROOT/run-tml.sh"   "$OUT/run-tml.sh"
 cp "$ROOT/TML.desktop"  "$OUT/TML.desktop"
 cp "$ROOT/web/favicon.svg" "$OUT/favicon.svg"
-cp "$REPO_ROOT/App/TMC/src/app-process.cjs" "$REPO_ROOT/App/TMA/scripts/managed_app_lifecycle.sh" "$OUT/"
+cp "$REPO_ROOT/App/TMC/src/app-process.cjs" "$REPO_ROOT/App/TMB/scripts/managed_app_lifecycle.sh" "$OUT/"
 
 chmod +x "$OUT/run-tml.sh" "$OUT/tml"
 

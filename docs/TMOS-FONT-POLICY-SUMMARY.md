@@ -38,7 +38,7 @@ TMOS Mono ใช้ชื่อ família `JetBrains Mono` ในระบบ แ
 | `App/TMT/web/fonts/NotoSansThai-Regular.ttf` | ไทยใช้ Kanit แทน |
 | `App/TMSSH/web/fonts/NotoSansMono.ttf` | ไม่มี CSS/JS อ้างถึงหลังเปลี่ยนเป็น TMOS Mono |
 | `App/TMSSH/web/fonts/NotoSansThai-Regular.ttf` | ไทยใช้ Kanit แทน |
-| `App/TMA/noto-font-inventory.txt` | ไฟล์ JSON audit ที่ไม่มีโค้ดใดอ้างถึง |
+| `App/TMB/noto-font-inventory.txt` | ไฟล์ JSON audit ที่ไม่มีโค้ดใดอ้างถึง |
 | `runtime/config/gnome/usr/libexec/__pycache__/` | ไฟล์ `.pyc` ที่ generate ขึ้นมา ไม่ควรอยู่ใน repo |
 | `gnome.sh` block `i18n/SUPPORTED` + `sed th_TH` | เป็น no-op เพราะ image ไม่มีไฟล์นี้ |
 
@@ -49,9 +49,9 @@ TMOS Mono ใช้ชื่อ família `JetBrains Mono` ในระบบ แ
 | ไฟล์ | สิ่งที่ลบ/แก้ |
 |---|---|
 | `runtime/config/install/gnome.sh` | ลบบล็อก `if [[ -f /usr/share/i18n/SUPPORTED ]]` ทั้งบล็อก |
-| `App/TMA/scripts/performance_fonts_tmb.sh` | ลบบล็อกฟอนต์ Noto เดิม และเขียนบล็อก Kanit + JetBrains Mono แบบ canonical บล็อกเดียว |
-| `App/TMA/scripts/dialogs_languages_tmb.sh` | เปลี่ยนค่าภาษาจาก `th,en-US` เป็น `en-US` |
-| `App/TMA/scripts/inspect_tmb_package.cjs` | เปลี่ยนชื่อ check และค่าที่ตรวจเป็น `en-US` |
+| `App/TMB/scripts/performance_fonts_tmb.sh` | ลบบล็อกฟอนต์ Noto เดิม และเขียนบล็อก Kanit + JetBrains Mono แบบ canonical บล็อกเดียว |
+| `App/TMB/scripts/dialogs_languages_tmb.sh` | เปลี่ยนค่าภาษาจาก `th,en-US` เป็น `en-US` |
+| `App/TMB/scripts/inspect_tmb_package.cjs` | เปลี่ยนชื่อ check และค่าที่ตรวจเป็น `en-US` |
 | `App/TMT/web/js/app.js` | preload `TMT Noto Mono/Thai` เป็น `TMOS Mono` + `Kanit` |
 | `App/TMSSH/web/js/app.js` | preload `TMT Noto Mono/Thai` เป็น `TMOS Mono` + `Kanit` |
 

@@ -3,7 +3,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$ROOT/../.." && pwd)"
-source "$REPO_ROOT/App/TMA/scripts/tma_ui.sh"
+source "$REPO_ROOT/App/TMB/scripts/tma_ui.sh"
 APP_OUTPUT_DIR="$(tmos_app_output_dir "$ROOT")"
 TMOS_CLI_SUDO_POLICY=none
 case "${1:-}" in ''|deps|run) TMOS_CLI_SUDO_POLICY=required ;; esac
@@ -21,7 +21,7 @@ die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 log() { tma_log "$@"; }
 prepare_tma() {
   [[ -x "$TMA_SOURCE/build.sh" ]] || die "missing TMA source or executable build.sh: $TMA_SOURCE"
-  [[ -f "$ROOT/tma.conf" ]] || die "missing $ROOT/tma.conf"
+  [[ -f "$ROOT/tmb.conf" ]] || die "missing $ROOT/tmb.conf"
   rm -rf "$TMA_DIR"
   log "Copying TMA from $TMA_SOURCE"
   mkdir -p "$TMA_DIR"
@@ -29,7 +29,7 @@ tar -C "$TMA_SOURCE" --exclude='./build' --exclude='./dist' --exclude='./browser
   node "$TMA_DIR/scripts/enable_single_instance.cjs"
 }
 
-sync_config() { cp "$ROOT/tma.conf" "$TMA_DIR/tma.conf"; }
+sync_config() { cp "$ROOT/tmb.conf" "$TMA_DIR/tmb.conf"; }
 package_tmc() { "$ROOT/pack.sh"; }
 build_all() {
   prepare_tma

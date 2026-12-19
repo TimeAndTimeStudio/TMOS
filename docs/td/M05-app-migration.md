@@ -18,21 +18,21 @@
 | TMA | shell framework ของ TMB | คงเฉพาะส่วน build |
 
 - แต่ละแอปทำเป็น **โมดูล** ตาม pattern เดิม (`APP_VERSION`, `build.sh`, `pack.sh`, `update.sh`, `tests/`)
-- UI ของทุกแอปคือ **web UI เดิม เปิดใน TMA** (Chromium shell) ตาม `tma.conf`
+- UI ของทุกแอปคือ **web UI เดิม เปิดใน TMA** (Chromium shell) ตาม `tmb.conf`
   ต่อแอป — ไม่มี TUI, ไม่มี ANSI, และแอป **ไม่ใช้ `libtd-widget`** (widget เป็น
   ของ shell/compositor เท่านั้น) ทำงานได้ครบทุกระบบของแอปเดิม
 - คงพอร์ต 8650–8657 และ `.desktop` เดิม
 
 ## สิ่งที่ต้องมีก่อน (Prerequisites)
 
-- TMA พร้อม (TMB runtime + `tma.conf` ของแต่ละแอป) และ web assets เดิม
+- TMA พร้อม (TMB runtime + `tmb.conf` ของแต่ละแอป) และ web assets เดิม
 - native backend ที่เสิร์ฟ `/api` ตามพอร์ตของแอป (8650–8656)
 - มี snapshot ของ UI เดิมไว้เทียบ
 
 ## UI direction (แก้แผนล่าสุด 2026-12-15)
 
 - **กลับไปใช้ TMA เหมือนเดิม**: UI ของทุกแอปคือหน้าเว็บเดิม (`App/<APP>/web`)
-  เปิดใน TMA window ตาม `tma.conf` (`startup = url:http://127.0.0.1:<port>/`)
+  เปิดใน TMA window ตาม `tmb.conf` (`startup = url:http://127.0.0.1:<port>/`)
 - **ไม่ใช้ `libtd-widget` สำหรับ UI แอป** และไม่มี TUI/ANSI/termios: ลบ
   `td-app-window.c`/`td-app-screens.c`/`td-widget-app.h` และ `td-<app> --ui`
   ออกแล้ว; `libtd-widget` กลับไปเป็นของ shell/compositor ตามแผน M3/M4
@@ -46,7 +46,7 @@
 
 | ส่วน | รายละเอียด |
 |---|---|
-| ตัวเปิดแอป | TMA window ต่อแอป (`App/<APP>/tma.conf`, `run-<app>.sh`) |
+| ตัวเปิดแอป | TMA window ต่อแอป (`App/<APP>/tmb.conf`, `run-<app>.sh`) |
 | หน้า UI | web UI เดิมทุกหน้า/แท็บ (ดู `M05-*-ui-spec.md`) |
 | Backend | native C ที่พอร์ตเดิม + JSON API |
 | หน้าตา/ปุ่ม | ตาม HTML/CSS เดิม ไม่มีการออกแบบใหม่ |

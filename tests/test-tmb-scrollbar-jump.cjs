@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
 test('TMB scrollbar track click jumps on both axes', () => {
-  const script = read('App/TMA/scripts/controls_scrollbars_tmb.sh');
+  const script = read('App/TMB/scripts/controls_scrollbars_tmb.sh');
   const marker = 'TMB track clicks jump to the clicked position.';
   const start = script.indexOf(marker);
   assert.notEqual(start, -1, 'the jump patch is present');
@@ -26,7 +26,7 @@ test('TMB scrollbar track click jumps on both axes', () => {
 });
 
 test('TMB keeps the search icon visible while editing', () => {
-  const script = read('App/TMA/scripts/orange_tmb.sh');
+  const script = read('App/TMB/scripts/orange_tmb.sh');
   assert.match(script, /TMB keeps the search icon visible while editing/);
   assert.doesNotMatch(script, /user_input_in_progress\(\)\) \{\n    location_icon_view_->SetVisible\(false\)/);
   const width = script.slice(script.indexOf('int LocationBarView::GetMinimumLeadingWidth'));

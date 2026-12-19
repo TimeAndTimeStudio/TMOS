@@ -55,15 +55,15 @@ die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/tma_ui.sh"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd)"
-tma_ui_bootstrap 'TMA TOOL brand_tmb' "$REPO_ROOT" "$REPO_ROOT/App/TMA/brand_tmb.log" "$0" "$@"
+tma_ui_bootstrap 'TMA TOOL brand_tmb' "$REPO_ROOT" "$REPO_ROOT/App/TMB/brand_tmb.log" "$0" "$@"
 tma_ui_begin 'TMA TOOL brand_tmb'
 tma_plan_singleton "action-${BASHPID}-brand_tmb" 'TMA TOOL brand_tmb'
 
 CHROMIUM_SRC="${1:-${TMB_SRC:-$HOME/chromium-tmb/src}}"
 [[ -e "$CHROMIUM_SRC/.gn" ]] || die "no TMB source tree at $CHROMIUM_SRC"
 
-# The identity every patch below writes. Kept here rather than in tma.conf on
-# purpose: tma.conf drives //tma, which is a different program with its own
+# The identity every patch below writes. Kept here rather than in tmb.conf on
+# purpose: tmb.conf drives //tma, which is a different program with its own
 # name, and a TMA rename must not reach into a browser build.
 TMB_FULL="Time Mini Browser"
 TMB_SHORT="TMB"

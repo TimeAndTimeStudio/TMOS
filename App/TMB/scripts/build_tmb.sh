@@ -92,7 +92,7 @@ TMA_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 source "$SCRIPT_DIR/tma_ui.sh"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd)"
-tma_ui_bootstrap 'TMA TOOL build_tmb' "$REPO_ROOT" "$REPO_ROOT/App/TMA/build_tmb.log" "$0" "$@"
+tma_ui_bootstrap 'TMA TOOL build_tmb' "$REPO_ROOT" "$REPO_ROOT/App/TMB/build_tmb.log" "$0" "$@"
 tma_ui_begin 'TMA TOOL build_tmb'
 tma_plan_singleton "action-${BASHPID}-build_tmb" 'TMA TOOL build_tmb'
 

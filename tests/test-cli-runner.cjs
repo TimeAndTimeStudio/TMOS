@@ -264,7 +264,7 @@ test('USB image workflow preserves the Node interpreter after progress arguments
   fs.writeFileSync(path.join(stage, 'media.squashfs'), Buffer.alloc(17 * 1024 * 1024, 0x5a));
   const script = fixture('usb-image-command.sh', [
     'ROOT=$TEST_REPO_ROOT; FAT_STAGE=$TEST_FAT_STAGE; IMAGE=$TEST_IMAGE',
-    'source "$ROOT/App/TMA/scripts/tma_ui.sh"',
+    'source "$ROOT/App/TMB/scripts/tma_ui.sh"',
     `cli='${CLI}'`, 'events=$TMOS_CLI_EVENT_FILE',
     '"$cli" event --events "$events" --kind plan_stage --id usb --label "Assemble USB image"',
     '"$cli" event --events "$events" --kind plan_lock',
@@ -298,20 +298,20 @@ test('nested shell scopes close successful and exec children without leaving RUN
   const { data, env: baseEnv } = envFor('nested-scopes');
   const env = { ...baseEnv, TMOS_CLI_BIN: CLI };
   const child = fixture('scoped-child.sh', [
-    `ROOT='${ROOT}'`, 'source "$ROOT/App/TMA/scripts/tma_ui.sh"',
+    `ROOT='${ROOT}'`, 'source "$ROOT/App/TMB/scripts/tma_ui.sh"',
     'tma_ui_bootstrap CHILD "$ROOT" "$ROOT/legacy.log" "$0" "$@"',
     'tma_ui_begin "Child"', "trap 'printf \"CLEANUP_SENTINEL\\n\"' EXIT",
     "tma_stage_start child-first 'Child first step'", 'tma_stage_done child-first',
     "tma_stage_start child-last 'Child final step'", "printf 'CHILD_OUTPUT_SENTINEL\\n'",
   ].join('\n'));
   const execChild = fixture('scoped-exec-child.sh', [
-    `ROOT='${ROOT}'`, 'source "$ROOT/App/TMA/scripts/tma_ui.sh"',
+    `ROOT='${ROOT}'`, 'source "$ROOT/App/TMB/scripts/tma_ui.sh"',
     'tma_ui_bootstrap EXEC_CHILD "$ROOT" "$ROOT/legacy.log" "$0" "$@"',
     'tma_ui_begin "Exec child"', "tma_stage_start exec-last 'Exec final step'",
     "exec /bin/bash -c 'printf EXEC_OUTPUT_SENTINEL\\n'",
   ].join('\n'));
   const parent = fixture('scoped-parent.sh', [
-    `ROOT='${ROOT}'`, 'source "$ROOT/App/TMA/scripts/tma_ui.sh"',
+    `ROOT='${ROOT}'`, 'source "$ROOT/App/TMB/scripts/tma_ui.sh"',
     'tma_ui_bootstrap PARENT "$ROOT" "$ROOT/legacy.log" "$0" "$@"',
     'tma_ui_begin "Parent"', "tma_plan_singleton parent-work 'Parent step'",
     'bash "$1"', 'tma_stage_done parent-work', 'bash "$2"',
@@ -417,7 +417,7 @@ test('shared retries resume ordinary failures but preserve cancellation without 
     'if ((attempt < 3)); then exit 23; fi',
   ].join('\n'));
   const caller=fixture('retry-caller.sh',[
-    `source '${ROOT}/App/TMA/scripts/tma_ui.sh'`,
+    `source '${ROOT}/App/TMB/scripts/tma_ui.sh'`,
     'tma_retry 3 0 "Fixture command" "$@"',
   ].join('\n'));
   for(const scenario of [{mode:'ordinary',code:0,attempts:3},{mode:'interrupt',code:130,attempts:1}]) {

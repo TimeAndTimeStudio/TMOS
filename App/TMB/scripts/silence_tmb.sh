@@ -61,7 +61,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=tma_ui.sh
 source "$SCRIPT_DIR/tma_ui.sh"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../../.." && pwd)"
-tma_ui_bootstrap 'TMA TOOL silence_tmb' "$REPO_ROOT" "$REPO_ROOT/App/TMA/silence_tmb.log" "$0" "$@"
+tma_ui_bootstrap 'TMA TOOL silence_tmb' "$REPO_ROOT" "$REPO_ROOT/App/TMB/silence_tmb.log" "$0" "$@"
 tma_ui_begin 'TMA TOOL silence_tmb'
 tma_plan_singleton "action-${BASHPID}-silence_tmb" 'TMA TOOL silence_tmb'
 
