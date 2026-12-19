@@ -2322,14 +2322,13 @@ static int tray_demo(void) {
 }
 
 int td_shell_run_panel(const char *socket_name, int height, uint32_t rgba,
-                       int open_calendar, int open_cc, int open_overview,
-                       int launch_first, int lock_at_start);
+                       int open_cc, int open_overview, int launch_first,
+                       int lock_at_start);
 
 int main(int argc, char **argv) {
   if (argc > 1 && strcmp(argv[1], "--panel") == 0) {
     const char *sock = getenv("WAYLAND_DISPLAY");
     int height = 24;
-    int open_calendar = 0;
     int open_cc = 0;
     int open_overview = 0;
     int launch_first = 0;
@@ -2342,8 +2341,6 @@ int main(int argc, char **argv) {
         height = atoi(argv[++i]);
       } else if (strcmp(argv[i], "--color") == 0 && i + 1 < argc) {
         rgba = (uint32_t)strtoul(argv[++i], NULL, 0);
-      } else if (strcmp(argv[i], "--open-calendar") == 0) {
-        open_calendar = 1;
       } else if (strcmp(argv[i], "--open-cc") == 0) {
         open_cc = 1;
       } else if (strcmp(argv[i], "--open-overview") == 0) {
@@ -2358,8 +2355,8 @@ int main(int argc, char **argv) {
         return 2;
       }
     }
-    return td_shell_run_panel(sock, height, rgba, open_calendar, open_cc,
-                              open_overview, launch_first, lock_at_start);
+    return td_shell_run_panel(sock, height, rgba, open_cc, open_overview,
+                              launch_first, lock_at_start);
   }
   const char *config = NULL;
   int want_dump = 0;

@@ -293,7 +293,7 @@ printf 'theme.panel-color = #101820\nanimations = true\nclock.24h = true\nclock.
 export TD_APP_DIR=/etc/tmos/apps
 export TD_APPGRID_CONF=/etc/tmos/app-grid.conf
 sleep 1
-td-shell --panel --socket wayland-td-tmb --height 24 --color 0xFF1E1E28 --open-calendar --open-cc --open-overview --launch-first >/tmp/panel.log 2>&1 &
+td-shell --panel --socket wayland-td-tmb --height 24 --color 0xFF1E1E28 --open-cc --open-overview --launch-first >/tmp/panel.log 2>&1 &
 TMB_PANEL_PID=$!
 sleep 1
 # Live config reload: rewrite the store under the running panel.

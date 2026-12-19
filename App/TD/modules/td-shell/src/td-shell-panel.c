@@ -149,16 +149,8 @@ static void tray_command(const char *action, const char *spec) {
   fflush(stdout);
 }
 static double g_ptr_x, g_ptr_y;
-static struct wl_surface *g_pop_surface;
-static struct zwlr_layer_surface_v1 *g_pop_layer;
-static struct panel_buffer *g_pop_bufs[2];
-static int g_pop_cur;
-static uint32_t g_pop_serial;
-static int g_pop_configured;
-static int g_popup_open;
 static struct wl_surface *g_panel_surface;
 static struct wl_surface *g_ptr_surface;
-static td_calendar *g_cal;
 static td_cc *g_cc;
 static struct wl_surface *g_cc_surface;
 static struct zwlr_layer_surface_v1 *g_cc_layer;
@@ -580,97 +572,6 @@ static const struct zwlr_layer_surface_v1_listener bg_listener = {
 };
 
 /* Popover: month grid with bitmap text. */
-static void paint_calendar(struct panel_buffer *pb, uint32_t bg) {
-  for (int i = 0; i < pb->w * pb->h; i++) {
-    pb->px[i] = bg;
-  }
-  if (g_cal == NULL) {
-    return;
-  }
-  char title[24];
-  snprintf(title, sizeof(title), "%04d-%02d", td_calendar_year(g_cal),
-           td_calendar_month(g_cal));
-  (void)td_bitmap_text_draw((uint8_t *)pb->px, pb->w, pb->h, pb->stride, 10, 8,
-                            "<", 0xFFFFFFFFu, 2);
-  (void)td_bitmap_text_draw((uint8_t *)pb->px, pb->w, pb->h, pb->stride, 290,
-                            8, ">", 0xFFFFFFFFu, 2);
-  (void)td_bitmap_text_draw((uint8_t *)pb->px, pb->w, pb->h, pb->stride,
-                            140 - (int)td_bitmap_text_width(title, 2) / 2, 8,
-                            title, 0xFFFFFFFFu, 2);
-  static const char *const days = "SMTWTFS";
-  for (int col = 0; col < 7; col++) {
-    char one[2] = {days[col], 0};
-    (void)td_bitmap_text_draw((uint8_t *)pb->px, pb->w, pb->h, pb->stride,
-                              12 + col * 42, 34, one, 0xFFB0B0B0u, 1);
-  }
-  td_calendar *today = td_calendar_create();
-  int today_day = 0;
-  if (today != NULL) {
-    (void)td_calendar_set_from_unix(today, (uint64_t)time(NULL));
-    if (td_calendar_year(today) == td_calendar_year(g_cal) &&
-        td_calendar_month(today) == td_calendar_month(g_cal)) {
-      /* find today in the grid */
-      int rr = td_calendar_rows(today);
-      for (int r = 0; r < rr && today_day == 0; r++) {
-        for (int c = 0; c < 7; c++) {
-          int d = td_calendar_cell(today, r, c);
-          if (d > 0) {
-            /* today is the day matching the civil day; model has no day
-             * accessor, so derive from the unix time via a fresh grid: the
-             * day-of-month is (unix/86400+offset) mod days logic */
-            (void)d;
-          }
-        }
-      }
-      time_t now = time(NULL);
-      int64_t local = (int64_t)now + 7 * 3600;
-      today_day = (int)(((local / 86400) % 31) + 1); /* refined below */
-      /* Use the calendar model's own day: cell equal to local day number. */
-      int mdays = td_calendar_days_in_month(td_calendar_year(today),
-                                           td_calendar_month(today));
-      int64_t dayidx = (local / 86400) % 8640000;
-      (void)dayidx;
-      /* Civil day-of-month from days since epoch. */
-      int64_t days = local / 86400;
-      int y = 1970, m = 1;
-      while (1) {
-        int dim = td_calendar_days_in_month(y, m);
-        if (days >= dim) {
-          days -= dim;
-          m++;
-          if (m > 12) {
-            m = 1;
-            y++;
-          }
-        } else {
-          break;
-        }
-      }
-      if (y == td_calendar_year(today) && m == td_calendar_month(today)) {
-        today_day = (int)days + 1;
-      } else {
-        today_day = 0;
-      }
-      (void)mdays;
-    }
-    td_calendar_destroy(today);
-  }
-  int rows = td_calendar_rows(g_cal);
-  for (int row = 0; row < rows; row++) {
-    for (int col = 0; col < 7; col++) {
-      int day = td_calendar_cell(g_cal, row, col);
-      if (day <= 0) {
-        continue;
-      }
-      char num[16];
-      snprintf(num, sizeof(num), "%d", day);
-      uint32_t colr = (day == today_day) ? 0xFFFF8A1Eu : 0xFFFFFFFFu;
-      (void)td_bitmap_text_draw((uint8_t *)pb->px, pb->w, pb->h, pb->stride,
-                                12 + col * 42, 52 + row * 30, num, colr, 1);
-    }
-  }
-}
-
 static void ov_paint(struct panel_buffer *pb) {
   uint32_t bg = 0xFF0E0E14u;
   for (int i = 0; i < pb->w * pb->h; i++) {
@@ -1154,7 +1055,6 @@ static void cc_set_open(int open) {
   g_cc_open = open;
 }
 
-static void pop_set_open(int open);
 
 static char key_to_char(uint32_t key) {
   /* Linux evdev keycodes (alphabet keys are not contiguous). */
@@ -2268,8 +2168,6 @@ static void kbd_key(void *data, struct wl_keyboard *kb, uint32_t serial,
         (void)td_shellstate_set_overview(g_shell, 0);
       }
       ov_set_open(0);
-    } else if (g_popup_open) {
-      pop_set_open(0);
     } else if (g_cc_open) {
       if (g_cc != NULL) {
         (void)td_cc_close(g_cc);
@@ -2424,7 +2322,6 @@ static void ptr_button(void *data, struct wl_pointer *p, uint32_t serial,
         return;
       }
     }
-    /* The clock is display-only; the calendar popover is not user-openable. */
     if (g_ptr_x >= 16 && g_ptr_x <= 26) {
       if (g_shell != NULL) {
         (void)td_shellstate_toggle_overview(g_shell);
@@ -2479,27 +2376,6 @@ static void ptr_button(void *data, struct wl_pointer *p, uint32_t serial,
     }
   } else if (g_ptr_surface == g_cc_surface && g_cc_open) {
     cc_click(g_ptr_x, g_ptr_y);
-  } else if (g_ptr_surface == g_pop_surface && g_popup_open && g_cal != NULL) {
-    int changed = 0;
-    if (g_ptr_x >= 8 && g_ptr_x <= 34 && g_ptr_y >= 8 && g_ptr_y <= 28) {
-      (void)td_calendar_prev_month(g_cal);
-      changed = 1;
-    } else if (g_ptr_x >= 286 && g_ptr_x <= 312 && g_ptr_y >= 8 &&
-               g_ptr_y <= 28) {
-      (void)td_calendar_next_month(g_cal);
-      changed = 1;
-    }
-    if (changed) {
-      int nxt = 1 - g_pop_cur;
-      if (g_pop_bufs[nxt] != NULL && g_pop_bufs[nxt]->released) {
-        g_pop_bufs[nxt]->released = 0;
-        paint_calendar(g_pop_bufs[nxt], 0xFF101018u);
-        wl_surface_attach(g_pop_surface, g_pop_bufs[nxt]->buffer, 0, 0);
-        wl_surface_damage(g_pop_surface, 0, 0, 320, 240);
-        wl_surface_commit(g_pop_surface);
-        g_pop_cur = nxt;
-      }
-    }
   }
 }
 static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
@@ -2544,38 +2420,6 @@ static const struct wl_pointer_listener ptr_listener = {
     .axis_stop = ptr_axis_stop,
     .axis_discrete = ptr_axis_discrete,
 };
-
-static void pop_configure(void *data, struct zwlr_layer_surface_v1 *ls,
-                          uint32_t serial, uint32_t w, uint32_t h) {
-  (void)data;
-  (void)ls;
-  (void)w;
-  (void)h;
-  g_pop_serial = serial;
-  g_pop_configured = 1;
-}
-static void pop_closed(void *data, struct zwlr_layer_surface_v1 *ls) {
-  (void)data;
-  (void)ls;
-}
-static const struct zwlr_layer_surface_v1_listener pop_listener = {
-    .configure = pop_configure,
-    .closed = pop_closed,
-};
-
-static void pop_set_open(int open) {
-  if (!g_pop_configured || g_pop_surface == NULL) {
-    return;
-  }
-  if (open) {
-    wl_surface_attach(g_pop_surface, g_pop_bufs[g_pop_cur]->buffer, 0, 0);
-    wl_surface_damage(g_pop_surface, 0, 0, 320, 240);
-  } else {
-    wl_surface_attach(g_pop_surface, NULL, 0, 0);
-  }
-  wl_surface_commit(g_pop_surface);
-  g_popup_open = open;
-}
 
 /* Accept "#RRGGBB", "0xRRGGBB", "0xAARRGGBB" or bare "RRGGBB".  Alpha defaults
  * to 0xFF (the panel is opaque).  Returns TD_OK / TD_ERR_INVALID. */
@@ -2732,8 +2576,8 @@ static void panel_load_config(void) {
 }
 
 int td_shell_run_panel(const char *socket_name, int height, uint32_t rgba,
-                       int open_calendar, int open_cc, int open_overview,
-                       int launch_first, int lock_at_start) {
+                       int open_cc, int open_overview, int launch_first,
+                       int lock_at_start) {
   panel_load_config();
   g_last_activity_ms = panel_now_ms();
   printf("lock: auth backend=%s\n", td_auth_backend(g_auth));
@@ -2922,7 +2766,7 @@ int td_shell_run_panel(const char *socket_name, int height, uint32_t rgba,
          height, rgba);
   fflush(stdout);
 
-  /* Pointer: click on the clock area toggles the calendar popover. */
+  /* Seat: panel pointer and keyboard handlers. */
   if (g.seat_name != 0) {
     struct wl_seat *seat =
         wl_registry_bind(reg, g.seat_name, &wl_seat_interface, 5);
@@ -2930,42 +2774,6 @@ int td_shell_run_panel(const char *socket_name, int height, uint32_t rgba,
     wl_pointer_add_listener(ptr, &ptr_listener, NULL);
     struct wl_keyboard *kb = wl_seat_get_keyboard(seat);
     wl_keyboard_add_listener(kb, &kbd_listener, NULL);
-  }
-
-  /* Calendar popover: its own OVERLAY layer, hidden until opened. */
-  g_pop_surface = wl_compositor_create_surface(compositor);
-  g_pop_layer = zwlr_layer_shell_v1_get_layer_surface(
-      shell, g_pop_surface, NULL, ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY,
-      "td-shell-calendar");
-  zwlr_layer_surface_v1_add_listener(g_pop_layer, &pop_listener, NULL);
-  zwlr_layer_surface_v1_set_anchor(g_pop_layer,
-                                   ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP |
-                                       ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT);
-  zwlr_layer_surface_v1_set_size(g_pop_layer, 320, 240);
-  zwlr_layer_surface_v1_set_margin(g_pop_layer, height + 4, 8, 0, 0);
-  zwlr_layer_surface_v1_set_exclusive_zone(g_pop_layer, 0);
-  wl_surface_commit(g_pop_surface);
-  for (int i = 0; i < 200 && !g_pop_configured; i++) {
-    if (wl_display_roundtrip(dpy) < 0) {
-      break;
-    }
-  }
-  if (g_pop_configured) {
-    zwlr_layer_surface_v1_ack_configure(g_pop_layer, g_pop_serial);
-    g_cal = td_calendar_create();
-    if (g_cal != NULL) {
-      (void)td_calendar_set_from_unix(g_cal, (uint64_t)time(NULL));
-    }
-    g_pop_bufs[0] = panel_buffer_create(shm, 320, 240, 0xFF101018u);
-    g_pop_bufs[1] = panel_buffer_create(shm, 320, 240, 0xFF101018u);
-    g_pop_cur = 0;
-    if (g_pop_bufs[0] != NULL && g_pop_bufs[1] != NULL) {
-      g_pop_bufs[1]->released = 1;
-      paint_calendar(g_pop_bufs[0], 0xFF101018u);
-      if (open_calendar) {
-        pop_set_open(1);
-      }
-    }
   }
 
   struct sigaction sa;
@@ -3323,12 +3131,6 @@ int td_shell_run_panel(const char *socket_name, int height, uint32_t rgba,
   g_auth = NULL;
   panel_buffer_destroy(bufs[0]);
   panel_buffer_destroy(bufs[1]);
-  panel_buffer_destroy(g_pop_bufs[0]);
-  panel_buffer_destroy(g_pop_bufs[1]);
-  if (g_cal != NULL) {
-    td_calendar_destroy(g_cal);
-    g_cal = NULL;
-  }
   panel_buffer_destroy(g_cc_bufs[0]);
   panel_buffer_destroy(g_cc_bufs[1]);
   g_cc_bufs[0] = g_cc_bufs[1] = NULL;
