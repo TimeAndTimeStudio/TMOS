@@ -75,9 +75,12 @@ scanout: 1280x800 on Virtual-1 (75 Hz)
 scanout: first page flip on Virtual-1 1280x800
 ```
 
-That is how the desktop screenshots above were taken. The VM install target
-should load `bochs`/`virtio_gpu` itself before `td-session`; this is still an
-open installer fix, not a hardware result.
+That is how the desktop screenshots above were taken. The first boot still
+raced the DRM connector: `td-session` started while `/dev/dri/card0` existed but
+no connector was `connected`, so the compositor went headless and the VT login
+stayed visible. `systemctl restart td-session` then brought the desktop up.
+The installer now installs `tmos-vm-gpu.service`, which loads `bochs` and waits
+for a `connected` connector before `td-session` starts.
 
 ## Services (installed system, this run)
 

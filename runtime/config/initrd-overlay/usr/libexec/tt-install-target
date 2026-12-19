@@ -860,6 +860,28 @@ if [[ $install_profile == desktop ]]; then
     if [[ $install_gpu == vm ]]; then
         install -d -m 0755 "$target/etc/modules-load.d"
         printf 'bochs\n' >"$target/etc/modules-load.d/tmos-vm-gpu.conf"
+        # systemd ignores world-writable config; the installer umask may be 000.
+        chmod 0644 "$target/etc/modules-load.d/tmos-vm-gpu.conf"
+        # modules-load.d alone runs before udev has settled the PCI display; a
+        # oneshot after udev guarantees the KMS driver is bound before the
+        # session starts.
+        cat >"$target/etc/systemd/system/tmos-vm-gpu.service" <<'VMGPU'
+[Unit]
+Description=Load the QEMU VM display driver
+After=systemd-udev-settle.service systemd-modules-load.service
+Before=td-session.service
+
+[Service]
+Type=oneshot
+# modprobe returns before udev has published /dev/dri/card*; wait for the node
+# so td-session cannot start against an empty /dev/dri.
+ExecStart=/bin/sh -c '/usr/sbin/modprobe bochs; i=0; while [ $i -lt 75 ]; do grep -qs connected /sys/class/drm/card*-*/status && exit 0; sleep 0.2; i=$((i+1)); done; exit 0'
+
+[Install]
+WantedBy=multi-user.target
+VMGPU
+        chmod 0644 "$target/etc/systemd/system/tmos-vm-gpu.service"
+        run_tool systemctl --root="$target" enable tmos-vm-gpu.service
     fi
     rm -f "$target/var/tmp/tmos-install-desktop.sh" "$target/var/tmp/tmos-desktop-profile.txt"
     rm -f "$target/var/tmp/tmos-install-dnf-progress.sh"
