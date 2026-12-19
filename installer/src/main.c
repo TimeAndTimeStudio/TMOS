@@ -1223,20 +1223,21 @@ static void tui_step_start(const char *title)
             height = (int)size.ws_row;
         }
     }
-    tui *ui = tui_create(width, height);
+    tui_screen *screen = tui_screen_push(NULL, width, height,
+                                         title != NULL ? title : "TMOS SETUP");
+    tui *ui = tui_screen_buffer(screen);
     if (ui == NULL) {
         return;
     }
-    tui_clear(ui, TUI_PLAIN);
-    tui_fill(ui, 0, 0, width, 3, TUI_PANEL);
+    tui_screen_frame(screen, TUI_DIM);
+    tui_fill(ui, 1, 1, width - 2, 2, TUI_PANEL);
     tui_text(ui, 2, 1, "TMOS SETUP", TUI_ACCENT);
     tui_text(ui, 2, 2, title != NULL ? title : "", TUI_PLAIN);
-    tui_hline(ui, 0, 3, width, TUI_DIM);
-    tui_text(ui, 2, height - 1,
+    tui_text(ui, 2, height - 2,
              "Answer below; each value is confirmed before installation.",
              TUI_DIM);
     tui_flush(ui, stdout);
-    tui_free(ui);
+    tui_screen_pop(screen);
     (void)printf("\033[5;1H");
     (void)fflush(stdout);
 }
