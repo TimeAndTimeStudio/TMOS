@@ -86,6 +86,12 @@ if [[ -d $apps_stage ]]; then
     find /opt/tmos/apps -type f -name '*.sh' -exec chmod a+rx {} +
     update-desktop-database /usr/share/applications 2>/dev/null || true
 fi
+# Overview app icons (PPM, rendered from the bundle SVG at build time).
+if [[ -d /run/install/media/repo/icons ]]; then
+    install -d -m 0755 /usr/share/tmos/icons
+    cp -a --no-preserve=ownership /run/install/media/repo/icons/. /usr/share/tmos/icons/
+    find /usr/share/tmos/icons -type f -exec chmod a+r {} +
+fi
 
 # The TD session (compositor + panel) is the display entry point when the
 # payload ships it; the headless compositor service remains the fallback for

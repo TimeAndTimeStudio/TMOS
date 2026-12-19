@@ -1268,6 +1268,17 @@ SELINUX=enforcing
 SELINUXTYPE=targeted
 SELINUXCONF
 run_tool systemctl --root="$target" enable auditd.service firewalld.service
+# auditd's daemonize path fails under systemd on this image ("Cannot daemonize
+# (Success)" / unsafe log directory). Keep it in the foreground; systemd then
+# owns the process and its log directory permission check succeeds.
+install -d -m 0755 "$target/etc/systemd/system/auditd.service.d"
+cat >"$target/etc/systemd/system/auditd.service.d/10-tmos-foreground.conf" <<'AUDITD'
+[Service]
+Type=simple
+ExecStart=
+ExecStart=/usr/bin/auditd -f
+AUDITD
+chmod 0644 "$target/etc/systemd/system/auditd.service.d/10-tmos-foreground.conf"
 # dnf --installroot runs no tmpfiles, so the state directories owned by package
 # users do not exist. auditd then rejects its log directory and chronyd cannot
 # enter its mount namespace; create both before the first boot.

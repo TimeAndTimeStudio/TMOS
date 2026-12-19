@@ -579,10 +579,6 @@ static void ov_paint(struct panel_buffer *pb) {
   }
   (void)td_bitmap_text_draw((uint8_t *)pb->px, pb->w, pb->h, pb->stride, 40, 26,
                             "OVERVIEW", 0xFFFFFFFFu, 2);
-  char selbuf[8];
-  snprintf(selbuf, sizeof(selbuf), "%u", g_vis_count > 0 ? g_sel + 1 : 0);
-  (void)td_bitmap_text_draw((uint8_t *)pb->px, pb->w, pb->h, pb->stride,
-                            pb->w - 80, 74, selbuf, 0xFFFF8A1Eu, 2);
   if (g_status[0] != '\0' && panel_now_ms() < g_status_until_ms) {
     td_bitmap_text_draw((uint8_t *)pb->px, pb->w, pb->h, pb->stride, 48,
                         64, g_status, g_status_color, 1);
@@ -673,18 +669,57 @@ static void ov_paint(struct panel_buffer *pb) {
             sel ? 0xFFFF8A1Eu : 0xFF23233Au;
       }
     }
-    char letter[2] = {'?', 0};
     const char *name = td_apps_name_at(g_apps, ai);
-    if (name != NULL && name[0] != '\0') {
-      letter[0] = name[0];
-      if (letter[0] >= 'a' && letter[0] <= 'z') {
-        letter[0] = (char)(letter[0] - 'a' + 'A');
+    int icon_drawn = 0;
+    if (name != NULL) {
+      char icon_id[24];
+      size_t id_len = 0;
+      for (const char *p = name; *p != '\0' && id_len + 1 < sizeof(icon_id);
+           p++) {
+        if ((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z') ||
+            (*p >= '0' && *p <= '9')) {
+          char c = *p;
+          if (c >= 'A' && c <= 'Z') {
+            c = (char)(c - 'A' + 'a');
+          }
+          icon_id[id_len++] = c;
+        }
+      }
+      icon_id[id_len] = '\0';
+      char icon_path[96];
+      snprintf(icon_path, sizeof(icon_path), "/usr/share/tmos/icons/%s.ppm",
+               icon_id);
+      td_image icon;
+      if (td_image_load_ppm(icon_path, &icon) == TD_OK) {
+        uint32_t icon_px[44 * 44];
+        if (td_image_scale_into(&icon, icon_px, tile, tile) == TD_OK) {
+          for (int32_t y = 0; y < tile; y++) {
+            for (int32_t x = 0; x < tile; x++) {
+              int32_t px_x = tx + x;
+              int32_t px_y = ty + y;
+              if (px_x >= 0 && px_y >= 0 && px_x < pb->w && px_y < pb->h) {
+                pb->px[(size_t)px_y * pb->w + px_x] = icon_px[y * tile + x];
+              }
+            }
+          }
+          icon_drawn = 1;
+        }
+        td_image_free(&icon);
       }
     }
-    int32_t lw = (int32_t)td_bitmap_text_width(letter, 3);
-    (void)td_bitmap_text_draw((uint8_t *)pb->px, pb->w, pb->h, pb->stride,
-                              tx + (tile - lw) / 2, ty + 11, letter,
-                              sel ? 0xFF101018u : 0xFFB0B0C8u, 3);
+    if (!icon_drawn) {
+      char letter[2] = {'?', 0};
+      if (name != NULL && name[0] != '\0') {
+        letter[0] = name[0];
+        if (letter[0] >= 'a' && letter[0] <= 'z') {
+          letter[0] = (char)(letter[0] - 'a' + 'A');
+        }
+      }
+      int32_t lw = (int32_t)td_bitmap_text_width(letter, 3);
+      (void)td_bitmap_text_draw((uint8_t *)pb->px, pb->w, pb->h, pb->stride,
+                                tx + (tile - lw) / 2, ty + 11, letter,
+                                sel ? 0xFF101018u : 0xFFB0B0C8u, 3);
+    }
     if (name != NULL) {
       int32_t nw = (int32_t)td_bitmap_text_width(name, 1);
       (void)td_bitmap_text_draw((uint8_t *)pb->px, pb->w, pb->h, pb->stride,

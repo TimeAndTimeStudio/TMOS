@@ -392,6 +392,18 @@ cc -std=c17 -O2 -Wall -Wextra -Werror "$ROOT/build/tmos-app-stage.c" \
   -o "$ROOT/build/tmos-app-stage"
 TMOS_DATA_ROOT="$TMOS_DATA_ROOT" "$ROOT/build/tmos-app-stage" \
   "$ROOT/App" "$STAGE/repo/apps"
+# App icons for the Overview: render the bundled SVG favicons to the tiny PPM
+# format td-image can rasterise without an image library.
+mkdir -p "$STAGE/repo/icons"
+for app_id in tmc tmf tml tms tmt tmv; do
+  app_dir="$ROOT/App/${app_id^^}"
+  icon_svg=
+  for candidate in "$app_dir/favicon.svg" "$app_dir/public/favicon.svg" "$app_dir/web/favicon.svg"; do
+    [[ -f $candidate ]] && { icon_svg=$candidate; break; }
+  done
+  [[ -n $icon_svg ]] || continue
+  rsvg-convert -w 96 -h 96 -o "$STAGE/repo/icons/$app_id.ppm" "$icon_svg"
+done
 node "$ROOT/build/stage-server-apps.cjs" "$ROOT/Server App" "$STAGE/repo/server-apps"
 usb_prepare_step
 # M8: the TD desktop overlay (vendored Kanit + fontconfig rules).
