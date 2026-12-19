@@ -76,6 +76,26 @@ if [[ -d $apps_stage ]]; then
         id=${base%%-*}
         if [[ -d /opt/tmos/apps/$base ]]; then
             ln -sfn "$base" "/opt/tmos/apps/$id"
+            # TD renders the bundled HTML/CSS/JS with libtd-web; the node/TMA
+            # run-*.sh wrappers are not installed.
+            page=
+            if [[ $id != tmb ]]; then
+                for candidate in web/index.html public/index.html index.html; do
+                    if [[ -f "/opt/tmos/apps/$base/$candidate" ]]; then
+                        page="/opt/tmos/apps/$base/$candidate"
+                        break
+                    fi
+                done
+                for desk in "/opt/tmos/apps/$base"/*.desktop; do
+                    [[ -f $desk ]] || continue
+                    if [[ -n $page ]]; then
+                        sed -i "s|^Exec=.*|Exec=td-web-view --run --title ${id^^} $page|" "$desk"
+                    fi
+                done
+            fi
+            find "/opt/tmos/apps/$base" -maxdepth 1 \( \
+                -name 'run-*.sh' -o -name managed_app_lifecycle.sh -o \
+                -name app_server_systemd.sh \) -delete
             for desk in "/opt/tmos/apps/$base"/*.desktop; do
                 [[ -f $desk ]] || continue
                 install -m 0644 "$desk" "/usr/share/applications/$(basename "$desk")"
