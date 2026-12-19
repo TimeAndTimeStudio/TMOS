@@ -14,9 +14,11 @@ ROOT := $(abspath ..)
 TMOS_DATA_ROOT ?= $(abspath $(ROOT)/../TMOS-data)
 BUILD_DIR ?= $(TMOS_DATA_ROOT)/tools/installer
 TARGET := $(BUILD_DIR)/$(TARGET)
-SOURCES = src/main.c ../build/cli_core.c
+SOURCES = src/main.c src/tui.c ../build/cli_core.c
 TEST_TARGET = $(BUILD_DIR)/test-installer
 TEST_SOURCES = tests/test_installer.c
+TUI_TEST_TARGET = $(BUILD_DIR)/test-tui
+TUI_TEST_SOURCES = tests/test_tui.c
 
 .PHONY: all clean test
 
@@ -25,14 +27,18 @@ all: $(TARGET)
 $(BUILD_DIR):
 	mkdir -p $@
 
-$(TARGET): $(SOURCES) ../build/cli_core.h include/installer.h $(RELEASE_CONF) | $(BUILD_DIR)
+$(TARGET): $(SOURCES) ../build/cli_core.h include/installer.h include/tui.h $(RELEASE_CONF) | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) -std=c17 -D_POSIX_C_SOURCE=200809L -o $@ $(SOURCES)
 
-$(TEST_TARGET): $(TEST_SOURCES) src/main.c ../build/cli_core.c ../build/cli_core.h include/installer.h $(RELEASE_CONF) | $(BUILD_DIR)
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) -std=c17 -D_POSIX_C_SOURCE=200809L -o $@ $(TEST_SOURCES) ../build/cli_core.c -lutil
+$(TEST_TARGET): $(TEST_SOURCES) src/main.c src/tui.c include/tui.h ../build/cli_core.c ../build/cli_core.h include/installer.h $(RELEASE_CONF) | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) -std=c17 -D_POSIX_C_SOURCE=200809L -o $@ $(TEST_SOURCES) src/tui.c ../build/cli_core.c -lutil
 
-test: $(TEST_TARGET)
+$(TUI_TEST_TARGET): $(TUI_TEST_SOURCES) src/tui.c include/tui.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) -std=c17 -D_POSIX_C_SOURCE=200809L -o $@ $(TUI_TEST_SOURCES) src/tui.c
+
+test: $(TEST_TARGET) $(TUI_TEST_TARGET)
 	$(TEST_TARGET)
+	$(TUI_TEST_TARGET)
 
 clean:
-	rm -f $(TARGET) $(TEST_TARGET)
+	rm -f $(TARGET) $(TEST_TARGET) $(TUI_TEST_TARGET)

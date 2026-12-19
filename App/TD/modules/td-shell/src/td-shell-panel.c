@@ -204,8 +204,6 @@ static uint32_t g_ov_serial;
 static int g_ov_configured;
 static int g_ov_open;
 static uint32_t g_ov_w, g_ov_h;
-static char g_query[32];
-static size_t g_query_len;
 static int g_ov_dirty;
 static uint32_t g_sel;
 static int g_caret_on = 1;
@@ -680,29 +678,13 @@ static void ov_paint(struct panel_buffer *pb) {
   }
   (void)td_bitmap_text_draw((uint8_t *)pb->px, pb->w, pb->h, pb->stride, 40, 26,
                             "OVERVIEW", 0xFFFFFFFFu, 2);
-  /* Search field: background, border, query text and a caret bar. */
-  for (int y = 64; y < 96 && y < pb->h; y++) {
-    for (int x = 40; x < pb->w - 40; x++) {
-      int edge = y < 66 || y >= 94 || x < 42 || x >= pb->w - 42;
-      pb->px[(size_t)y * pb->w + x] =
-          edge ? 0xFF2A2A34u : 0xFF1A1A24u;
-    }
-  }
-  (void)td_bitmap_text_draw((uint8_t *)pb->px, pb->w, pb->h, pb->stride, 48, 74,
-                            g_query, 0xFFFFFFFFu, 1);
   char selbuf[8];
   snprintf(selbuf, sizeof(selbuf), "%u", g_vis_count > 0 ? g_sel + 1 : 0);
   (void)td_bitmap_text_draw((uint8_t *)pb->px, pb->w, pb->h, pb->stride,
                             pb->w - 80, 74, selbuf, 0xFFFF8A1Eu, 2);
-  int caret_x = 48 + (int)td_bitmap_text_width(g_query, 1) + 2;
-  for (int y = 84; g_caret_on && y < 90 && y < pb->h; y++) {
-    for (int x = caret_x; x < caret_x + 2 && x < pb->w - 40; x++) {
-      pb->px[(size_t)y * pb->w + x] = 0xFFFFFFFFu;
-    }
-  }
   if (g_status[0] != '\0' && panel_now_ms() < g_status_until_ms) {
     td_bitmap_text_draw((uint8_t *)pb->px, pb->w, pb->h, pb->stride, 48,
-                        102, g_status, g_status_color, 1);
+                        64, g_status, g_status_color, 1);
   }
   td_grid *grid = td_grid_create();
   if (grid == NULL) {
@@ -810,22 +792,6 @@ static void ov_paint(struct panel_buffer *pb) {
     }
   }
   td_grid_destroy(grid);
-}
-
-static void ov_refresh(void) {
-  if (g_apps == NULL) {
-    return;
-  }
-  uint32_t total = 0;
-  (void)td_apps_filter(g_apps, g_allow, g_query, g_filtered, 64, &total);
-  g_vis_count = total;
-  g_sel = 0;
-  g_ov_dirty = 1;
-  /* Observable search result: the installed-desktop gate types into the
-   * Overview and checks this line, so a key that never reached the shell
-   * cannot look like a successful search. */
-  printf("apps: query=\"%s\" visible=%u\n", g_query, g_vis_count);
-  fflush(stdout);
 }
 
 static void lock_paint(struct panel_buffer *pb) {
@@ -1044,10 +1010,6 @@ static void ov_set_open(int open) {
   }
   if (open) {
     note_activity();
-    /* A fresh Overview starts with an empty search (a previous query must not
-     * leak into the next open). */
-    g_query[0] = '\0';
-    g_query_len = 0;
   }
   if (open) {
     wl_surface_attach(g_ov_surface, g_ov_bufs[g_ov_cur]->buffer, 0, 0);
@@ -2335,20 +2297,6 @@ static void kbd_key(void *data, struct wl_keyboard *kb, uint32_t serial,
   if (key == 28 || key == 96) { /* Enter / KP_Enter */
     launch_selected();
     return;
-  }
-  if (key == 14) { /* backspace */
-    if (g_query_len > 0) {
-      g_query[--g_query_len] = '\0';
-      ov_refresh();
-    }
-    return;
-  }
-  char c = key_to_char(key);
-  { FILE *cf=fopen("/dev/console","w"); if(cf){fprintf(cf,"td-shell: kbd key=%u ch=%d vis=%u\n",key,(int)c,g_vis_count); fclose(cf);} }
-  if (c != 0 && g_query_len + 1 < sizeof(g_query)) {
-    g_query[g_query_len++] = c;
-    g_query[g_query_len] = '\0';
-    ov_refresh();
   }
 }
 static void kbd_modifiers(void *data, struct wl_keyboard *kb, uint32_t serial,

@@ -525,17 +525,9 @@ if grep -qE 'layer: [0-9]+ surface\(s\), visible=2' "$LOG"; then
 else
   bad overview-open "shell did not open Overview after the click"
 fi
-# The typed key reached the shell's Overview search, and Return launched the
-# selected app through the same spawn path the desktop uses.
-if grep -q 'apps: query="g"' "$LOG"; then
-  pass input-search
-else
-  bad input-search "Overview search did not receive the key"
-  grep -E "overview: key|apps: query" "$LOG" 2>/dev/null | tail -8 | while IFS= read -r l; do
-    say "  $l"
-  done
-fi
-# The catalog now ships real apps, so "g" may select a different entry than
+# Overview has no search field; Return launches the selected card through the
+# same spawn path the desktop uses.
+# The catalog now ships real apps, so the selected entry may differ from the
 # the TMGIT seed.  Require that Return launched the selected app (success or a
 # deliberate no-GUI service report), not a spawn failure.
 if grep -q 'launch: ' "$LOG" && ! grep -q 'launch: failed' "$LOG"; then

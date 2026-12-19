@@ -62,6 +62,31 @@ if [[ -s /run/install/media/repo/install/td-payload.tar.gz ]]; then
     ldconfig
 fi
 
+# App bundles: the installer stages repo/apps under /var/tmp/tmos-apps.  The
+# desktop entries are what the shell's Overview and TMC read, so they must be
+# extracted, linked under the stable /opt/tmos/apps/<id> path and registered in
+# /usr/share/applications.
+apps_stage=/var/tmp/tmos-apps
+if [[ -d $apps_stage ]]; then
+    install -d -m 0755 /opt/tmos/apps /usr/share/applications
+    for archive in "$apps_stage"/*.tar.gz; do
+        [[ -s $archive ]] || continue
+        tar -xzf "$archive" -C /opt/tmos/apps
+        base=$(basename "$archive" .tar.gz)
+        id=${base%%-*}
+        if [[ -d /opt/tmos/apps/$base ]]; then
+            ln -sfn "$base" "/opt/tmos/apps/$id"
+            for desk in "/opt/tmos/apps/$base"/*.desktop; do
+                [[ -f $desk ]] || continue
+                install -m 0644 "$desk" "/usr/share/applications/$(basename "$desk")"
+            done
+        fi
+    done
+    find /opt/tmos/apps -type f -exec chmod a+r {} +
+    find /opt/tmos/apps -type f -name '*.sh' -exec chmod a+rx {} +
+    update-desktop-database /usr/share/applications 2>/dev/null || true
+fi
+
 # The TD session (compositor + panel) is the display entry point when the
 # payload ships it; the headless compositor service remains the fallback for
 # images that only carry the M1 bring-up binary.

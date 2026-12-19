@@ -38,17 +38,6 @@ static uint32_t sel_sum(td_wl_server *srv) {
   return h;
 }
 
-static int count_color(td_wl_server *srv, uint32_t color) {
-  int n = 0;
-  for (int y = 0; y < 320; y++) {
-    for (int x = 0; x < 640; x++) {
-      if (td_wl_server_composited_pixel(srv, x, y) == color) {
-        n++;
-      }
-    }
-  }
-  return n;
-}
 
 int main(void) {
   const char *moddir = getenv("TD_TEST_MODULE_DIR");
@@ -337,7 +326,7 @@ int main(void) {
   int orc = td_wl_server_composite(srv, 640, 320);
   if (orc != TD_ERR_NOTFOUND) {
     CHECK_EQ_INT(orc, TD_OK);
-    int white = 0, accent = 0, border = 0;
+    int white = 0, accent = 0;
     for (int y = 0; y < 320; y++) {
       for (int x = 0; x < 640; x++) {
         uint32_t p = td_wl_server_composited_pixel(srv, x, y);
@@ -345,32 +334,11 @@ int main(void) {
           white = 1;
         } else if (p == 0xFF8A1EFFu) {
           accent = 1;
-        } else if (p == 0x2A2A34FFu) {
-          border = 1;
         }
       }
     }
     CHECK(white && "overview labels missing");
     CHECK(accent && "overview app letters missing");
-    CHECK(border && "overview card border missing");
-    /* Caret visible in the empty search field. */
-    int caret_x = -1;
-    for (int i = 0; i < 200 && caret_x < 0; i++) {
-      CHECK(td_loop_run_once(loop, 10) >= 0);
-      CHECK_EQ_INT(td_wl_server_composite(srv, 640, 320), TD_OK);
-      for (int y = 84; y < 90; y++) {
-        for (int x = 42; x < 598; x++) {
-          if (td_wl_server_composited_pixel(srv, x, y) == 0xFFFFFFFFu) {
-            caret_x = x;
-            break;
-          }
-        }
-        if (caret_x >= 0) {
-          break;
-        }
-      }
-    }
-    CHECK(caret_x >= 0 && "search caret missing");
     /* Selection: selected card's accent border starts near the left card;
      * Right moves the accent to the next card. */
     uint32_t grid_before = sel_sum(srv);
@@ -416,33 +384,7 @@ int main(void) {
     }
     CHECK(up_restored && "Up did not restore the selection");
 
-    /* Blinking caret: the frame changes by itself within ~1 s without input,
-     * and returns when the caret blinks back on. */
-    uint32_t sum_blink0 = frame_sum(srv);
-    int blinked = 0;
-    for (int i = 0; i < 600; i++) {
-      CHECK(td_loop_run_once(loop, 10) >= 0);
-      CHECK_EQ_INT(td_wl_server_composite(srv, 640, 320), TD_OK);
-      if (frame_sum(srv) != sum_blink0) {
-        blinked = 1;
-        break;
-      }
-    }
-    CHECK(blinked && "caret did not blink");
-    int blinked_back = 0;
-    uint32_t sum_blink1 = frame_sum(srv);
-    for (int i = 0; i < 600; i++) {
-      CHECK(td_loop_run_once(loop, 10) >= 0);
-      CHECK_EQ_INT(td_wl_server_composite(srv, 640, 320), TD_OK);
-      uint32_t v = frame_sum(srv);
-      if (v != sum_blink1) {
-        blinked_back = 1;
-        break;
-      }
-    }
-    CHECK(blinked_back && "caret did not blink back");
-
-    /* Activity resets the blink; after ~5 s idle the caret stops blinking. */
+    /* Input activity is still observed even without a caret in Overview. */
     CHECK_EQ_INT(td_wl_server_seat_key(srv, 97, 42, 1), 1); /* Shift */
     CHECK_EQ_INT(td_wl_server_seat_key(srv, 98, 42, 0), 1);
     for (int i = 0; i < 560; i++) { /* >5 s idle */
@@ -452,17 +394,6 @@ int main(void) {
       }
     }
     CHECK_EQ_INT(td_wl_server_composite(srv, 640, 320), TD_OK);
-    uint32_t idle_sum = frame_sum(srv);
-    int idle_stable = 1;
-    for (int i = 0; i < 150; i++) { /* 1.5 s with no blink */
-      CHECK(td_loop_run_once(loop, 10) >= 0);
-      CHECK_EQ_INT(td_wl_server_composite(srv, 640, 320), TD_OK);
-      if (frame_sum(srv) != idle_sum) {
-        idle_stable = 0;
-        break;
-      }
-    }
-    CHECK(idle_stable && "caret kept blinking while idle");
     /* The hidden panel clock must stop committing while idle.  Composite each
      * iteration: this compositor releases client buffers on composite. */
     uint64_t commits_idle = td_wl_server_commit_count(srv);
@@ -485,66 +416,6 @@ int main(void) {
     }
     CHECK(clock_resumed && "panel clock did not resume after input");
   }
-  /* Typing filters the grid: "git" keeps only TMGIT (one card). */
-  if (orc != TD_ERR_NOTFOUND) {
-    int borders_before = 0;
-    for (int y = 0; y < 320; y++) {
-      for (int x = 0; x < 640; x++) {
-        if (td_wl_server_composited_pixel(srv, x, y) == 0x16161EFFu) {
-          borders_before++;
-        }
-      }
-    }
-    CHECK(borders_before > 100);
-    static const uint32_t keys[3] = {34, 23, 20}; /* G I T */
-    for (int k = 0; k < 3; k++) {
-      CHECK_EQ_INT(td_wl_server_seat_key(srv, 50 + k, keys[k], 1), 1);
-      CHECK_EQ_INT(td_wl_server_seat_key(srv, 60 + k, keys[k], 0), 1);
-      CHECK(td_loop_run_once(loop, 10) >= 0);
-    }
-    int borders_one = 0;
-    for (int i = 0; i < 400; i++) {
-      CHECK(td_loop_run_once(loop, 10) >= 0);
-      CHECK_EQ_INT(td_wl_server_composite(srv, 640, 320), TD_OK);
-      borders_one = count_color(srv, 0x16161EFFu);
-      if (borders_one < borders_before / 2) {
-        break;
-      }
-    }
-    CHECK(borders_one > 0 && borders_one < borders_before / 2);
-    int caret_moved = 0;
-    for (int i = 0; i < 300; i++) {
-      CHECK(td_loop_run_once(loop, 10) >= 0);
-      CHECK_EQ_INT(td_wl_server_composite(srv, 640, 320), TD_OK);
-      if (td_wl_server_composited_pixel(srv, 67, 87) == 0xFFFFFFFFu) {
-        caret_moved = 1;
-        break;
-      }
-    }
-    CHECK(caret_moved && "caret did not move after typing");
-    CHECK(td_wl_server_composited_pixel(srv, 50, 87) != 0xFFFFFFFFu);
-    /* Backspace x3 restores the full grid. */
-    for (int k = 0; k < 3; k++) {
-      CHECK_EQ_INT(td_wl_server_seat_key(srv, 70 + k, 14, 1), 1);
-      CHECK_EQ_INT(td_wl_server_seat_key(srv, 80 + k, 14, 0), 1);
-      CHECK(td_loop_run_once(loop, 10) >= 0);
-    }
-    int borders_back = 0;
-    for (int i = 0; i < 400; i++) {
-      CHECK(td_loop_run_once(loop, 10) >= 0);
-      CHECK_EQ_INT(td_wl_server_composite(srv, 640, 320), TD_OK);
-      borders_back = count_color(srv, 0x16161EFFu);
-      if (borders_back > borders_before / 2) {
-        break;
-      }
-    }
-    if (borders_back != borders_before) {
-      fprintf(stderr, "borders before=%d one=%d back=%d\n", borders_before,
-              borders_one, borders_back);
-    }
-    CHECK(borders_back > borders_one * 2);
-  }
-
   /* Click the second card: selects it (ordinal hash changes); clicking the
    * selected card again launches it.  The seeded Exec (td-tmgit) does not
    * exist, so the launch fails and the Overview shows a red status line. */
