@@ -2062,6 +2062,13 @@ static int configure_installation(void)
     (void)sigemptyset(&ignore_int.sa_mask);
     (void)sigaction(SIGINT, &ignore_int, NULL);
 
+    /* The unit starts while the live system is still bringing services up, and
+     * their "[ OK ] Started ..." status lines land on tty1 after the early
+     * clear. Wait for systemd to settle (bounded) and wipe the console again so
+     * the first wizard screen is not mixed with the boot log. */
+    (void)system("timeout 20 systemctl is-system-running --wait >/dev/null 2>&1");
+    clear_install_screen();
+
     tt_settings_defaults(&settings);
     for (;;) {
         enum tt_action action = TT_ACTION_ERROR;

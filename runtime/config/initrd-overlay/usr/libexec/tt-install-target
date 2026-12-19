@@ -854,6 +854,13 @@ if [[ $install_profile == desktop ]]; then
     DNF5_FORCE_INTERACTIVE=1 run_tool chroot "$target" /bin/bash /var/tmp/tmos-install-desktop.sh "$username"
     complete_step_task
     log "TD desktop completed in $((SECONDS - desktop_install_started)) seconds."
+    # QEMU/VM targets boot on simpledrm; the std-VGA (bochs) KMS driver is not
+    # autoloaded, so the TD compositor finds no drivable output and stays
+    # headless. Load it before the session on VM installs.
+    if [[ $install_gpu == vm ]]; then
+        install -d -m 0755 "$target/etc/modules-load.d"
+        printf 'bochs\n' >"$target/etc/modules-load.d/tmos-vm-gpu.conf"
+    fi
     rm -f "$target/var/tmp/tmos-install-desktop.sh" "$target/var/tmp/tmos-desktop-profile.txt"
     rm -f "$target/var/tmp/tmos-install-dnf-progress.sh"
     rm -rf -- "$target/var/tmp/tmos-apps"
