@@ -1229,7 +1229,7 @@ static void tui_step_start(const char *title)
     }
     tui_clear(ui, TUI_PLAIN);
     tui_fill(ui, 0, 0, width, 3, TUI_PANEL);
-    tui_text(ui, 2, 1, "TMOS INSTALLER", TUI_ACCENT);
+    tui_text(ui, 2, 1, "TMOS SETUP", TUI_ACCENT);
     tui_text(ui, 2, 2, title != NULL ? title : "", TUI_PLAIN);
     tui_hline(ui, 0, 3, width, TUI_DIM);
     tui_text(ui, 2, height - 1,
