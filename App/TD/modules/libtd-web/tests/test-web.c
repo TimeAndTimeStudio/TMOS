@@ -149,6 +149,11 @@ static void test_css(void) {
 struct rec_paint {
   int fills;
   int max_fill_w;
+  int fills100;
+  int min_x100;
+  int max_x100;
+  int pos_ok;
+  int abs_ok;
   int texts;
   td_web_rect last_fill;
   int last_baseline;
@@ -161,6 +166,17 @@ static void rec_fill(void *user, td_web_rect r, uint32_t argb) {
   rec->fills++;
   if (r.w > rec->max_fill_w) {
     rec->max_fill_w = r.w;
+  }
+  if (r.x >= 30 && r.y >= 10) {
+    rec->pos_ok++;
+  }
+  if (r.x >= 50 && r.y >= 20) {
+    rec->abs_ok++;
+  }
+  if (r.w >= 100 && r.w <= 110) {
+    if (rec->fills100 == 0 || r.x < rec->min_x100) rec->min_x100 = r.x;
+    if (rec->fills100 == 0 || r.x > rec->max_x100) rec->max_x100 = r.x;
+    rec->fills100++;
   }
   rec->last_fill = r;
   (void)argb;
@@ -524,6 +540,102 @@ static void test_overflow_clip(void) {
   rmdir(dir);
 }
 
+static void test_flex_row(void) {
+  char tmpl[] = "/tmp/td-web-flex.XXXXXX";
+  char *dir = mkdtemp(tmpl);
+  CHECK(dir != NULL);
+  if (dir == NULL) return;
+  char path[512];
+  snprintf(path, sizeof(path), "%s/index.html", dir);
+  FILE *f = fopen(path, "w");
+  CHECK(f != NULL);
+  if (f != NULL) {
+    fputs("<html><head><style>#row{display:flex}"
+          ".item{width:100px;height:20px;border:2px solid #ffffff}"
+          "</style></head><body><div id=\"row\">"
+          "<div class=\"item\">a</div><div class=\"item\">b</div>"
+          "</div></body></html>", f);
+    fclose(f);
+  }
+  char err[192] = "";
+  td_web_document *doc = td_web_load(path, err, sizeof(err));
+  CHECK(doc != NULL);
+  if (doc != NULL) {
+    struct rec_paint rec;
+    memset(&rec, 0, sizeof(rec));
+    td_web_painter painter = {rec_fill, rec_text};
+    CHECK_EQ_INT(td_web_paint(doc->root, doc->sheet, 400, &painter, &rec, NULL),
+                 TD_OK);
+    CHECK(rec.fills100 >= 2);
+    CHECK(rec.max_x100 > rec.min_x100);
+    td_web_document_free(doc);
+  }
+  remove(path);
+  rmdir(dir);
+}
+
+static void test_position_relative(void) {
+  char tmpl[] = "/tmp/td-web-rel.XXXXXX";
+  char *dir = mkdtemp(tmpl);
+  CHECK(dir != NULL);
+  if (dir == NULL) return;
+  char path[512];
+  snprintf(path, sizeof(path), "%s/index.html", dir);
+  FILE *f = fopen(path, "w");
+  CHECK(f != NULL);
+  if (f != NULL) {
+    fputs("<html><head><style>#rel{position:relative;left:30px;top:10px;"
+          "width:100px;height:30px;border:2px solid #ffffff}"
+          "</style></head><body><div id=\"rel\">x</div></body></html>", f);
+    fclose(f);
+  }
+  char err[192] = "";
+  td_web_document *doc = td_web_load(path, err, sizeof(err));
+  CHECK(doc != NULL);
+  if (doc != NULL) {
+    struct rec_paint rec;
+    memset(&rec, 0, sizeof(rec));
+    td_web_painter painter = {rec_fill, rec_text};
+    CHECK_EQ_INT(td_web_paint(doc->root, doc->sheet, 400, &painter, &rec, NULL),
+                 TD_OK);
+    CHECK(rec.pos_ok > 0);
+    td_web_document_free(doc);
+  }
+  remove(path);
+  rmdir(dir);
+}
+
+static void test_position_absolute(void) {
+  char tmpl[] = "/tmp/td-web-abs.XXXXXX";
+  char *dir = mkdtemp(tmpl);
+  CHECK(dir != NULL);
+  if (dir == NULL) return;
+  char path[512];
+  snprintf(path, sizeof(path), "%s/index.html", dir);
+  FILE *f = fopen(path, "w");
+  CHECK(f != NULL);
+  if (f != NULL) {
+    fputs("<html><head><style>#abs{position:absolute;left:50px;top:20px;"
+          "width:100px;height:30px;border:2px solid #ffffff}"
+          "</style></head><body><div id=\"abs\">x</div></body></html>", f);
+    fclose(f);
+  }
+  char err[192] = "";
+  td_web_document *doc = td_web_load(path, err, sizeof(err));
+  CHECK(doc != NULL);
+  if (doc != NULL) {
+    struct rec_paint rec;
+    memset(&rec, 0, sizeof(rec));
+    td_web_painter painter = {rec_fill, rec_text};
+    CHECK_EQ_INT(td_web_paint(doc->root, doc->sheet, 400, &painter, &rec, NULL),
+                 TD_OK);
+    CHECK(rec.abs_ok > 0);
+    td_web_document_free(doc);
+  }
+  remove(path);
+  rmdir(dir);
+}
+
 int main(void) {
   const td_module_info *info = td_web_module_info();
   CHECK(info != NULL);
@@ -547,6 +659,9 @@ int main(void) {
   test_dom_events();
   test_percent_width();
   test_overflow_clip();
+  test_flex_row();
+  test_position_relative();
+  test_position_absolute();
 
   if (g_failures != 0) {
     fprintf(stderr, "test-web: %d failure(s)\n", g_failures);

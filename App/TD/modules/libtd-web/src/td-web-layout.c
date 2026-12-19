@@ -204,6 +204,9 @@ void td_web_style_init(td_web_style *st, const td_web_node *node) {
   st->width_pct = 0;
   st->height_pct = 0;
   st->overflow_hidden = 0;
+  st->position = 0;
+  st->left = -1;
+  st->top = -1;
   if (node == NULL || node->name == NULL) {
     st->display = TD_WEB_DISPLAY_BLOCK;
     st->font_px = 16;
@@ -296,6 +299,17 @@ void td_web_style_apply(td_web_style *st, const td_web_decl *decls,
       } else if (parse_px(val, st->font_px, &px)) {
         st->height = px; st->height_pct = 0;
       }
+    } else if (strcmp(prop, "position") == 0) {
+      if (strcmp(val, "relative") == 0) st->position = 1;
+      else if (strcmp(val, "absolute") == 0) st->position = 2;
+      else if (strcmp(val, "fixed") == 0) st->position = 3;
+      else st->position = 0;
+    } else if (strcmp(prop, "left") == 0) {
+      int px = 0;
+      if (parse_px(val, st->font_px, &px)) st->left = px;
+    } else if (strcmp(prop, "top") == 0) {
+      int px = 0;
+      if (parse_px(val, st->font_px, &px)) st->top = px;
     } else if (strcmp(prop, "overflow") == 0) {
       st->overflow_hidden = (strcmp(val, "hidden") == 0 ||
                              strcmp(val, "clip") == 0);
@@ -425,9 +439,40 @@ static int layout_text(const td_web_node *node, struct paint_ctx *ctx, int x,
   return cursor_y - y;
 }
 
+static int style_box_width(const td_web_style *st, int avail_w) {
+  int cw = st->width >= 0
+               ? st->width
+               : st->width_pct > 0
+                     ? avail_w * st->width_pct / 100
+                     : avail_w - st->margin[1] - st->margin[3] -
+                           st->border[1] - st->border[3] - st->padding[1] -
+                           st->padding[3];
+  if (cw < 0) cw = 0;
+  return cw + st->padding[1] + st->padding[3] + st->border[1] +
+         st->border[3] + st->margin[1] + st->margin[3];
+}
+
 /* Lay out children of a block. Returns the used height. */
 static int layout_children(const td_web_node *node, struct paint_ctx *ctx,
                            int x, int y, int avail_w, td_web_style *parent_st) {
+  if (parent_st != NULL && parent_st->display == TD_WEB_DISPLAY_FLEX) {
+    int cursor_x = x;
+    int max_h = 0;
+    for (const td_web_node *child = node->first_child; child != NULL;
+         child = child->next_sibling) {
+      if (child->text != NULL) continue;
+      td_web_style st;
+      td_web_decl decls[64];
+      size_t n = td_web_css_cascade(ctx->sheet, child, decls, 64);
+      td_web_style_init(&st, child);
+      td_web_style_apply(&st, decls, n);
+      if (st.display == TD_WEB_DISPLAY_NONE) continue;
+      int h = layout_node(child, ctx, cursor_x, y, avail_w, &st);
+      if (h > max_h) max_h = h;
+      cursor_x += style_box_width(&st, avail_w);
+    }
+    return max_h;
+  }
   int cursor = y;
   for (const td_web_node *child = node->first_child; child != NULL;
        child = child->next_sibling) {
@@ -443,7 +488,17 @@ static int layout_children(const td_web_node *node, struct paint_ctx *ctx,
     if (st.display == TD_WEB_DISPLAY_NONE) {
       continue;
     }
-    cursor += layout_node(child, ctx, x, cursor, avail_w, &st);
+    int dx = st.left >= 0 ? st.left : 0;
+    int dy = st.top >= 0 ? st.top : 0;
+    if (st.position == 2 || st.position == 3) {
+      (void)layout_node(child, ctx, x + dx, y + dy, avail_w, &st);
+      continue;
+    }
+    if (st.position == 1) {
+      cursor += layout_node(child, ctx, x + dx, cursor + dy, avail_w, &st);
+    } else {
+      cursor += layout_node(child, ctx, x, cursor, avail_w, &st);
+    }
   }
   return cursor - y;
 }
@@ -538,6 +593,8 @@ int td_web_paint(const td_web_node *root, const td_web_stylesheet *sheet,
   ctx.painter = painter;
   ctx.user = user;
   ctx.width = viewport_w;
+  ctx.has_clip = 0;
+  ctx.clip = (td_web_rect){0, 0, 0, 0};
 
   int y = 0;
   for (const td_web_node *child = root->first_child; child != NULL;
