@@ -2424,11 +2424,8 @@ static void ptr_button(void *data, struct wl_pointer *p, uint32_t serial,
         return;
       }
     }
-    /* Click on the clock toggles the calendar popover. */
-    if (g_ptr_x >= g_clock_x - 6 &&
-        g_ptr_x <= g_clock_x + g_clock_w + 6) {
-      pop_set_open(!g_popup_open);
-    } else if (g_ptr_x >= 16 && g_ptr_x <= 26) {
+    /* The clock is display-only; the calendar popover is not user-openable. */
+    if (g_ptr_x >= 16 && g_ptr_x <= 26) {
       if (g_shell != NULL) {
         (void)td_shellstate_toggle_overview(g_shell);
         ov_set_open(td_shellstate_overview_open(g_shell));

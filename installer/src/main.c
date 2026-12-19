@@ -26,6 +26,7 @@
 #include <strings.h>
 #include <wchar.h>
 #include "installer.h"
+#include "tui.h"
 #include "cli_core.h"
 
 #define TT_MAX_DISKS 64U
@@ -1207,6 +1208,37 @@ static void tt_format_disk_size(uint64_t bytes, char *buffer, size_t capacity)
     (void)snprintf(buffer, capacity, "%" PRIu64 ".%" PRIu64 " GiB", whole, tenths);
 }
 
+static void tui_step_start(const char *title)
+{
+    struct winsize size = {0};
+    int width = 80;
+    int height = 25;
+    if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &size) == 0) {
+        if (size.ws_col >= 40) {
+            width = (int)size.ws_col;
+        }
+        if (size.ws_row >= 12) {
+            height = (int)size.ws_row;
+        }
+    }
+    tui *ui = tui_create(width, height);
+    if (ui == NULL) {
+        return;
+    }
+    tui_clear(ui, TUI_PLAIN);
+    tui_fill(ui, 0, 0, width, 3, TUI_PANEL);
+    tui_text(ui, 2, 1, "TMOS INSTALLER", TUI_ACCENT);
+    tui_text(ui, 2, 2, title != NULL ? title : "", TUI_PLAIN);
+    tui_hline(ui, 0, 3, width, TUI_DIM);
+    tui_text(ui, 2, height - 1,
+             "Answer below; each value is confirmed before installation.",
+             TUI_DIM);
+    tui_flush(ui, stdout);
+    tui_free(ui);
+    (void)printf("\033[5;1H");
+    (void)fflush(stdout);
+}
+
 static enum tt_action tt_confirm_step(const char *label, const char *value, bool allow_back)
 {
     char answer[16];
@@ -1315,6 +1347,7 @@ static int tt_prompt_disk_number(size_t disk_count, size_t current_index,
 
 static enum tt_action tt_step_disk(struct tt_install_settings *settings, bool revisit)
 {
+    tui_step_start("Select the installation disk");
     struct tt_disk disks[TT_MAX_DISKS];
     size_t disk_count = 0U;
     size_t current_index;
@@ -1437,6 +1470,7 @@ static const char *tt_profile_display(const struct tt_install_settings *settings
 
 static enum tt_action tt_step_profile(struct tt_install_settings *settings, bool revisit)
 {
+    tui_step_start("Installation type");
     char answer[16];
     char previous_profile[16];
     char previous_gpu[16];
@@ -1538,6 +1572,7 @@ static bool tt_gpu_is_valid(const char *gpu)
 
 static enum tt_action tt_step_gpu(struct tt_install_settings *settings, bool revisit)
 {
+    tui_step_start("Graphics target");
     char answer[16];
     char previous_gpu[16];
     const char *detected_gpu = detect_install_gpu();
@@ -1609,6 +1644,7 @@ static enum tt_action tt_step_switch(const char *title, const char *label,
                                      char *value, size_t value_capacity,
                                      bool revisit)
 {
+    tui_step_start(title);
     char previous[8];
     char answer[16];
 
@@ -1654,6 +1690,7 @@ static enum tt_action tt_step_switch(const char *title, const char *label,
 
 static enum tt_action tt_step_name(struct tt_install_settings *settings, bool revisit)
 {
+    tui_step_start("User identity");
     char previous[128];
 
     (void)snprintf(previous, sizeof(previous), "%s", settings->full_name);
@@ -1710,6 +1747,7 @@ static enum tt_action tt_step_name(struct tt_install_settings *settings, bool re
 
 static enum tt_action tt_step_username(struct tt_install_settings *settings, bool revisit)
 {
+    tui_step_start("Username");
     char previous[32];
 
     (void)snprintf(previous, sizeof(previous), "%s", settings->username);
@@ -1767,6 +1805,7 @@ static enum tt_action tt_step_username(struct tt_install_settings *settings, boo
 
 static enum tt_action tt_step_hostname(struct tt_install_settings *settings, bool revisit)
 {
+    tui_step_start("Hostname");
     char previous[64];
 
     (void)snprintf(previous, sizeof(previous), "%s", settings->hostname);
@@ -1829,6 +1868,7 @@ static enum tt_action tt_step_hostname(struct tt_install_settings *settings, boo
 
 static enum tt_action tt_step_password(struct tt_install_settings *settings, bool revisit)
 {
+    tui_step_start("Password");
     if (revisit && settings->password[0] != '\0') {
         enum tt_action action = tt_confirm_step("password", "********", true);
         if (action == TT_ACTION_NEXT) {
@@ -1960,6 +2000,7 @@ static void tt_print_review(const struct tt_install_settings *settings)
 
 static enum tt_action tt_step_review(struct tt_install_settings *settings)
 {
+    tui_step_start("Review and install");
     char answer[16];
 
     tt_print_review(settings);
