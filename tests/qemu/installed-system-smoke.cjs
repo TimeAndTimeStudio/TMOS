@@ -112,7 +112,7 @@ const CHECKS = [
   'echo "STEAMFILES"; ls -l /opt/tmos/steam32-gl/lib/libGLX_mesa.so.0 /opt/tmos/steam/bin/Xwayland /usr/bin/steam 2>&1',
   'echo "STEAMLDD"; LD_LIBRARY_PATH=/opt/tmos/steam/lib64 ldd /opt/tmos/steam/bin/Xwayland 2>&1 | grep "not found"',
   'echo "BANNED"; rpm -q xorg-x11-server-Xwayland 2>&1 | head -1; rpm -q mesa-dri-drivers.i686 2>&1 | head -1',
-  'echo "WEBVIEW"; /opt/tmos/bin/td-web-view --run --dump /tmp/tmc.ppm --title TMC /opt/tmos/apps/tmc/web/index.html && test -s /tmp/tmc.ppm && echo WEBVIEW-OK',
+  'echo "WEBVIEW"; LD_LIBRARY_PATH=/opt/tmos/lib /opt/tmos/bin/td-web-view --run --dump /tmp/tmc.ppm --title TMC /opt/tmos/apps/tmc/web/index.html && test -s /tmp/tmc.ppm && echo WEBVIEW-OK',
   'echo "TMG-ABSENT"; test ! -e /opt/tmos/apps/tmg && test ! -e /opt/tmos/apps/TMG && ! systemctl list-unit-files 2>/dev/null | grep -q tmos-tmg-server && ! ss -ltn 2>/dev/null | grep -q 8258 && echo TMG-REMOVED',
   'echo "CHECK-END-$((1000))"',
 ];
