@@ -97,3 +97,17 @@ for a `connected` connector before `td-session` starts.
 ## Not run
 
 - Hardware acceptance (AMD RX 6600 / Intel N100): **NOT RUN**.
+
+## r84 verification (2026-12-19)
+
+- `installation-smoke --profile desktop --gpu vm` → `rc=0`
+- `installed-system-smoke` → `rc=0` (`TMG-REMOVED`, `8251 200`, `8650 200`,
+  no system XWayland/i686 Mesa)
+- The desktop now starts on the first boot without a manual restart: the
+  `tmos-vm-gpu.service` waits for a connected DRM connector before
+  `td-session`.
+- Overview shows the installed app bundles (TMB, TMC, TMF, TML, TMS, TMT, TMV)
+  plus STEAM: `final-overview.png`
+- The calendar popover and its drawing code are gone; the clock is
+  display-only.
+- `audit-rules`/`auditd` still fail in QEMU; `chronyd` is active.
