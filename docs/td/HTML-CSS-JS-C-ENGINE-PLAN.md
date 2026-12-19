@@ -1,7 +1,9 @@
 # แผน: ตัววาด HTML/CSS และรัน JS สำหรับ App/ เขียนเองด้วย C (GPL-3.0-or-later)
 
 วันที่: 2026-12-16
-สถานะ: P0 เสร็จ, P1 เริ่มแล้ว (tokenizer + DOM + entity decode) — 2026-12-16
+สถานะ: P1 เสร็จ, P2/P3 core เสร็จ, P4 บางส่วน, P5 เสร็จ — 2026-12-19
+หลักฐาน P4 บางส่วน: `docs/td/evidence/td-webview-2026-12-19.md`
+(original TMC page + `/api/apps` renders in `td-web-view`)
 ที่มา: คำสั่งผู้ใช้ — TMOS ต้องมี engine ของตัวเองสำหรับ UI ใน `App/` ทั้งหมด
 (HTML/CSS/JS เท่าที่แอปใช้จริง) เขียนด้วย C ไม่ใช้โค้ดของบุคคลที่สาม
 และเริ่ม push ขึ้น GitHub เพื่อ backup (GPL-3.0-or-later)
@@ -114,7 +116,8 @@
 5. อัปเดต `td-full-rootfs.sh`, `tmos-app-stage.c`, `.desktop` และ gate ให้
    สอดคล้อง (ห้ามมีชื่อ TMA เหลือ)
 
-สถานะ: **รอ P4** — ยังไม่ลบ TMA ในรอบนี้
+สถานะ: **เสร็จ 2026-12-19** — `App/TMA` → `App/TMB`, `tma.conf` → `tmb.conf`,
+reference ใน build/tests แก้แล้ว (TMC update ผ่าน)
 
 ## 8) GitHub backup
 

@@ -1,6 +1,9 @@
 # Installer TUI display system — plan
 
-Status: proposed (2026-12-19)
+Status: core implemented (2026-12-19)
+Done: `installer/src/tui.c` (cell buffer/diff renderer/box/progress), every
+wizard step draws a full-screen `TMOS SETUP` frame, `test-tui` passes.
+Pending: widget structs and the screen router/progress protocol from this plan.
 Scope: `installer/` (the TMOS text installer) and its console hand-off on the
 live image.
 
