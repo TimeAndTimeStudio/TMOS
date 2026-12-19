@@ -1,0 +1,353 @@
+
+===== /home/timeandtime/Documents/EDIT/TMOS/docs/td/evidence/qemu-capture-2026-12-18/install-stage-01.png done=4 run=RUN =====
+TMOS INSTALLER
+Progress
+4/17
+[##-
+23%
+STATE
+STEP/ PROGRESS
+[+] Checking the um graphics stack
+100% DONE
+[############]
+100
+[+] Checking Fedora repositories
+DONE
+[############]
+100%1
+DONE
+[############]
+I+l Partitioning the selected disk
++l Formatting target filesystems
+100%
+DONE
+[############]
+66%
+Installing the base system
+RUN
+[#######
+Configuring Plymouth
+TODO
+Creating the initial user account
+Installing the um graphics and media s
+Installing the TD desktop
+Checking system SsH packages
+Keeping firmware for um graphics and t
+Applying Wi-Fi policy
+Applying system configuration
+Installing first-boot diagnostics
+Configuring the selected boot target
+TODO
+Building initramfs and configuring UEF
+TODO
+TODO
+Installation complete
+
+===== /home/timeandtime/Documents/EDIT/TMOS/docs/td/evidence/qemu-capture-2026-12-18/install-stage-02.png done=7 run=RUN =====
+TMOS INSTALLER
+Progress
+41
+7/17
+[####
+STATE
+STEP / PROGRESS
+[+] Checking the um graphics stack
+100: DONE
+[############]
+100% 1
+[+] Checking Fedora repositories
+DONE
+[############]
+100%. DONE
+[############]
++l Partitioning the selected disk
+100%
++l Formatting target filesystems
+[############]
+DONE
+Installing the base system
+100%
+[############]
+DONE
+[############]
+100
+DONE
+Configuring Plymouth
+Creating the initial user account
+[############]
+100
+DONE
+RUN
+Installing the um graphics and media s
+Installing the TD desktop
+TODO
+Checking system SsH packages
+Keeping firmware for vm graphics and w
+Applying Wi-Fi policy
+Applying system configuration
+Installing first-boot diagnostics
+Configuring the selected boot target
+TODO
+Building initramfs and configuring UEF
+TODO
+TODO
+Installation complete
+
+===== /home/timeandtime/Documents/EDIT/TMOS/docs/td/evidence/qemu-capture-2026-12-18/install-stage-03.png done=8 run=RUN =====
+TMOS INSTALLER
+Progress
+47%
+8/17
+[#####
+STATE
+STEP/ PROGRESS
+[+] Checking the um graphics stack
+100: DONE
+[############]
+100% 1
+[+] Checking Fedora repositories
+DONE
+[############]
+100% DONE
+[############]
++l Partitioning the selected disk
+100%1
++l Formatting target filesystems
+[############]
+DONE
+Installing the base system
+100%
+DONE
+[############]
+[############]
+100%
+DONE
+Configuring Plymouth
+[############]
+100
+DONE
+Creating the initial user account
+DONE
+Installing the um graphics and media s
+100
+【###########]
+Installing the TD desktop
+13%
+[#-
+RUN
+Checking system ssH packages
+TODO
+Keeping firmware for vm graphics and w
+Applying Wi-Fi policy
+Applying system configuration
+Installing first-boot diagnostics
+Configuring the selected boot target
+TODO
+Building initramfs and configuring UEF
+TODO
+TODO
+Installation complete
+
+===== /home/timeandtime/Documents/EDIT/TMOS/docs/td/evidence/qemu-capture-2026-12-18/install-stage-04.png done=11 run=RUN =====
+TMOS INSTALLER
+Progress
+64/ 11/17
+[#######
+STATE
+STEP/ PROGRESS
+[+] Checking the um graphics stack
+100: DONE
+[############]
+100% DONE
+[+] Checking Fedora repositories
+[############]
+100%. DONE
+[############]
++l Partitioning the selected disk
+100% 1
++l Formatting target filesystems
+[############]
+DONE
+Installing the base system
+100%
+[############]
+DONE
+[############]
+100%
+DONE
+Configuring Plymouth
+[############
+100%
+DONE
+Creating the initial user account
+Installing the um graphics and media s
+100%
+DONE
+【###########】
+Installing the TD desktop
+[############]
+100%
+DONE
+Checking system ssH packages
+[############
+100%
+DONE
+DONE
+Keeping firmware for vm graphics and w
+100
+【###########］
+13%
+[#-
+RUN
+Applying wi-Fi policy
+Applying system configuration
+TODO
+TODO
+Installing first-boot diagnostics
+Configuring the selected boot target
+TODO
+Building initramfs and configuring UEF
+TODO
+Installation complete
+TODO
+
+===== /home/timeandtime/Documents/EDIT/TMOS/docs/td/evidence/qemu-capture-2026-12-18/install-stage-05.png done=15 run=RUN =====
+TMOS INSTALLER
+Progress
+88/ 15/17
+[#########——]
+STATE
+STEP / PROGRESS
+[+] Checking the um graphics stack
+100: DONE
+[############]
+100% DONE
+[+] Checking Fedora repositories
+[############]
+100% DONE
++l Partitioning the selected disk
+【##########】
+100% 1
++l Formatting target filesystems
+[############]
+DONE
+Installing the base system
+100%
+[############]
+DONE
+100%
+[############]
+DONE
+Configuring Plymouth
+［############］
+100%
+DONE
+Creating the initial user account
+Installing the um graphics and media s
+100%
+DONE
+【###########】
+Installing the TD desktop
+[############]
+100%
+DONE
+Checking system ssH packages
+［############］
+100%
+DONE
+Keeping firmware for vm graphics and w
+100%
+DONE
+【###########】
+Applying Wi-Fi policy
+100%
+DONE
+【###########】
+100%
+Applying system configuration
+DONE
+【###########】
+100%
+DONE
+Installing first-boot diagnostics
+【###########】
+Configuring the selected boot target
+100%
+DONE
+【###########】
+RUN
+Building initramfs and configuring UEF
+Installation complete
+TODO
+
+===== /home/timeandtime/Documents/EDIT/TMOS/docs/td/evidence/qemu-capture-2026-12-18/install-stage-06.png done=17 run= =====
+TMOS INSTALLER
+Progress
+［############］10017/17
+STATE
+STEP / PROGRESS
+[+] Checking the um graphics stack
+100% DONE
+[############]
+[+] Checking Fedora repositories
+100%. DONE
+[############]
+100%. DONE
++l Partitioning the selected disk
+【##########】
+100% 1
+DONE
++l Formatting target filesystems
+[############]
+Installing the base system
+100%
+[############]
+DONE
+100%
+[############]
+DONE
+Configuring Plymouth
+［############］
+100%
+DONE
+Creating the initial user account
+Installing the m graphics and media s
+100%
+DONE
+【###########】
+Installing the TD desktop
+[############]
+100%
+DONE
+Checking system ssH packages
+[############
+100%
+DONE
+Keeping firmware for um graphics and w
+100%
+DONE
+【###########】
+Applying Wi-Fi policy
+100%
+DONE
+【###########】
+100%
+Applying system configuration
+DONE
+【##########】
+100%1
+Installing first-boot diagnostics
+DONE
+【##########】
+100% 1
+Configuring the selected boot target
+DONE
+【###########】
+Building initramfs and configuring UEF
+100% 1
+DONE
+【############】
+100%. DONE
+Installation complete
+【###########】
+Installation complete. Remoue UsB, then press Enter to reboot
