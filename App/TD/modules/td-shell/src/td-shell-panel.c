@@ -946,6 +946,7 @@ static void ov_set_open(int open) {
   }
   if (open) {
     note_activity();
+    g_launched = 0;
   }
   if (open) {
     wl_surface_attach(g_ov_surface, g_ov_bufs[g_ov_cur]->buffer, 0, 0);
@@ -1230,6 +1231,54 @@ static void launch_selected(void) {
   const char *name = td_apps_name_at(g_apps, idx);
   if (name == NULL || name[0] == '\0') {
     name = "app";
+  }
+  /* TD apps ship their real UI as local HTML/CSS/JS.  Render it with the
+   * existing libtd-web engine window instead of the retired node/TMA wrapper. */
+  {
+    char id[24];
+    size_t id_len = 0;
+    for (const char *p = name; *p != '\0' && id_len + 1 < sizeof(id); p++) {
+      if ((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z') ||
+          (*p >= '0' && *p <= '9')) {
+        char c = *p;
+        if (c >= 'A' && c <= 'Z') {
+          c = (char)(c - 'A' + 'a');
+        }
+        id[id_len++] = c;
+      }
+    }
+    id[id_len] = '\0';
+    const char *suffixes[] = {"/web/index.html", "/public/index.html",
+                              "/index.html"};
+    char page[256];
+    int found = 0;
+    for (size_t i = 0; i < sizeof(suffixes) / sizeof(suffixes[0]); i++) {
+      snprintf(page, sizeof(page), "/opt/tmos/apps/%s%s", id, suffixes[i]);
+      if (access(page, R_OK) == 0) {
+        found = 1;
+        break;
+      }
+    }
+    if (found) {
+      char command[512];
+      snprintf(command, sizeof(command),
+               "td-web-view --run --title '%s' '%s'", name, page);
+      int rc = td_apps_spawn(command);
+      char msg[48];
+      if (rc == TD_OK) {
+        printf("launch: web %s\n", page);
+        fflush(stdout);
+        g_launched = 1;
+        snprintf(msg, sizeof(msg), "opened %s", name);
+        set_status(msg, 0xFFFF8A1Eu);
+      } else {
+        printf("launch: failed web %s rc=%d\n", page, rc);
+        fflush(stdout);
+        snprintf(msg, sizeof(msg), "failed: %s", name);
+        set_status(msg, 0xFFFF5555u);
+      }
+      return;
+    }
   }
   /* The TM* entries are background services (loopback APIs) with no GUI
    * client yet; launching them would exit silently.  Say so instead. */
