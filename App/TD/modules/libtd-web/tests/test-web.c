@@ -490,6 +490,40 @@ static void test_dom_events(void) {
   rmdir(dir);
 }
 
+static void test_overflow_clip(void) {
+  char tmpl[] = "/tmp/td-web-clip.XXXXXX";
+  char *dir = mkdtemp(tmpl);
+  CHECK(dir != NULL);
+  if (dir == NULL) return;
+  char path[512];
+  snprintf(path, sizeof(path), "%s/index.html", dir);
+  FILE *f = fopen(path, "w");
+  CHECK(f != NULL);
+  if (f != NULL) {
+    fputs("<html><head><style>"
+          "#box{width:100px;height:50px;overflow:hidden}"
+          "#inner{width:200px;height:200px;border:2px solid #ffffff}"
+          "</style></head><body><div id=\"box\"><div id=\"inner\">x"
+          "</div></div></body></html>", f);
+    fclose(f);
+  }
+  char err[192] = "";
+  td_web_document *doc = td_web_load(path, err, sizeof(err));
+  CHECK(doc != NULL);
+  if (doc != NULL) {
+    struct rec_paint rec;
+    memset(&rec, 0, sizeof(rec));
+    td_web_painter painter = {rec_fill, rec_text};
+    CHECK_EQ_INT(td_web_paint(doc->root, doc->sheet, 400, &painter, &rec, NULL),
+                 TD_OK);
+    CHECK(rec.max_fill_w > 0);
+    CHECK(rec.max_fill_w <= 104);
+    td_web_document_free(doc);
+  }
+  remove(path);
+  rmdir(dir);
+}
+
 int main(void) {
   const td_module_info *info = td_web_module_info();
   CHECK(info != NULL);
@@ -512,6 +546,7 @@ int main(void) {
   test_dom_fixture();
   test_dom_events();
   test_percent_width();
+  test_overflow_clip();
 
   if (g_failures != 0) {
     fprintf(stderr, "test-web: %d failure(s)\n", g_failures);

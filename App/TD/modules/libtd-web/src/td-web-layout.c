@@ -310,7 +310,33 @@ struct paint_ctx {
   const td_web_painter *painter;
   void *user;
   int width;
+  int has_clip;
+  td_web_rect clip;
 };
+
+static int clip_rect(struct paint_ctx *ctx, int x, int y, int w, int h,
+                     td_web_rect *out) {
+  if (w <= 0 || h <= 0) return 0;
+  if (!ctx->has_clip) { *out = (td_web_rect){x, y, w, h}; return 1; }
+  int x0 = x > ctx->clip.x ? x : ctx->clip.x;
+  int y0 = y > ctx->clip.y ? y : ctx->clip.y;
+  int x1 = x + w; int y1 = y + h;
+  int cx1 = ctx->clip.x + ctx->clip.w; int cy1 = ctx->clip.y + ctx->clip.h;
+  if (x1 > cx1) x1 = cx1;
+  if (y1 > cy1) y1 = cy1;
+  if (x1 <= x0 || y1 <= y0) return 0;
+  *out = (td_web_rect){x0, y0, x1 - x0, y1 - y0};
+  return 1;
+}
+
+static void paint_fill(struct paint_ctx *ctx, int x, int y, int w, int h,
+                       uint32_t argb) {
+  td_web_rect rr;
+  if (ctx->painter != NULL && ctx->painter->fill_rect != NULL &&
+      clip_rect(ctx, x, y, w, h, &rr)) {
+    ctx->painter->fill_rect(ctx->user, rr, argb);
+  }
+}
 
 static int line_height(const td_web_style *st) {
   return st->line_height > 0 ? st->line_height : st->font_px + 4;
@@ -378,7 +404,15 @@ static int layout_text(const td_web_node *node, struct paint_ctx *ctx, int x,
       if (seg_end == seg_start) {
         seg_end = seg_start + 1;
       }
-      if (ctx->painter != NULL && ctx->painter->draw_text != NULL) {
+      int draw = ctx->painter != NULL && ctx->painter->draw_text != NULL;
+      if (draw && ctx->has_clip) {
+        int right = ctx->clip.x + ctx->clip.w;
+        if (cursor_x >= right || cursor_y + lh <= ctx->clip.y ||
+            cursor_y >= ctx->clip.y + ctx->clip.h) {
+          draw = 0;
+        }
+      }
+      if (draw) {
         ctx->painter->draw_text(ctx->user, cursor_x, cursor_y + font,
                                 start + seg_start, seg_end - seg_start, font,
                                 st->color);
@@ -444,45 +478,49 @@ static int layout_node(const td_web_node *node, struct paint_ctx *ctx, int x,
     }
   }
 
+  int box_w = content_w + st->padding[1] + st->padding[3] + st->border[1] +
+              st->border[3];
+  int had_clip = ctx->has_clip;
+  td_web_rect saved_clip = ctx->clip;
+  if (st->overflow_hidden) {
+    int limit_h = st->height >= 0 ? st->height + st->padding[0] +
+                                        st->padding[2] + st->border[0] +
+                                        st->border[2] : 10000;
+    td_web_rect rr;
+    if (clip_rect(ctx, outer_x, outer_y, box_w, limit_h, &rr)) {
+      ctx->clip = rr;
+      ctx->has_clip = 1;
+    }
+  }
   int content_h = layout_children(node, ctx, inner_x, inner_y, content_w, st);
+  ctx->has_clip = had_clip;
+  ctx->clip = saved_clip;
   if (st->height >= 0) {
     content_h = st->height;
   }
-  int box_w = content_w + st->padding[1] + st->padding[3] + st->border[1] +
-              st->border[3];
   int box_h = content_h + st->padding[0] + st->padding[2] + st->border[0] +
               st->border[2];
 
   if (ctx->painter != NULL && ctx->painter->fill_rect != NULL) {
     if (st->background != 0) {
-      ctx->painter->fill_rect(
-          ctx->user, (td_web_rect){outer_x, outer_y, box_w, box_h},
-          st->background);
+      paint_fill(ctx, outer_x, outer_y, box_w, box_h, st->background);
     }
     if (st->border[0] > 0 || st->border[1] > 0 || st->border[2] > 0 ||
         st->border[3] > 0) {
       uint32_t c = st->color | 0xFF000000u;
       if (st->border[0] > 0) {
-        ctx->painter->fill_rect(
-            ctx->user, (td_web_rect){outer_x, outer_y, box_w, st->border[0]}, c);
+        paint_fill(ctx, outer_x, outer_y, box_w, st->border[0], c);
       }
       if (st->border[2] > 0) {
-        ctx->painter->fill_rect(ctx->user,
-                                (td_web_rect){outer_x,
-                                              outer_y + box_h - st->border[2],
-                                              box_w, st->border[2]},
-                                c);
+        paint_fill(ctx, outer_x, outer_y + box_h - st->border[2], box_w,
+                   st->border[2], c);
       }
       if (st->border[1] > 0) {
-        ctx->painter->fill_rect(
-            ctx->user,
-            (td_web_rect){outer_x + box_w - st->border[1], outer_y,
-                          st->border[1], box_h},
-            c);
+        paint_fill(ctx, outer_x + box_w - st->border[1], outer_y,
+                   st->border[1], box_h, c);
       }
       if (st->border[3] > 0) {
-        ctx->painter->fill_rect(
-            ctx->user, (td_web_rect){outer_x, outer_y, st->border[3], box_h}, c);
+        paint_fill(ctx, outer_x, outer_y, st->border[3], box_h, c);
       }
     }
   }
