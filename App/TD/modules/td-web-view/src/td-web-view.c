@@ -22,7 +22,7 @@
 #include "td-widget.h"
 #include "xdg-shell-client-protocol.h"
 
-#define BG 0xFF101014u
+#define BG 0xFF1E1E28u
 
 struct view {
   struct wl_display *dpy;
@@ -99,6 +99,12 @@ static void draw(struct view *v) {
     return;
   }
   fill(v, 0, 0, v->w, v->h, BG);
+  /* Always show which app this window belongs to.  Many app pages build their
+   * body from JavaScript; if the libtd-web JS subset cannot run a page, the
+   * window still identifies itself instead of looking like a black hole. */
+  (void)td_bitmap_text_draw(v->px, v->w, v->h, v->stride, 20, 20,
+                            v->title != NULL ? v->title : "TMOS",
+                            0xFFFFFFFFu, 2);
   if (v->doc != NULL) {
     td_web_painter painter = {on_fill, on_text};
     (void)td_web_paint(v->doc->root, v->doc->sheet, v->w, &painter, v, NULL);
